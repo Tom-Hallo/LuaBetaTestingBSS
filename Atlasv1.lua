@@ -314,6 +314,7 @@ do
 				balloons = false,
 				textures = false,
 				decorations = false,
+				cleandetails = false,
 				norender = false,
 				players = false,
 				bssui = false,
@@ -130690,6 +130691,154 @@ Are you sure you want to enable it?]])
 			end
 		end
 	end, "antilag", "decorations")
+	v3924.AddSwitch("Clean Map Details", function(enabled)
+		if not enabled then
+			return
+		end
+
+		pcall(function()
+			-- 1. Remove non-essential decoration folders/models (keep Map ground, FlowerZones, Flowers, Honeycombs, HivePlatforms, Shops, Toys, Gates, Monsters, MonsterSpawners, NPCBees/Fireflies, Particles/Vicious Stinger, Collectibles, TreasureCollectibles, Planters, Sprouts, Happenings, Gadgets, Balloons, Clouds)
+			local removeList = {
+				"Amulets",
+				"Shell Amulets",
+				"Stickbug Amulets",
+				"BallArrowFolder",
+				"BoostBalls",
+				"Campsite",
+				"ClassicMinigame",
+				"Cubs",
+				"Faces",
+				"FieldDecos",
+				"Frame",
+				"Frogs",
+				"Goo",
+				"Paths",
+				"Leaderboards",
+				"Territories",
+				"TheGamesEvent",
+				"TheGames_WideBanners",
+				"Bee Bear Hive",
+				"Noob Bear",
+				"OnettNPC",
+				"Pro Bear",
+				"Top Bear",
+				"BuckoAtHQ",
+				"RileyAtHQ",
+				"Honey",
+				"Lion"
+			}
+
+			for _, name in ipairs(removeList) do
+				local obj = workspace:FindFirstChild(name)
+
+				if obj then
+					obj:Destroy()
+				end
+			end
+
+			-- 2. Strip Bear Quest NPC 3D models while keeping Platform & AlertPos intact for script compatibility
+			local npcs = workspace:FindFirstChild("NPCs")
+
+			if npcs then
+				for _, npc in ipairs(npcs:GetChildren()) do
+					for _, child in ipairs(npc:GetChildren()) do
+						if child.Name ~= "Platform" then
+							child:Destroy()
+						elseif child:IsA("BasePart") then
+							child.CastShadow = false
+						end
+					end
+				end
+			end
+
+			-- 3. Remove heavy Hive decorations (keep actual Honeycombs & HivePlatforms for converting)
+			local hiveDeco = workspace:FindFirstChild("HiveDeco")
+
+			if hiveDeco then
+				for _, subName in ipairs({ "HiveModels", "StickerCanvases" }) do
+					local sub = hiveDeco:FindFirstChild(subName)
+
+					if sub then
+						sub:Destroy()
+					end
+				end
+			end
+
+			-- 4. Remove Decorations (trees, bushes, signs, caves deco, shop word signs) without hiding the map
+			local decos = workspace:FindFirstChild("Decorations")
+
+			if decos then
+				local miscDeco = decos:FindFirstChild("Misc")
+
+				if miscDeco then
+					for _, item in ipairs(miscDeco:GetChildren()) do
+						if string.find(item.Name, "Blue Flower") or item.Name == "Bamboo" or item.Name == "Bush" or item.Name == "Mushroom" or string.find(item.Name, "Tree") or string.find(item.Name, "Plant") then
+							item:Destroy()
+						end
+					end
+				end
+
+				for _, subName in ipairs({
+					"35ZoneCave",
+					"BubbleWandChimney",
+					"TreatBooth",
+					"Coconut Field",
+					"Pepper Patch",
+					"Pine Tree",
+					"SpiderCave",
+					"Petal Shop",
+					"JumpGames",
+					"PEggMaze"
+				}) do
+					local sub = decos:FindFirstChild(subName)
+
+					if sub then
+						sub:Destroy()
+					end
+				end
+
+				for _, child in ipairs(decos:GetChildren()) do
+					if string.find(child.Name, "Dandelion") or string.find(child.Name, "Clover") or string.find(child.Name, "Rose") or string.find(child.Name, "Sign") or string.find(child.Name, "Glider") or string.find(child.Name, "Tree") or string.find(child.Name, "Bush") or child.Name == "ShopWord" then
+						child:Destroy()
+					end
+				end
+			end
+
+			-- 5. Simplify Map visual details (keep ground/walls visible & collidable, only remove Fences & heavy textures/shadows)
+			local mapFolder = workspace:FindFirstChild("Map")
+
+			if mapFolder then
+				local fences = mapFolder:FindFirstChild("Fences")
+
+				if fences then
+					fences:Destroy()
+				end
+
+				for _, desc in ipairs(mapFolder:GetDescendants()) do
+					if desc:IsA("BasePart") then
+						desc.Material = Enum.Material.SmoothPlastic
+						desc.Reflectance = 0
+						desc.CastShadow = false
+					elseif desc:IsA("Decal") or desc:IsA("Texture") or desc:IsA("SurfaceAppearance") or desc:IsA("ParticleEmitter") then
+						desc:Destroy()
+					end
+				end
+			end
+
+			-- 6. Strip post-processing lighting effects (client-side only)
+			Lighting.GlobalShadows = false
+
+			for _, eff in ipairs(Lighting:GetChildren()) do
+				if eff:IsA("BloomEffect") or eff:IsA("SunRaysEffect") or eff:IsA("BlurEffect") or eff:IsA("DepthOfFieldEffect") or eff:IsA("Atmosphere") then
+					eff:Destroy()
+				end
+			end
+
+			t7.log("Clean Map Details: Removed Bear Quest models & extra map details (Fields, Hive, Shops, Mobs, Fireflies & Stingers kept)")
+		end)
+	end, "antilag", "cleandetails", {
+		Tooltip = "Removes Bear Quest 3D models & unnecessary map details\nKeeps Fields, Hive, Shops, Mobs, Fireflies & Vicious Stingers"
+	})
 	v3979.Set(t2.antilag.textures)
 	v3924.AddSwitch("Disable 3D Rendering", function(u)
 		RunService:Set3dRenderingEnabled(not u)
@@ -131029,12 +131178,6 @@ Are you sure you want to enable it?]])
 			return 0
 		end
 
-		local collectibles = workspace:FindFirstChild("Collectibles")
-
-		if not collectibles then
-			return 0
-		end
-
 		local hrp = v12()
 		local hum = v13()
 
@@ -131049,22 +131192,76 @@ Are you sure you want to enable it?]])
 		local ids = getRewardTokenIds()
 		local now = os.clock()
 		local targets = {}
+		local seen = {}
 
-		for _, token in ipairs(collectibles:GetChildren()) do
-			if token:IsA("BasePart") and token.Transparency < 0.5 and token.Position.Y > -50 then
-				local lastVisit = teleTokenVisited[token]
+		local function getTokenPart(obj)
+			if obj:IsA("BasePart") then
+				return obj
+			elseif obj:IsA("Model") then
+				return obj.PrimaryPart or obj:FindFirstChildWhichIsA("BasePart", true)
+			end
 
-				if not lastVisit or now - lastVisit > 15 then
-					local decal = token:FindFirstChild("FrontDecal") or token:FindFirstChildOfClass("Decal")
-					local tex = decal and decal.Texture or ""
-					local texId = string.match(tex, "%d+")
-					local isReward = (texId and ids[texId]) or token:FindFirstChild("Spots") ~= nil
+			return nil
+		end
 
-					if isReward then
+		local function isTokenAvailable(part)
+			if not part or not part.Parent or part.Transparency >= 0.5 or part.Position.Y <= -50 then
+				return false
+			end
+
+			local decal = part:FindFirstChild("FrontDecal") or part:FindFirstChildOfClass("Decal")
+
+			if decal and decal.Transparency >= 0.5 then
+				return false
+			end
+
+			return true
+		end
+
+		-- 1. Static map reward tokens (Royal Jelly, Star Jelly, Tickets, Eggs, Materials around the map)
+		local treasures = workspace:FindFirstChild("TreasureCollectibles")
+
+		if treasures then
+			for _, obj in ipairs(treasures:GetChildren()) do
+				local part = getTokenPart(obj)
+
+				if part and not seen[part] and isTokenAvailable(part) then
+					local lastVisit = teleTokenVisited[part]
+
+					if not lastVisit or now - lastVisit > 15 then
+						seen[part] = true
 						table.insert(targets, {
-							part = token,
-							dist = (token.Position - hrp.Position).Magnitude
+							part = part,
+							dist = (part.Position - hrp.Position).Magnitude
 						})
+					end
+				end
+			end
+		end
+
+		-- 2. Dynamic dropped reward tokens in workspace.Collectibles
+		local collectibles = workspace:FindFirstChild("Collectibles")
+
+		if collectibles then
+			for _, obj in ipairs(collectibles:GetChildren()) do
+				local part = getTokenPart(obj)
+
+				if part and not seen[part] and isTokenAvailable(part) then
+					local lastVisit = teleTokenVisited[part]
+
+					if not lastVisit or now - lastVisit > 15 then
+						local decal = part:FindFirstChild("FrontDecal") or part:FindFirstChildOfClass("Decal")
+						local tex = decal and decal.Texture or ""
+						local texId = string.match(tex, "%d+")
+						local isReward = (texId and ids[texId]) or part:FindFirstChild("Spots") ~= nil
+
+						if isReward then
+							seen[part] = true
+							table.insert(targets, {
+								part = part,
+								dist = (part.Position - hrp.Position).Magnitude
+							})
+						end
 					end
 				end
 			end
@@ -131090,19 +131287,25 @@ Are you sure you want to enable it?]])
 					break
 				end
 
-				local token = entry.part
+				local part = entry.part
 
-				if token and token.Parent and token.Transparency < 0.5 then
-					teleTokenVisited[token] = os.clock()
-					hrp.CFrame = spilled.cFrameNew(token.Position + Vector3.new(0, 2, 0))
+				if isTokenAvailable(part) then
+					teleTokenVisited[part] = os.clock()
+					hrp.CFrame = spilled.cFrameNew(part.Position + Vector3.new(0, 1.5, 0))
+
+					if type(firetouchinterest) == "function" then
+						pcall(firetouchinterest, hrp, part, 0)
+						task.wait(0.05)
+						pcall(firetouchinterest, hrp, part, 1)
+					end
 
 					local waitStart = os.clock()
 
-					while token.Parent and token.Transparency < 0.5 and os.clock() - waitStart < 0.28 do
+					while isTokenAvailable(part) and os.clock() - waitStart < 0.35 do
 						RunService.Heartbeat:Wait()
 					end
 
-					if not token.Parent or token.Transparency >= 0.5 then
+					if not isTokenAvailable(part) then
 						collected += 1
 					end
 				end
@@ -131118,7 +131321,7 @@ Are you sure you want to enable it?]])
 		if not okRun then
 			t7.warn("Auto Tele Tokens error:", errRun)
 		elseif collected > 0 then
-			t7.log("Auto Tele Tokens: Collected", collected, "map reward token(s)")
+			t7.log("Auto Tele Tokens: Collected", collected, "/", #targets, "map reward token(s)")
 		end
 
 		return collected
