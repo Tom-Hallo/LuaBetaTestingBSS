@@ -125223,6 +125223,7 @@ do
 							local v3418 = true
 							local ipairs_3 = ipairs
 							local v3420 = not v3416[1] and { v3416 } or v3416
+							local itemMissing = {}
 
 							for _, v2 in ipairs_3(v3420) do
 								if v2.Category == "Honey" and Value < v2.Amount then
@@ -125231,7 +125232,7 @@ do
 									v3418 = false
 
 									if s17 ~= "Sprinkler" and v1.Craft ~= false then
-										table.insert(t231, {
+										table.insert(itemMissing, {
 											Cost = v2,
 											Item = nextItem,
 											Tickets = v1.BlenderTickets
@@ -125291,8 +125292,12 @@ do
 									spilled.LocalPlayer.CharacterAdded:Wait()
 									task.wait(1)
 								end
-							elseif t20["Next Item"] then
-								t20["Next Item"].Text = "Next item: " .. nextItem
+							else
+								t231 = itemMissing
+
+								if t20["Next Item"] then
+									t20["Next Item"].Text = "Next item: " .. nextItem
+								end
 							end
 						end
 					end
