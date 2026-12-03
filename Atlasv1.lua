@@ -484,6 +484,7 @@ do
 				autofeedall = false,
 				feedallitem = "Treat",
 				feedalllevel = 10,
+				feedallmin = 0,
 				feedallbuytreats = false
 			},
 			memorymatch = {
@@ -125352,6 +125353,7 @@ do
 			end
 
 			local targetLevel = tonumber(t2.hive.feedalllevel) or 10
+			local minStart = tonumber(t2.hive.feedallmin) or 0
 			local foodName = t2.hive.feedallitem or "Treat"
 			local foodMeta = {
 				Treat = { key = "Treat", bond = 10 },
@@ -125369,121 +125371,131 @@ do
 			local eggKey = meta.key
 			local bondPerItem = meta.bond
 			local cache = t9:Cache()
-			local Honeycomb = cache and cache.Honeycomb
 
-			if not Honeycomb then
+			if not cache or not cache.Honeycomb then
 				p425.feedalltime = os.clock()
 
 				return false
 			end
 
-			local bestBee = nil
+			local initialHave = cache.Eggs and cache.Eggs[eggKey] or 0
 
-			for col, colData in pairs(Honeycomb) do
-				for row, bee in pairs(colData) do
-					local lvl = bee.Lvl
-
-					if lvl and lvl < targetLevel and v17.bond[lvl] then
-						local neededBond = math.max(1, v17.bond[lvl] - (bee.Bond or 0))
-
-						if not bestBee or lvl < bestBee.Lvl or lvl == bestBee.Lvl and neededBond < bestBee.Needed then
-							bestBee = {
-								Col = col,
-								Row = row,
-								Lvl = lvl,
-								Needed = neededBond
-							}
-						end
-					end
-				end
-			end
-
-			if not bestBee then
+			if minStart > 0 and initialHave < minStart and not (foodName == "Treat" and t2.hive.feedallbuytreats) then
 				p425.feedalltime = os.clock()
 
 				return false
 			end
 
-			local neededCount = math.max(1, math.ceil(bestBee.Needed / bondPerItem))
-			local haveCount = cache.Eggs and cache.Eggs[eggKey] or 0
+			local fedAny = false
 
-			if haveCount < neededCount and foodName == "Treat" and t2.hive.feedallbuytreats then
-				local buyAmt = neededCount - haveCount
-				local treatCost = buyAmt * 10000
+			while t2.hive.autofeedall and not t4.stop do
+				local Honeycomb = cache.Honeycomb
+				local bestBee = nil
 
-				if treatCost <= spilled.LocalPlayer.CoreStats.Honey.Value then
-					local treatPos = t15.BasicShop
+				for col, colData in pairs(Honeycomb) do
+					for row, bee in pairs(colData) do
+						local lvl = bee.Lvl
 
-					for _, shop in ipairs(workspace.Shops:GetChildren()) do
-						local itemsFolder = shop:FindFirstChild("Items")
+						if lvl and lvl < targetLevel and v17.bond[lvl] then
+							local neededBond = math.max(1, v17.bond[lvl] - (bee.Bond or 0))
 
-						if itemsFolder and itemsFolder:FindFirstChild("Treat") then
-							local plat = shop:FindFirstChild("Platform") or itemsFolder:FindFirstChild("Treat")
-
-							if plat and plat:IsA("BasePart") then
-								treatPos = plat.Position
-							elseif plat and plat:IsA("Model") then
-								treatPos = plat:GetPivot().Position
+							if not bestBee or lvl < bestBee.Lvl or lvl == bestBee.Lvl and neededBond < bestBee.Needed then
+								bestBee = {
+									Col = col,
+									Row = row,
+									Lvl = lvl,
+									Needed = neededBond
+								}
 							end
-
-							break
 						end
 					end
+				end
 
-					t7.log("Auto Feed All: Buying x" .. buyAmt, "Treats")
-					v76(treatPos, "Treat Shop")
-					task.wait(0.25)
+				if not bestBee then
+					break
+				end
 
-					if t9:Event("ItemPackageEvent", "Purchase", {
-						Category = "Eggs",
-						Type = "Treat",
-						Amount = buyAmt
-					}) then
-						task.wait(0.2)
-						cache = t9:CacheUpdate()
-						haveCount = cache.Eggs and cache.Eggs[eggKey] or 0
+				local neededCount = math.max(1, math.ceil(bestBee.Needed / bondPerItem))
+				local haveCount = cache.Eggs and cache.Eggs[eggKey] or 0
+
+				if haveCount < neededCount and foodName == "Treat" and t2.hive.feedallbuytreats then
+					local buyAmt = neededCount - haveCount
+					local treatCost = buyAmt * 10000
+
+					if treatCost <= spilled.LocalPlayer.CoreStats.Honey.Value then
+						local treatPos = t15.BasicShop
+
+						for _, shop in ipairs(workspace.Shops:GetChildren()) do
+							local itemsFolder = shop:FindFirstChild("Items")
+
+							if itemsFolder and itemsFolder:FindFirstChild("Treat") then
+								local plat = shop:FindFirstChild("Platform") or itemsFolder:FindFirstChild("Treat")
+
+								if plat and plat:IsA("BasePart") then
+									treatPos = plat.Position
+								elseif plat and plat:IsA("Model") then
+									treatPos = plat:GetPivot().Position
+								end
+
+								break
+							end
+						end
+
+						t7.log("Auto Feed All: Buying x" .. buyAmt, "Treats")
+						v76(treatPos, "Treat Shop")
+						task.wait(0.25)
+
+						if t9:Event("ItemPackageEvent", "Purchase", {
+							Category = "Eggs",
+							Type = "Treat",
+							Amount = buyAmt
+						}) then
+							task.wait(0.2)
+							cache = t9:CacheUpdate()
+							haveCount = cache.Eggs and cache.Eggs[eggKey] or 0
+						end
 					end
+				end
+
+				if haveCount < neededCount then
+					break
+				end
+
+				if v34(spilled.LocalPlayer.SpawnPos.Value.Position, true) > 9 then
+					v76(spilled.LocalPlayer.SpawnPos.Value.Position, "Hive")
+					task.wait(0.4)
+				end
+
+				t7.log("Auto Feed All: Feeding x" .. neededCount, foodName, "to Lv." .. bestBee.Lvl, "bee at", bestBee.Col .. ",", bestBee.Row)
+
+				local colNum = tonumber(string.sub(bestBee.Col, 2))
+				local rowNum = tonumber(string.sub(bestBee.Row, 2))
+				local remainEggs, okFeed, newHive, newDisc, newUses = t9:Event("ConstructHiveCellFromEgg", colNum, rowNum, eggKey, neededCount, false)
+
+				if okFeed then
+					t9:CacheSet({
+						"Eggs",
+						eggKey
+					}, remainEggs)
+					t9:CacheSet("Honeycomb", newHive)
+					t9:CacheSet("DiscoveredBees", newDisc)
+					t9:CacheSet({
+						"Totals",
+						"EggUses"
+					}, newUses)
+					cache = t9:Cache()
+					fedAny = true
+					task.wait(0.15)
+				else
+					t7.warn("Auto Feed All: Failed to feed bee at", bestBee.Col .. ",", bestBee.Row)
+
+					break
 				end
 			end
 
-			if haveCount < neededCount then
-				p425.feedalltime = os.clock()
+			p425.feedalltime = os.clock()
 
-				return false
-			end
-
-			t7.log("Auto Feed All: Feeding x" .. neededCount, foodName, "to Lv." .. bestBee.Lvl, "bee at", bestBee.Col .. ",", bestBee.Row)
-
-			if v34(spilled.LocalPlayer.SpawnPos.Value.Position, true) > 9 then
-				v76(spilled.LocalPlayer.SpawnPos.Value.Position, "Hive")
-				task.wait(0.4)
-			end
-
-			local colNum = tonumber(string.sub(bestBee.Col, 2))
-			local rowNum = tonumber(string.sub(bestBee.Row, 2))
-			local remainEggs, okFeed, newHive, newDisc, newUses = t9:Event("ConstructHiveCellFromEgg", colNum, rowNum, eggKey, neededCount, false)
-
-			if okFeed then
-				t9:CacheSet({
-					"Eggs",
-					eggKey
-				}, remainEggs)
-				t9:CacheSet("Honeycomb", newHive)
-				t9:CacheSet("DiscoveredBees", newDisc)
-				t9:CacheSet({
-					"Totals",
-					"EggUses"
-				}, newUses)
-				p425.feedalltime = nil
-				task.wait(0.2)
-
-				return true
-			else
-				t7.warn("Auto Feed All: Failed to feed bee at", bestBee.Col .. ",", bestBee.Row)
-				p425.feedalltime = os.clock()
-
-				return false
-			end
+			return fedAny
 		end
 	}
 
@@ -129122,6 +129134,13 @@ do
 	}, nil, nil, "hive", "feedallitem")
 	Hive.AddSlider("Target Bee Level", nil, 1, 20, "hive", "feedalllevel", {
 		Left = true
+	})
+	Hive.AddTextBox("Min Items To Start", function(u)
+		t2.hive.feedallmin = u < 0 and 0 or u
+		v32()
+	end, t2.hive.feedallmin, true, {
+		Size = 200,
+		Number = true
 	})
 	Hive.AddSwitch("Auto Buy Treats", nil, "hive", "feedallbuytreats", {
 		Tooltip = "Buy missing Treats with Honey when\nFeed All Item is set to Treat"
