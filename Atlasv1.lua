@@ -124894,13 +124894,17 @@ do
 					local ipairs_3 = ipairs
 					local Data2 = type(v1.Data) == "table" and v1.Data or { v1.Data }
 
+					p425.triedcodes = p425.triedcodes or {}
+
 					for _, v2 in ipairs_3(Data2) do
-						if v2 ~= "777" then
+						local codeKey = string.lower(tostring(v2))
+
+						if v2 ~= "777" and not p425.triedcodes[codeKey] then
 							local v3376
 
 							if v3312.Codes then
 								for _, code in ipairs(v3312.Codes) do
-									if string.lower(code) == string.lower(v2) then
+									if string.lower(code) == codeKey then
 										v3376 = true
 
 										break
@@ -124912,7 +124916,10 @@ do
 								t4.group = spilled.LocalPlayer:IsInGroup(3982592)
 							end
 
-							if not v3376 and (not v1.Group or t4.group) then
+							if v3376 then
+								p425.triedcodes[codeKey] = true
+							elseif not v1.Group or t4.group then
+								p425.triedcodes[codeKey] = true
 								t7.log("Redeeming code:", v2)
 								t9:Event("PromoCodeEvent", v2)
 								t9:CacheUpdate("Codes")
@@ -125241,15 +125248,11 @@ do
 								end
 							end
 
-							if s17 == "Sprinkler" and not u15(t9.StatReqs, v3312, {
-								Type = "Earn Badges",
-								Amount = 10,
-								Tier = v3400
-							}) then
-								v3418 = false
-							end
+							p425.buyfail = p425.buyfail or {}
 
-							if v3418 and (s17 == "Eggs" or s17 == "Parachute" or u15(t9.ItemPackages.CanPurchase, t235, v3312)) then
+							local canRetryBuy = not p425.buyfail[nextItem] or os.clock() - p425.buyfail[nextItem] > 60
+
+							if v3418 and canRetryBuy and (s17 == "Eggs" or s17 == "Parachute" or u15(t9.ItemPackages.CanPurchase, t235, v3312)) then
 								t7.log("Purchasing", nextItem)
 
 								local ok
@@ -125265,25 +125268,35 @@ do
 								end
 
 								if not ok then
+									p425.buyfail[nextItem] = os.clock()
 									task.wait(1)
 									error("return", 0)
 								end
 
-								if not t4.disconnect and t2.webhook.enabled and t2.webhook.url ~= "" then
-									t12.Send("Atlas Progression", "Purchasing " .. nextItem .. "\nTimestamp: <t:" .. os.time() .. ":R>")
-								end
-
 								task.wait(0.25)
-								t9:Event("ItemPackageEvent", "Purchase", t235)
+
+								local buyOk = t9:Event("ItemPackageEvent", "Purchase", t235)
+
 								v3312 = t9:CacheUpdate()
 
-								if s18 == "DapperPlanterShop" then
-									t14.planters = nil
-								end
+								if buyOk then
+									p425.buyfail[nextItem] = nil
 
-								if s17 == "Collector" and t2.autoquest.oldtool then
-									t2.autoquest.oldtool = nextItem
-									v32()
+									if not t4.disconnect and t2.webhook.enabled and t2.webhook.url ~= "" then
+										t12.Send("Atlas Progression", "Purchasing " .. nextItem .. "\nTimestamp: <t:" .. os.time() .. ":R>")
+									end
+
+									if s18 == "DapperPlanterShop" then
+										t14.planters = nil
+									end
+
+									if s17 == "Collector" and t2.autoquest.oldtool then
+										t2.autoquest.oldtool = nextItem
+										v32()
+									end
+								else
+									p425.buyfail[nextItem] = os.clock()
+									t7.warn("Failed to purchase", nextItem, "- retrying in 60s")
 								end
 
 								if s18 == "GummyBearShop" then
