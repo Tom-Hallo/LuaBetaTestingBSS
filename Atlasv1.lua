@@ -314,7 +314,7 @@ do
 				balloons = false,
 				textures = false,
 				decorations = false,
-				cleandetails = false,
+				hidemap = false,
 				norender = false,
 				players = false,
 				bssui = false,
@@ -130691,153 +130691,139 @@ Are you sure you want to enable it?]])
 			end
 		end
 	end, "antilag", "decorations")
-	v3924.AddSwitch("Clean Map Details", function(enabled)
-		if not enabled then
+	local hideMapSaved = {}
+	local hideMapOrigShadows = nil
+	local hideMapWhitelistNames = {
+		FlowerZones = true,
+		Flowers = true,
+		Shops = true,
+		NPCs = true,
+		Monsters = true,
+		MonsterSpawners = true,
+		NPCBees = true,
+		Particles = true,
+		Collectibles = true,
+		TreasureCollectibles = true,
+		HiddenStickers = true,
+		Camera = true,
+		Terrain = true
+	}
+
+	local function isHideMapWhitelisted(obj)
+		if not obj or obj == workspace then
+			return true
+		end
+
+		local char = spilled.LocalPlayer and spilled.LocalPlayer.Character
+
+		if char and (obj == char or obj:IsDescendantOf(char)) then
+			return true
+		end
+
+		local cur = obj
+
+		while cur and cur.Parent ~= workspace do
+			cur = cur.Parent
+		end
+
+		if not cur then
+			return true
+		end
+
+		if hideMapWhitelistNames[cur.Name] then
+			return true
+		end
+
+		return false
+	end
+
+	local function hideMapApplyObject(obj)
+		if hideMapSaved[obj] or isHideMapWhitelisted(obj) then
 			return
 		end
 
 		pcall(function()
-			-- 1. Remove non-essential decoration folders/models (keep Map ground, FlowerZones, Flowers, Honeycombs, HivePlatforms, Shops, Toys, Gates, Monsters, MonsterSpawners, NPCBees/Fireflies, Particles/Vicious Stinger, Collectibles, TreasureCollectibles, Planters, Sprouts, Happenings, Gadgets, Balloons, Clouds)
-			local removeList = {
-				"Amulets",
-				"Shell Amulets",
-				"Stickbug Amulets",
-				"BallArrowFolder",
-				"BoostBalls",
-				"Campsite",
-				"ClassicMinigame",
-				"Cubs",
-				"Faces",
-				"FieldDecos",
-				"Frame",
-				"Frogs",
-				"Goo",
-				"Paths",
-				"Leaderboards",
-				"Territories",
-				"TheGamesEvent",
-				"TheGames_WideBanners",
-				"Bee Bear Hive",
-				"Noob Bear",
-				"OnettNPC",
-				"Pro Bear",
-				"Top Bear",
-				"BuckoAtHQ",
-				"RileyAtHQ",
-				"Honey",
-				"Lion"
-			}
-
-			for _, name in ipairs(removeList) do
-				local obj = workspace:FindFirstChild(name)
-
-				if obj then
-					obj:Destroy()
-				end
+			if obj:IsA("BasePart") then
+				hideMapSaved[obj] = {
+					kind = "BasePart",
+					LocalTransparencyModifier = obj.LocalTransparencyModifier,
+					CastShadow = obj.CastShadow
+				}
+				obj.LocalTransparencyModifier = 1
+				obj.CastShadow = false
+			elseif obj:IsA("Decal") or obj:IsA("Texture") then
+				hideMapSaved[obj] = {
+					kind = "Decal",
+					Transparency = obj.Transparency
+				}
+				obj.Transparency = 1
+			elseif obj:IsA("ParticleEmitter") or obj:IsA("Beam") or obj:IsA("Trail") or obj:IsA("SurfaceGui") or obj:IsA("BillboardGui") or obj:IsA("SelectionBox") then
+				hideMapSaved[obj] = {
+					kind = "Toggle",
+					Enabled = obj.Enabled
+				}
+				obj.Enabled = false
 			end
-
-			-- 2. Strip Bear Quest NPC 3D models while keeping Platform & AlertPos intact for script compatibility
-			local npcs = workspace:FindFirstChild("NPCs")
-
-			if npcs then
-				for _, npc in ipairs(npcs:GetChildren()) do
-					for _, child in ipairs(npc:GetChildren()) do
-						if child.Name ~= "Platform" then
-							child:Destroy()
-						elseif child:IsA("BasePart") then
-							child.CastShadow = false
-						end
-					end
-				end
-			end
-
-			-- 3. Remove heavy Hive decorations (keep actual Honeycombs & HivePlatforms for converting)
-			local hiveDeco = workspace:FindFirstChild("HiveDeco")
-
-			if hiveDeco then
-				for _, subName in ipairs({ "HiveModels", "StickerCanvases" }) do
-					local sub = hiveDeco:FindFirstChild(subName)
-
-					if sub then
-						sub:Destroy()
-					end
-				end
-			end
-
-			-- 4. Remove Decorations (trees, bushes, signs, caves deco, shop word signs) without hiding the map
-			local decos = workspace:FindFirstChild("Decorations")
-
-			if decos then
-				local miscDeco = decos:FindFirstChild("Misc")
-
-				if miscDeco then
-					for _, item in ipairs(miscDeco:GetChildren()) do
-						if string.find(item.Name, "Blue Flower") or item.Name == "Bamboo" or item.Name == "Bush" or item.Name == "Mushroom" or string.find(item.Name, "Tree") or string.find(item.Name, "Plant") then
-							item:Destroy()
-						end
-					end
-				end
-
-				for _, subName in ipairs({
-					"35ZoneCave",
-					"BubbleWandChimney",
-					"TreatBooth",
-					"Coconut Field",
-					"Pepper Patch",
-					"Pine Tree",
-					"SpiderCave",
-					"Petal Shop",
-					"JumpGames",
-					"PEggMaze"
-				}) do
-					local sub = decos:FindFirstChild(subName)
-
-					if sub then
-						sub:Destroy()
-					end
-				end
-
-				for _, child in ipairs(decos:GetChildren()) do
-					if string.find(child.Name, "Dandelion") or string.find(child.Name, "Clover") or string.find(child.Name, "Rose") or string.find(child.Name, "Sign") or string.find(child.Name, "Glider") or string.find(child.Name, "Tree") or string.find(child.Name, "Bush") or child.Name == "ShopWord" then
-						child:Destroy()
-					end
-				end
-			end
-
-			-- 5. Simplify Map visual details (keep ground/walls visible & collidable, only remove Fences & heavy textures/shadows)
-			local mapFolder = workspace:FindFirstChild("Map")
-
-			if mapFolder then
-				local fences = mapFolder:FindFirstChild("Fences")
-
-				if fences then
-					fences:Destroy()
-				end
-
-				for _, desc in ipairs(mapFolder:GetDescendants()) do
-					if desc:IsA("BasePart") then
-						desc.Material = Enum.Material.SmoothPlastic
-						desc.Reflectance = 0
-						desc.CastShadow = false
-					elseif desc:IsA("Decal") or desc:IsA("Texture") or desc:IsA("SurfaceAppearance") or desc:IsA("ParticleEmitter") then
-						desc:Destroy()
-					end
-				end
-			end
-
-			-- 6. Strip post-processing lighting effects (client-side only)
-			Lighting.GlobalShadows = false
-
-			for _, eff in ipairs(Lighting:GetChildren()) do
-				if eff:IsA("BloomEffect") or eff:IsA("SunRaysEffect") or eff:IsA("BlurEffect") or eff:IsA("DepthOfFieldEffect") or eff:IsA("Atmosphere") then
-					eff:Destroy()
-				end
-			end
-
-			t7.log("Clean Map Details: Removed Bear Quest models & extra map details (Fields, Hive, Shops, Mobs, Fireflies & Stingers kept)")
 		end)
-	end, "antilag", "cleandetails", {
-		Tooltip = "Removes Bear Quest 3D models & unnecessary map details\nKeeps Fields, Hive, Shops, Mobs, Fireflies & Vicious Stingers"
+	end
+
+	local function hideMapRestoreAll()
+		for obj, state in pairs(hideMapSaved) do
+			if obj and obj.Parent ~= nil then
+				pcall(function()
+					if state.kind == "BasePart" then
+						obj.LocalTransparencyModifier = state.LocalTransparencyModifier
+						obj.CastShadow = state.CastShadow
+					elseif state.kind == "Decal" then
+						obj.Transparency = state.Transparency
+					elseif state.kind == "Toggle" then
+						obj.Enabled = state.Enabled
+					end
+				end)
+			end
+		end
+
+		table.clear(hideMapSaved)
+
+		if hideMapOrigShadows ~= nil then
+			pcall(function()
+				Lighting.GlobalShadows = hideMapOrigShadows
+			end)
+			hideMapOrigShadows = nil
+		end
+	end
+
+	v3924.AddSwitch("Hide Map", function(enabled)
+		if enabled then
+			pcall(function()
+				if hideMapOrigShadows == nil then
+					hideMapOrigShadows = Lighting.GlobalShadows
+				end
+
+				Lighting.GlobalShadows = false
+
+				for _, desc in ipairs(workspace:GetDescendants()) do
+					hideMapApplyObject(desc)
+				end
+
+				t17:Cancel("hidemap")
+				t17:Add("hidemap", workspace.DescendantAdded:Connect(function(desc)
+					if t2.antilag.hidemap then
+						hideMapApplyObject(desc)
+					end
+				end))
+
+				t7.log("Hide Map: Enabled (visual-only, reversible; Fields, Shops, NPCs, Mobs, Fireflies, Particles & Collectibles kept visible)")
+			end)
+		else
+			pcall(function()
+				t17:Cancel("hidemap")
+				hideMapRestoreAll()
+				t7.log("Hide Map: Disabled (restored map visuals)")
+			end)
+		end
+	end, "antilag", "hidemap", {
+		Tooltip = "Hides non-essential map visuals only (reversible, zero collision/data impact)\nKeeps Fields, Shops, NPCs, Mobs, Fireflies, Particles & Collectibles visible"
 	})
 	v3979.Set(t2.antilag.textures)
 	v3924.AddSwitch("Disable 3D Rendering", function(u)
@@ -131175,14 +131161,14 @@ Are you sure you want to enable it?]])
 
 	local function collectAllMapTokens(forceRescan)
 		if t4.stop or t4.fasttween then
-			return 0
+			return 0, 0
 		end
 
 		local hrp = v12()
 		local hum = v13()
 
 		if not hrp or not hum or hum.Health <= 0 then
-			return 0
+			return 0, 0
 		end
 
 		if forceRescan then
@@ -131199,6 +131185,8 @@ Are you sure you want to enable it?]])
 				return obj
 			elseif obj:IsA("Model") then
 				return obj.PrimaryPart or obj:FindFirstChildWhichIsA("BasePart", true)
+			elseif obj:IsA("Decal") and obj.Parent and obj.Parent:IsA("BasePart") then
+				return obj.Parent
 			end
 
 			return nil
@@ -131228,7 +131216,7 @@ Are you sure you want to enable it?]])
 				if part and not seen[part] and isTokenAvailable(part) then
 					local lastVisit = teleTokenVisited[part]
 
-					if not lastVisit or now - lastVisit > 15 then
+					if forceRescan or not lastVisit or now - lastVisit > 15 then
 						seen[part] = true
 						table.insert(targets, {
 							part = part,
@@ -131249,7 +131237,7 @@ Are you sure you want to enable it?]])
 				if part and not seen[part] and isTokenAvailable(part) then
 					local lastVisit = teleTokenVisited[part]
 
-					if not lastVisit or now - lastVisit > 15 then
+					if forceRescan or not lastVisit or now - lastVisit > 15 then
 						local decal = part:FindFirstChild("FrontDecal") or part:FindFirstChildOfClass("Decal")
 						local tex = decal and decal.Texture or ""
 						local texId = string.match(tex, "%d+")
@@ -131267,8 +131255,31 @@ Are you sure you want to enable it?]])
 			end
 		end
 
-		if #targets == 0 then
-			return 0
+		-- 3. Hidden stickers around the map
+		local hiddenStickers = workspace:FindFirstChild("HiddenStickers")
+
+		if hiddenStickers then
+			for _, obj in ipairs(hiddenStickers:GetChildren()) do
+				local part = getTokenPart(obj)
+
+				if part and not seen[part] and isTokenAvailable(part) then
+					local lastVisit = teleTokenVisited[part]
+
+					if forceRescan or not lastVisit or now - lastVisit > 15 then
+						seen[part] = true
+						table.insert(targets, {
+							part = part,
+							dist = (part.Position - hrp.Position).Magnitude
+						})
+					end
+				end
+			end
+		end
+
+		local totalFound = #targets
+
+		if totalFound == 0 then
+			return 0, 0
 		end
 
 		table.sort(targets, function(a, b)
@@ -131277,11 +131288,42 @@ Are you sure you want to enable it?]])
 
 		local savedCFrame = hrp.CFrame
 		local collected = 0
+		local missed = {}
 
 		stopMovement()
 		t4.fasttween = true
 
+		local function tryCollectPart(part, maxWait)
+			if not isTokenAvailable(part) then
+				return false
+			end
+
+			teleTokenVisited[part] = os.clock()
+			hrp.CFrame = spilled.cFrameNew(part.Position + Vector3.new(0, 1.5, 0))
+
+			if type(firetouchinterest) == "function" then
+				pcall(firetouchinterest, hrp, part, 0)
+				RunService.Heartbeat:Wait()
+				pcall(firetouchinterest, hrp, part, 1)
+			end
+
+			local clickDetector = part:FindFirstChildOfClass("ClickDetector")
+
+			if clickDetector and type(fireclickdetector) == "function" then
+				pcall(fireclickdetector, clickDetector)
+			end
+
+			local waitStart = os.clock()
+
+			while isTokenAvailable(part) and os.clock() - waitStart < maxWait do
+				RunService.Heartbeat:Wait()
+			end
+
+			return not isTokenAvailable(part)
+		end
+
 		local okRun, errRun = pcall(function()
+			-- Pass 1: rapid nearest-first sweep across the entire map
 			for _, entry in ipairs(targets) do
 				if t4.stop or not hum or hum.Health <= 0 then
 					break
@@ -131290,24 +131332,22 @@ Are you sure you want to enable it?]])
 				local part = entry.part
 
 				if isTokenAvailable(part) then
-					teleTokenVisited[part] = os.clock()
-					hrp.CFrame = spilled.cFrameNew(part.Position + Vector3.new(0, 1.5, 0))
-
-					if type(firetouchinterest) == "function" then
-						pcall(firetouchinterest, hrp, part, 0)
-						task.wait(0.05)
-						pcall(firetouchinterest, hrp, part, 1)
-					end
-
-					local waitStart = os.clock()
-
-					while isTokenAvailable(part) and os.clock() - waitStart < 0.35 do
-						RunService.Heartbeat:Wait()
-					end
-
-					if not isTokenAvailable(part) then
+					if tryCollectPart(part, 0.14) then
 						collected += 1
+					elseif isTokenAvailable(part) then
+						table.insert(missed, part)
 					end
+				end
+			end
+
+			-- Pass 2: quick retry on any missed tokens
+			for _, part in ipairs(missed) do
+				if t4.stop or not hum or hum.Health <= 0 then
+					break
+				end
+
+				if isTokenAvailable(part) and tryCollectPart(part, 0.18) then
+					collected += 1
 				end
 			end
 		end)
@@ -131319,14 +131359,22 @@ Are you sure you want to enable it?]])
 		t4.fasttween = nil
 
 		if not okRun then
-			t7.warn("Auto Tele Tokens error:", errRun)
-		elseif collected > 0 then
-			t7.log("Auto Tele Tokens: Collected", collected, "/", #targets, "map reward token(s)")
+			t7.warn("Collect All Reward Tokens error:", errRun)
+		else
+			t7.log("Collect All Reward Tokens: Collected", collected, "/", totalFound, "reward token(s)")
 		end
 
-		return collected
+		return collected, totalFound
 	end
 
+	v3925.AddButton("Collect All Reward Tokens", function()
+		n1 += 1
+		t16:Add(n1, function()
+			local collected, totalFound = collectAllMapTokens(true)
+
+			t18.Notify("Collect All Reward Tokens", totalFound > 0 and ("Collected " .. collected .. " / " .. totalFound .. " reward token(s)") or "No available reward tokens found")
+		end)
+	end, 160)
 	v3925.AddSwitch("Auto Tele All Map Tokens", function(enabled)
 		if enabled and not t16:Get("telealltokens") then
 			t16:Add("telealltokens", function()
@@ -131343,15 +131391,7 @@ Are you sure you want to enable it?]])
 			t16:Cancel("telealltokens")
 		end
 	end, "detected", "telealltokens", {
-		Tooltip = "Teleports to all available reward tokens on the map\n(Royal Jelly, Tickets, Star Jelly, Eggs, Materials, Stickers)"
+		Tooltip = "Continuously teleports to newly available reward tokens on the map\n(Royal Jelly, Tickets, Star Jelly, Eggs, Materials, Stickers)"
 	})
-	v3925.AddButton("Tele All Map Tokens Now", function()
-		n1 += 1
-		t16:Add(n1, function()
-			local count = collectAllMapTokens(true)
-
-			t18.Notify("Tele Map Tokens", count > 0 and ("Collected " .. count .. " reward token(s)") or "No available reward tokens found")
-		end)
-	end, 160)
 	v3925.Toggle(true, true)
 end
