@@ -130099,9 +130099,165 @@ Are you sure you want to enable it?]])
 		Tooltip = "You need to have atlas in your\nautoexec folder"
 	})
 	Debug.Toggle(true)
+
+	local t261 = {
+		Sticker = "Sticker",
+		["Gold Egg"] = "1471849394",
+		["Diamond Egg"] = "1471850677",
+		["Mythic Egg"] = "4520739302",
+		["Gifted Gold Egg"] = "1987255318",
+		["Gifted Diamond Egg"] = "1987257040",
+		["Gifted Mythic Egg"] = "6134473023",
+		["Star Egg"] = "2007771339",
+		["Gingerbread Bear"] = "6077173317",
+		["Tropical Drink"] = "3835877932",
+		["Marshmallow Bee"] = "3027672238",
+		["Super Smoothie"] = "5144657109",
+		["Purple Potion"] = "4935580111",
+		["Loaded Dice"] = "8055428094",
+		["Caustic Wax"] = "8277781666",
+		["Swirled Wax"] = "8277783113",
+		Turpentine = "8310376128",
+		Neonberry = "4483267595",
+		["Cloud Vial"] = "3030569073",
+		["Blue Extract"] = "2495936060",
+		["Red Extract"] = "2495935291",
+		["Star Treat"] = "2028603146",
+		["Star Jelly"] = "2319943273",
+		["Magic Bean"] = "2529092020",
+		Enzymes = "2584584968",
+		Glitter = "2542899798",
+		Glue = "2504978518",
+		Oil = "2545746569"
+	}
+
+	local teleTokenVisited = {}
+	local rewardTokenIds = nil
+
+	local function getRewardTokenIds()
+		if rewardTokenIds then
+			return rewardTokenIds
+		end
+
+		rewardTokenIds = {
+			["1471882621"] = true,
+			["1674871631"] = true,
+			["2319943273"] = true,
+			["2314214749"] = true,
+			["1838129169"] = true,
+			["2863122826"] = true,
+			["2863468407"] = true,
+			["2060626811"] = true,
+			["2028574353"] = true,
+			["2306224708"] = true,
+			["4483236276"] = true,
+			["1471848094"] = true,
+			["1987253833"] = true,
+			["8277780065"] = true,
+			["8054996680"] = true
+		}
+
+		for _, id in pairs(t261) do
+			if id ~= "Sticker" then
+				rewardTokenIds[id] = true
+			end
+		end
+
+		if type(t27) == "table" and type(t27.sprout) == "table" then
+			for k, v in pairs(t27.sprout) do
+				local kId = type(k) == "string" and string.match(k, "%d+") or (type(k) == "number" and tostring(k))
+				local vId = type(v) == "string" and string.match(v, "%d+") or (type(v) == "number" and tostring(v))
+
+				if kId then
+					rewardTokenIds[kId] = true
+				end
+
+				if vId then
+					rewardTokenIds[vId] = true
+				end
+			end
+		end
+
+		local okTypes, eggTypes = pcall(u15, t9.EggTypes)
+
+		if okTypes and type(eggTypes) == "table" then
+			for _, info in pairs(eggTypes) do
+				if type(info) == "table" then
+					for _, field in ipairs({ "Icon", "Texture", "Image" }) do
+						local val = info[field]
+
+						if type(val) == "string" then
+							local iconId = string.match(val, "%d+")
+
+							if iconId then
+								rewardTokenIds[iconId] = true
+							end
+						end
+					end
+				end
+			end
+		end
+
+		return rewardTokenIds
+	end
+
+	local function getTokenPart(obj)
+		if not obj then
+			return nil
+		end
+
+		if obj:IsA("BasePart") then
+			return obj
+		elseif obj:IsA("Model") then
+			return obj.PrimaryPart or obj:FindFirstChildWhichIsA("BasePart", true)
+		elseif obj:IsA("Decal") and obj.Parent and obj.Parent:IsA("BasePart") then
+			return obj.Parent
+		end
+
+		return nil
+	end
+
+	local function isRewardTokenPart(part)
+		if not part then
+			return false
+		end
+
+		if part:FindFirstChild("Spots") ~= nil then
+			return true
+		end
+
+		local decal = part:FindFirstChild("FrontDecal") or part:FindFirstChildOfClass("Decal")
+		local tex = decal and decal.Texture or ""
+		local texId = string.match(tex, "%d+")
+
+		if texId and getRewardTokenIds()[texId] then
+			return true
+		end
+
+		return false
+	end
+
+	local function hideNonRewardToken(obj)
+		local part = getTokenPart(obj)
+
+		if not part or isRewardTokenPart(part) then
+			return
+		end
+
+		pcall(function()
+			part.LocalTransparencyModifier = 1
+
+			for _, d in ipairs(part:GetDescendants()) do
+				if d:IsA("Decal") or d:IsA("Texture") then
+					d.Transparency = 1
+				end
+			end
+		end)
+	end
+
 	v3924.AddSwitch("Hide Tokens", function(u)
 		if u then
-			local u, s = pcall(function()
+			local ok, err = pcall(function()
 				local O = require(spilled.ReplicatedStorage.CollectiblesAnimator)
 
 				if not isfunctionhooked(O.Spawn) then
@@ -130124,20 +130280,29 @@ Are you sure you want to enable it?]])
 					t24.list[O.Destroy] = true
 					t24.list[O.Update] = true
 					t24.list[O.Spawn] = true
+				end
 
-					local N = workspace:FindFirstChild("Collectibles")
+				local collectibles = workspace:FindFirstChild("Collectibles")
 
-					if N then
-						N:Destroy()
-						t22.tokenlink = {}
-						t22.tokens = {}
+				if collectibles then
+					for _, child in ipairs(collectibles:GetChildren()) do
+						hideNonRewardToken(child)
 					end
+
+					t17:Cancel("hidetokens")
+					t17:Add("hidetokens", collectibles.ChildAdded:Connect(function(child)
+						if t2.antilag.tokens then
+							task.defer(hideNonRewardToken, child)
+						end
+					end))
 				end
 			end)
 
-			if not u then
-				t18.Notify("Hide Tokens", "Failed to hook function:\n" .. tostring(s))
+			if not ok then
+				t18.Notify("Hide Tokens", "Failed to hook function:\n" .. tostring(err))
 			end
+		else
+			t17:Cancel("hidetokens")
 		end
 	end, "antilag", "tokens", {
 		Hook = true
@@ -130361,6 +130526,8 @@ Are you sure you want to enable it?]])
 			local O = workspace.Toys["Sticker Printer"].StickerPrinterModel
 			local x = workspace.Toys["Sticker Stack"].StackModel
 			local M = workspace:FindFirstChild("Collectibles")
+			local TC = workspace:FindFirstChild("TreasureCollectibles")
+			local HS = workspace:FindFirstChild("HiddenStickers")
 			local z = workspace.Particles
 
 			for s, s in ipairs(workspace:GetDescendants()) do
@@ -130373,7 +130540,7 @@ Are you sure you want to enable it?]])
 						s.Material = Enum.Material.Plastic
 						s.Reflectance = 0
 					end
-				elseif (F == "Decal" or F == "Texture") and s.Texture ~= "rbxassetid://3581259086" and not s:IsDescendantOf(O) and not s:IsDescendantOf(x) and (not t4.hive or not s:IsDescendantOf(t4.hive)) and (not M or not s:IsDescendantOf(M)) and not s:IsDescendantOf(z) then
+				elseif (F == "Decal" or F == "Texture") and s.Texture ~= "rbxassetid://3581259086" and s.Name ~= "FrontDecal" and not (s.Parent and s.Parent:FindFirstChild("FrontDecal")) and not s:IsDescendantOf(O) and not s:IsDescendantOf(x) and (not t4.hive or not s:IsDescendantOf(t4.hive)) and (not M or not s:IsDescendantOf(M)) and (not TC or not s:IsDescendantOf(TC)) and (not HS or not s:IsDescendantOf(HS)) and not s:IsDescendantOf(z) then
 					s:Destroy()
 				elseif F == "ParticleEmitter" and s.Name ~= "PuffshroomSpores" and not s:IsDescendantOf(z) then
 					s:Destroy()
@@ -130705,12 +130872,18 @@ Are you sure you want to enable it?]])
 		Collectibles = true,
 		TreasureCollectibles = true,
 		HiddenStickers = true,
+		HiddenTokens = true,
+		Treasures = true,
 		Camera = true,
 		Terrain = true
 	}
 
 	local function isHideMapWhitelisted(obj)
 		if not obj or obj == workspace then
+			return true
+		end
+
+		if obj.Name == "FrontDecal" or obj:FindFirstChild("FrontDecal") or (obj.Parent and obj.Parent:FindFirstChild("FrontDecal")) then
 			return true
 		end
 
@@ -131069,37 +131242,6 @@ Are you sure you want to enable it?]])
 		end
 	end, "detected", "fastraretween")
 
-	local t261 = {
-		Sticker = "Sticker",
-		["Gold Egg"] = "1471849394",
-		["Diamond Egg"] = "1471850677",
-		["Mythic Egg"] = "4520739302",
-		["Gifted Gold Egg"] = "1987255318",
-		["Gifted Diamond Egg"] = "1987257040",
-		["Gifted Mythic Egg"] = "6134473023",
-		["Star Egg"] = "2007771339",
-		["Gingerbread Bear"] = "6077173317",
-		["Tropical Drink"] = "3835877932",
-		["Marshmallow Bee"] = "3027672238",
-		["Super Smoothie"] = "5144657109",
-		["Purple Potion"] = "4935580111",
-		["Loaded Dice"] = "8055428094",
-		["Caustic Wax"] = "8277781666",
-		["Swirled Wax"] = "8277783113",
-		Turpentine = "8310376128",
-		Neonberry = "4483267595",
-		["Cloud Vial"] = "3030569073",
-		["Blue Extract"] = "2495936060",
-		["Red Extract"] = "2495935291",
-		["Star Treat"] = "2028603146",
-		["Star Jelly"] = "2319943273",
-		["Magic Bean"] = "2529092020",
-		Enzymes = "2584584968",
-		Glitter = "2542899798",
-		Glue = "2504978518",
-		Oil = "2545746569"
-	}
-
 	v3925.AddDropdown("Rares List", t261, true, function(p478)
 		local rares = t4.rares
 
@@ -131110,56 +131252,15 @@ Are you sure you want to enable it?]])
 		Multiple = true
 	})
 
-	local teleTokenVisited = {}
-	local rewardTokenIds = nil
-
-	local function getRewardTokenIds()
-		if rewardTokenIds then
-			return rewardTokenIds
-		end
-
-		rewardTokenIds = {
-			["1471882621"] = true,
-			["1674871631"] = true,
-			["2319943273"] = true,
-			["2314214749"] = true,
-			["1838129169"] = true,
-			["2863122826"] = true,
-			["2863468407"] = true,
-			["2060626811"] = true,
-			["2028574353"] = true,
-			["2306224708"] = true,
-			["4483236276"] = true,
-			["1471848094"] = true,
-			["1987253833"] = true,
-			["8277780065"] = true,
-			["8054996680"] = true
-		}
-
-		for _, id in pairs(t261) do
-			if id ~= "Sticker" then
-				rewardTokenIds[id] = true
-			end
-		end
-
-		local okTypes, eggTypes = pcall(u15, t9.EggTypes)
-
-		if okTypes and type(eggTypes) == "table" then
-			for _, info in pairs(eggTypes) do
-				if type(info) == "table" and type(info.Icon) == "string" then
-					local iconId = string.match(info.Icon, "%d+")
-
-					if iconId then
-						rewardTokenIds[iconId] = true
-					end
-				end
-			end
-		end
-
-		return rewardTokenIds
-	end
-
 	local function collectAllMapTokens(forceRescan)
+		if forceRescan and t4.fasttween then
+			local waitBusy = os.clock()
+
+			while t4.fasttween and not t4.stop and os.clock() - waitBusy < 2 do
+				RunService.Heartbeat:Wait()
+			end
+		end
+
 		if t4.stop or t4.fasttween then
 			return 0, 0
 		end
@@ -131180,30 +131281,34 @@ Are you sure you want to enable it?]])
 		local targets = {}
 		local seen = {}
 
-		local function getTokenPart(obj)
-			if obj:IsA("BasePart") then
-				return obj
-			elseif obj:IsA("Model") then
-				return obj.PrimaryPart or obj:FindFirstChildWhichIsA("BasePart", true)
-			elseif obj:IsA("Decal") and obj.Parent and obj.Parent:IsA("BasePart") then
-				return obj.Parent
-			end
-
-			return nil
-		end
-
 		local function isTokenAvailable(part)
-			if not part or not part.Parent or part.Transparency >= 0.5 or part.Position.Y <= -50 then
+			if not part or not part.Parent or part.Transparency >= 0.65 or part.Position.Y <= -50 then
 				return false
 			end
 
 			local decal = part:FindFirstChild("FrontDecal") or part:FindFirstChildOfClass("Decal")
 
-			if decal and decal.Transparency >= 0.5 then
+			if decal and decal.Transparency >= 0.65 then
 				return false
 			end
 
 			return true
+		end
+
+		local function addTarget(part)
+			if not part or seen[part] or not isTokenAvailable(part) then
+				return
+			end
+
+			local lastVisit = teleTokenVisited[part]
+
+			if forceRescan or not lastVisit or now - lastVisit > 15 then
+				seen[part] = true
+				table.insert(targets, {
+					part = part,
+					dist = (part.Position - hrp.Position).Magnitude
+				})
+			end
 		end
 
 		-- 1. Static map reward tokens (Royal Jelly, Star Jelly, Tickets, Eggs, Materials around the map)
@@ -131211,46 +131316,19 @@ Are you sure you want to enable it?]])
 
 		if treasures then
 			for _, obj in ipairs(treasures:GetChildren()) do
-				local part = getTokenPart(obj)
-
-				if part and not seen[part] and isTokenAvailable(part) then
-					local lastVisit = teleTokenVisited[part]
-
-					if forceRescan or not lastVisit or now - lastVisit > 15 then
-						seen[part] = true
-						table.insert(targets, {
-							part = part,
-							dist = (part.Position - hrp.Position).Magnitude
-						})
-					end
-				end
+				addTarget(getTokenPart(obj))
 			end
 		end
 
-		-- 2. Dynamic dropped reward tokens in workspace.Collectibles
+		-- 2. Dynamic & static reward tokens in workspace.Collectibles
 		local collectibles = workspace:FindFirstChild("Collectibles")
 
 		if collectibles then
 			for _, obj in ipairs(collectibles:GetChildren()) do
 				local part = getTokenPart(obj)
 
-				if part and not seen[part] and isTokenAvailable(part) then
-					local lastVisit = teleTokenVisited[part]
-
-					if forceRescan or not lastVisit or now - lastVisit > 15 then
-						local decal = part:FindFirstChild("FrontDecal") or part:FindFirstChildOfClass("Decal")
-						local tex = decal and decal.Texture or ""
-						local texId = string.match(tex, "%d+")
-						local isReward = (texId and ids[texId]) or part:FindFirstChild("Spots") ~= nil
-
-						if isReward then
-							seen[part] = true
-							table.insert(targets, {
-								part = part,
-								dist = (part.Position - hrp.Position).Magnitude
-							})
-						end
-					end
+				if part and isRewardTokenPart(part) then
+					addTarget(part)
 				end
 			end
 		end
@@ -131260,17 +131338,20 @@ Are you sure you want to enable it?]])
 
 		if hiddenStickers then
 			for _, obj in ipairs(hiddenStickers:GetChildren()) do
-				local part = getTokenPart(obj)
+				addTarget(getTokenPart(obj))
+			end
+		end
 
-				if part and not seen[part] and isTokenAvailable(part) then
-					local lastVisit = teleTokenVisited[part]
+		-- 4. Fallback deep scan across all of workspace for any BasePart with a FrontDecal matching rewardTokenIds
+		for _, desc in ipairs(workspace:GetDescendants()) do
+			if desc:IsA("BasePart") and not seen[desc] then
+				local frontDecal = desc:FindFirstChild("FrontDecal")
 
-					if forceRescan or not lastVisit or now - lastVisit > 15 then
-						seen[part] = true
-						table.insert(targets, {
-							part = part,
-							dist = (part.Position - hrp.Position).Magnitude
-						})
+				if frontDecal and frontDecal:IsA("Decal") then
+					local texId = string.match(frontDecal.Texture or "", "%d+")
+
+					if texId and ids[texId] then
+						addTarget(desc)
 					end
 				end
 			end
@@ -131293,7 +131374,7 @@ Are you sure you want to enable it?]])
 		stopMovement()
 		t4.fasttween = true
 
-		local function tryCollectPart(part, maxWait)
+		local function tryCollectPart(part, strafeDirs)
 			if not isTokenAvailable(part) then
 				return false
 			end
@@ -131313,11 +131394,43 @@ Are you sure you want to enable it?]])
 				pcall(fireclickdetector, clickDetector)
 			end
 
-			local waitStart = os.clock()
+			local initWait = os.clock()
 
-			while isTokenAvailable(part) and os.clock() - waitStart < maxWait do
+			while isTokenAvailable(part) and os.clock() - initWait < 0.06 do
 				RunService.Heartbeat:Wait()
 			end
+
+			if not isTokenAvailable(part) then
+				return true
+			end
+
+			-- Gentle A/D left-right strafe around token so Roblox/BSS registers touch reliably
+			for _, dir in ipairs(strafeDirs) do
+				if t4.stop or not hum or hum.Health <= 0 or not isTokenAvailable(part) then
+					break
+				end
+
+				hrp.CFrame = spilled.cFrameNew(part.Position + Vector3.new(dir * 1.8, 1.5, 0))
+				pcall(function()
+					hum:Move(Vector3.new(dir, 0, 0), true)
+				end)
+
+				if type(firetouchinterest) == "function" then
+					pcall(firetouchinterest, hrp, part, 0)
+					RunService.Heartbeat:Wait()
+					pcall(firetouchinterest, hrp, part, 1)
+				end
+
+				local stepStart = os.clock()
+
+				while isTokenAvailable(part) and os.clock() - stepStart < 0.12 do
+					RunService.Heartbeat:Wait()
+				end
+			end
+
+			pcall(function()
+				hum:Move(Vector3.new(0, 0, 0), true)
+			end)
 
 			return not isTokenAvailable(part)
 		end
@@ -131332,7 +131445,7 @@ Are you sure you want to enable it?]])
 				local part = entry.part
 
 				if isTokenAvailable(part) then
-					if tryCollectPart(part, 0.14) then
+					if tryCollectPart(part, { -1, 1, -1 }) then
 						collected += 1
 					elseif isTokenAvailable(part) then
 						table.insert(missed, part)
@@ -131346,9 +131459,15 @@ Are you sure you want to enable it?]])
 					break
 				end
 
-				if isTokenAvailable(part) and tryCollectPart(part, 0.18) then
+				if isTokenAvailable(part) and tryCollectPart(part, { -1, 1, -1, 1 }) then
 					collected += 1
 				end
+			end
+		end)
+
+		pcall(function()
+			if hum and hum.Parent then
+				hum:Move(Vector3.new(0, 0, 0), true)
 			end
 		end)
 
@@ -131361,7 +131480,7 @@ Are you sure you want to enable it?]])
 		if not okRun then
 			t7.warn("Collect All Reward Tokens error:", errRun)
 		else
-			t7.log("Collect All Reward Tokens: Collected", collected, "/", totalFound, "reward token(s)")
+			t7.log("Collect All Reward Tokens: Found", totalFound, ", Collected", collected)
 		end
 
 		return collected, totalFound
@@ -131372,7 +131491,7 @@ Are you sure you want to enable it?]])
 		t16:Add(n1, function()
 			local collected, totalFound = collectAllMapTokens(true)
 
-			t18.Notify("Collect All Reward Tokens", totalFound > 0 and ("Collected " .. collected .. " / " .. totalFound .. " reward token(s)") or "No available reward tokens found")
+			t18.Notify("Collect All Reward Tokens", totalFound > 0 and ("Found " .. totalFound .. ", Collected " .. collected .. " reward token(s)") or "No available reward tokens found")
 		end)
 	end, 160)
 	v3925.AddSwitch("Auto Tele All Map Tokens", function(enabled)
