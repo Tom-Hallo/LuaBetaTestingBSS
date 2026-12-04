@@ -131252,6 +131252,9 @@ Are you sure you want to enable it?]])
 		Multiple = true
 	})
 
+	local activeTokenTween = nil
+	local tokenTweenService = game:GetService("TweenService")
+
 	local function collectAllMapTokens(forceRescan)
 		if forceRescan and t4.fasttween then
 			local waitBusy = os.clock()
@@ -131342,16 +131345,18 @@ Are you sure you want to enable it?]])
 			end
 		end
 
-		-- 4. Fallback deep scan across all of workspace for any BasePart with a FrontDecal matching rewardTokenIds
-		for _, desc in ipairs(workspace:GetDescendants()) do
-			if desc:IsA("BasePart") and not seen[desc] then
-				local frontDecal = desc:FindFirstChild("FrontDecal")
+		-- 4. Fallback deep scan (manual button only) for non-collidable token-sized parts with a reward FrontDecal
+		if forceRescan then
+			for _, desc in ipairs(workspace:GetDescendants()) do
+				if desc:IsA("BasePart") and not seen[desc] and not desc.CanCollide and desc.Size.X <= 6 and desc.Size.Y <= 6 and desc.Size.Z <= 6 then
+					local frontDecal = desc:FindFirstChild("FrontDecal")
 
-				if frontDecal and frontDecal:IsA("Decal") then
-					local texId = string.match(frontDecal.Texture or "", "%d+")
+					if frontDecal and frontDecal:IsA("Decal") then
+						local texId = string.match(frontDecal.Texture or "", "%d+")
 
-					if texId and ids[texId] then
-						addTarget(desc)
+						if texId and ids[texId] then
+							addTarget(desc)
+						end
 					end
 				end
 			end
@@ -131371,17 +131376,55 @@ Are you sure you want to enable it?]])
 		local collected = 0
 		local missed = {}
 
-		stopMovement()
-		t4.fasttween = true
+		local function shouldAbort()
+			return t4.stop or (not forceRescan and not t2.detected.telealltokens) or not hrp or not hrp.Parent or not hum or hum.Health <= 0
+		end
 
-		local function tryCollectPart(part, strafeDirs)
-			if not isTokenAvailable(part) then
+		local function cancelActiveTween()
+			if activeTokenTween then
+				pcall(function()
+					activeTokenTween:Cancel()
+				end)
+				activeTokenTween = nil
+			end
+		end
+
+		local function tweenToToken(part)
+			if shouldAbort() or not isTokenAvailable(part) then
 				return false
 			end
 
-			teleTokenVisited[part] = os.clock()
-			hrp.CFrame = spilled.cFrameNew(part.Position + Vector3.new(0, 1.5, 0))
+			cancelActiveTween()
 
+			local targetPos = part.Position
+			local dist = (targetPos - hrp.Position).Magnitude
+			local dur = math.clamp(dist / 220, 0.08, 2.5)
+			local tween = tokenTweenService:Create(hrp, TweenInfo.new(dur, Enum.EasingStyle.Linear, Enum.EasingDirection.Out), {
+				CFrame = spilled.cFrameNew(targetPos)
+			})
+
+			activeTokenTween = tween
+			tween:Play()
+
+			local started = os.clock()
+
+			while activeTokenTween == tween and tween.PlaybackState == Enum.PlaybackState.Playing do
+				if shouldAbort() or not isTokenAvailable(part) or os.clock() - started > dur + 0.5 then
+					cancelActiveTween()
+					break
+				end
+
+				RunService.Heartbeat:Wait()
+			end
+
+			if activeTokenTween == tween then
+				activeTokenTween = nil
+			end
+
+			return not shouldAbort()
+		end
+
+		local function firePickup(part)
 			if type(firetouchinterest) == "function" then
 				pcall(firetouchinterest, hrp, part, 0)
 				RunService.Heartbeat:Wait()
@@ -131393,59 +131436,92 @@ Are you sure you want to enable it?]])
 			if clickDetector and type(fireclickdetector) == "function" then
 				pcall(fireclickdetector, clickDetector)
 			end
+		end
 
-			local initWait = os.clock()
+		local function waitStep(part, duration)
+			local t0 = os.clock()
 
-			while isTokenAvailable(part) and os.clock() - initWait < 0.06 do
+			while isTokenAvailable(part) and not shouldAbort() and os.clock() - t0 < duration do
 				RunService.Heartbeat:Wait()
+			end
+		end
+
+		local function tryCollectPart(part, isRetry)
+			if shouldAbort() or not isTokenAvailable(part) then
+				return false
+			end
+
+			teleTokenVisited[part] = os.clock()
+
+			if not tweenToToken(part) then
+				return false
 			end
 
 			if not isTokenAvailable(part) then
 				return true
 			end
 
-			-- Gentle A/D left-right strafe around token so Roblox/BSS registers touch reliably
-			for _, dir in ipairs(strafeDirs) do
-				if t4.stop or not hum or hum.Health <= 0 or not isTokenAvailable(part) then
+			firePickup(part)
+			waitStep(part, 0.06)
+
+			if not isTokenAvailable(part) or shouldAbort() then
+				return not isTokenAvailable(part)
+			end
+
+			-- Genuine walking A/D strafe across token without overwriting hrp.CFrame
+			local steps = isRetry and {
+				{ mode = "move", vec = Vector3.new(-1, 0, 0), dur = 0.18 },
+				{ mode = "move", vec = Vector3.new(1, 0, 0), dur = 0.22 },
+				{ mode = "moveto", dur = 0.18 },
+				{ mode = "move", vec = Vector3.new(-1, 0, 0), dur = 0.18 },
+				{ mode = "moveto", dur = 0.18 }
+			} or {
+				{ mode = "move", vec = Vector3.new(-1, 0, 0), dur = 0.18 },
+				{ mode = "move", vec = Vector3.new(1, 0, 0), dur = 0.22 },
+				{ mode = "moveto", dur = 0.18 }
+			}
+
+			for _, step in ipairs(steps) do
+				if shouldAbort() or not isTokenAvailable(part) then
 					break
 				end
 
-				hrp.CFrame = spilled.cFrameNew(part.Position + Vector3.new(dir * 1.8, 1.5, 0))
-				pcall(function()
-					hum:Move(Vector3.new(dir, 0, 0), true)
-				end)
-
-				if type(firetouchinterest) == "function" then
-					pcall(firetouchinterest, hrp, part, 0)
-					RunService.Heartbeat:Wait()
-					pcall(firetouchinterest, hrp, part, 1)
+				if step.mode == "move" then
+					pcall(function()
+						hum:Move(step.vec, true)
+					end)
+				else
+					pcall(function()
+						hum:Move(Vector3.zero, true)
+						hum:MoveTo(part.Position)
+					end)
 				end
 
-				local stepStart = os.clock()
-
-				while isTokenAvailable(part) and os.clock() - stepStart < 0.12 do
-					RunService.Heartbeat:Wait()
-				end
+				firePickup(part)
+				waitStep(part, step.dur)
 			end
 
 			pcall(function()
-				hum:Move(Vector3.new(0, 0, 0), true)
+				hum:Move(Vector3.zero, true)
 			end)
 
 			return not isTokenAvailable(part)
 		end
 
+		stopMovement()
+		t4.fasttween = true
+
 		local okRun, errRun = pcall(function()
 			-- Pass 1: rapid nearest-first sweep across the entire map
 			for _, entry in ipairs(targets) do
-				if t4.stop or not hum or hum.Health <= 0 then
+				if shouldAbort() then
 					break
 				end
 
 				local part = entry.part
 
 				if isTokenAvailable(part) then
-					if tryCollectPart(part, { -1, 1, -1 }) then
+					if tryCollectPart(part, false) then
 						collected += 1
 					elseif isTokenAvailable(part) then
 						table.insert(missed, part)
@@ -131455,19 +131531,21 @@ Are you sure you want to enable it?]])
 
 			-- Pass 2: quick retry on any missed tokens
 			for _, part in ipairs(missed) do
-				if t4.stop or not hum or hum.Health <= 0 then
+				if shouldAbort() then
 					break
 				end
 
-				if isTokenAvailable(part) and tryCollectPart(part, { -1, 1, -1, 1 }) then
+				if isTokenAvailable(part) and tryCollectPart(part, true) then
 					collected += 1
 				end
 			end
 		end)
 
+		cancelActiveTween()
+
 		pcall(function()
 			if hum and hum.Parent then
-				hum:Move(Vector3.new(0, 0, 0), true)
+				hum:Move(Vector3.zero, true)
 			end
 		end)
 
@@ -131508,9 +131586,28 @@ Are you sure you want to enable it?]])
 			end)
 		elseif not enabled then
 			t16:Cancel("telealltokens")
+
+			if activeTokenTween then
+				pcall(function()
+					activeTokenTween:Cancel()
+				end)
+				activeTokenTween = nil
+			end
+
+			t4.fasttween = nil
+
+			pcall(function()
+				local hum = v13()
+
+				if hum and hum.Parent then
+					hum:Move(Vector3.zero, true)
+				end
+			end)
+
+			pcall(stopMovement)
 		end
 	end, "detected", "telealltokens", {
-		Tooltip = "Continuously teleports to newly available reward tokens on the map\n(Royal Jelly, Tickets, Star Jelly, Eggs, Materials, Stickers)"
+		Tooltip = "Continuously tweens to newly available reward tokens on the map\n(Royal Jelly, Tickets, Star Jelly, Eggs, Materials, Stickers)"
 	})
 	v3925.Toggle(true, true)
 end
