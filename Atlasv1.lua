@@ -124839,12 +124839,12 @@ do
 			local route2 = t2.toys.route or p425.default
 
 			for _, v1 in ipairs_2(route2) do
-				if v1.Type == "Present" and v3312.Eggs.Present > 0 then
+				if v1.Type == "Present" and ((v3312.Eggs and v3312.Eggs.Present) or 0) > 0 then
 					local ipairs_3 = ipairs
 					local Data2 = type(v1.Data) == "table" and v1.Data or { v1.Data }
 
 					for _, v2 in ipairs_3(Data2) do
-						if not (v3312.Eggs.Present > 0) or not (v2 == "Brown Bear" or v2 == "Black Bear" or v2 == "Mother Bear" or v2 == "Spirit Bear" and t4.bees == 35 or v2 == "Onett" and t4.bees >= 30 or (v2 == "Polar Bear" or v2 == "Honey Bee") and t4.bees >= 15 or v2 == "Dapper Bear" and not not (t4.bees >= 10) and v3352 or v2 == "Riley Bee" and not not (t4.bees >= 15) and t4.redhq or v2 == "Bucko Bee" and t4.bluehq or v2 == "Science Bear" and t4.bees >= 10 or v2 == "Panda Bear" and not not (t4.bees >= 5)) then
+						if not (((v3312.Eggs and v3312.Eggs.Present) or 0) > 0) or not (v2 == "Brown Bear" or v2 == "Black Bear" or v2 == "Mother Bear" or v2 == "Spirit Bear" and t4.bees == 35 or v2 == "Onett" and t4.bees >= 30 or (v2 == "Polar Bear" or v2 == "Honey Bee") and t4.bees >= 15 or v2 == "Dapper Bear" and not not (t4.bees >= 10) and v3352 or v2 == "Riley Bee" and not not (t4.bees >= 15) and t4.redhq or v2 == "Bucko Bee" and t4.bluehq or v2 == "Science Bear" and t4.bees >= 10 or v2 == "Panda Bear" and not not (t4.bees >= 5)) then
 							continue
 						end
 
