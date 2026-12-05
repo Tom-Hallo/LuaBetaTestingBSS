@@ -191,6 +191,7 @@ do
 			})
 		end
 
+
 		t2 = {
 			vars = {
 				walkspeedenabled = false,
@@ -832,6 +833,7 @@ do
 				key = ""
 			}
 		}
+
 		t3 = {}
 		t4 = {
 			rares = {},
@@ -1282,6 +1284,7 @@ do
 		t14 = {
 			time = {}
 		}
+
 		t15 = {
 			blender = {
 				RedExtract = true,
@@ -1484,6 +1487,7 @@ do
 
 			return true
 		end
+
 		v31 = function(p16, p17)
 			for k, v1 in pairs(p16) do
 				if type(v1) == "table" and type(p17[k]) == "table" then
@@ -1656,6 +1660,7 @@ do
 			return table.concat(t32, "\n")
 		end
 
+
 		t16.Add = function(p32, p33, p34)
 			local thread = task.spawn(p34)
 
@@ -1736,6 +1741,7 @@ do
 		local color32 = Color3.fromRGB(30, 30, 30)
 		local color33, ImageLabel, t34, t35, u196, u197, u198, u199, title, uicolor
 		local v202, TextService, Frame, ScrollingFrame
+
 
 		do
 			local color34 = Color3.fromRGB(42, 42, 42)
@@ -1852,7 +1858,7 @@ do
 					u199 = nil
 				end
 			end))
-			title = _G.title and string.find(string.lower(_G.title), "atlas") and not string.find(string.lower(_G.title), "pre") and not string.find(string.lower(_G.title), "paid") and _G.title or "Atlas v1.0"
+			title = _G.title and string.find(string.lower(_G.title), "atlas") and not string.find(string.lower(_G.title), "pre") and not string.find(string.lower(_G.title), "paid") and _G.title or "Tom 1.0 - I Love You Atlas"
 			uicolor = _G.uicolor and _G.uicolor or Color3.fromRGB(41, 74, 122)
 			v202 = ScreenGui.AbsoluteSize.X >= 850 and ScreenGui.AbsoluteSize.Y >= 500
 
@@ -2493,6 +2499,7 @@ do
 
 		local now = os.clock()
 
+
 		do
 			local t36 = {}
 			local t37 = {}
@@ -2816,6 +2823,7 @@ do
 			TextBox.Parent = Frame2
 
 			local ImageLabel2 = Instance.new("ImageLabel")
+
 
 			do
 				ImageLabel2.Name = "SearchIcon"
@@ -4068,6 +4076,7 @@ do
 
 					return t42
 				end
+
 				t18.Modal = function(p106, p107, p108)
 					local Modal = ScreenGui:FindFirstChild("Modal")
 
@@ -5651,6 +5660,7 @@ do
 					config = t18.AddTab("Config", "rbxassetid://10734950309", true),
 					debug = t18.AddTab("Debug", "rbxassetid://10709782845", true)
 				}
+
 				u43 = nil
 				Position = nil
 				u45 = nil
@@ -5998,6 +6008,7 @@ do
 						end
 					end
 				end
+
 				t22 = {
 					antfire = {},
 					aphids = {},
@@ -6839,6 +6850,7 @@ do
 					return t72.v, t72.field
 				end
 			end
+
 			t6.prepareInput = function()
 				VirtualInputManager:SendMouseButtonEvent(0, 0, 0, true, spilled.LocalPlayer, 1)
 				VirtualInputManager:SendMouseButtonEvent(0, 0, 0, false, spilled.LocalPlayer, 1)
@@ -7269,6 +7281,7 @@ do
 			u69 = nil
 			u70 = nil
 			u71 = nil
+
 			handlers = {}
 			v128 = function(p210, p211, p212, p213, p214)
 				local v905 = p213 or u68
@@ -7803,6 +7816,7 @@ do
 					end
 				end
 			end
+
 			handlers.KingBeetle = function()
 				if workspace.Decorations.Misc:FindFirstChild("Blue Flower 5") then
 					v73(Vector3.new(227, 2, 120), true, 0)
@@ -8239,6 +8253,7 @@ do
 				v13():MoveTo(v12().Position)
 				v151()
 			end
+
 			u70 = {
 				[2799] = {
 					[70] = "Bamboo Field",
@@ -8441,6 +8456,7 @@ do
 					[2897] = "Jump1"
 				}
 			}
+
 			u68 = {
 				Vector3.new(47, 30, 479),
 				Vector3.new(47, 30, 492),
@@ -11882,6 +11898,7 @@ do
 				[3657] = Vector3.new(252, 91, 435),
 				[3658] = Vector3.new(158, 65, 327)
 			}
+
 			u69 = {
 				{
 					[9] = {
@@ -107000,6 +107017,7 @@ do
 					}
 				}
 			}
+
 			handlers["Pineapple Patch"] = function(p254)
 				v950("Red Cannon", "Fire the Red Cannon")
 				task.wait(1.85)
@@ -107033,6 +107051,7 @@ do
 				v13():MoveTo(v12().Position)
 				v151()
 			end
+
 			t23 = {}
 
 			local t79 = {
@@ -107631,6 +107650,7 @@ do
 			end
 		end
 	end
+
 	t24 = {
 		ignored = {
 			AquaWave = true,
@@ -108039,6 +108059,7 @@ do
 			end
 		end
 	}
+
 	t25 = {
 		blacklist = {},
 		Get = function(p277, p278, p279, p280, p281)
@@ -108361,6 +108382,7 @@ do
 
 	local v1170, v1171, v1172, v1173, v1174, v1175, v1176, v1177
 
+
 	do
 		v82 = function(p289)
 			local RewardsPopUp = spilled.LocalPlayer.PlayerGui.ScreenGui.RewardsPopUp
@@ -108579,6 +108601,7 @@ do
 				end
 			end
 		end
+
 		v86 = function()
 			local Dialog = t10.Dialog
 			local BeeStats = spilled.LocalPlayer.PlayerGui.ScreenGui.BeeStats
@@ -109332,6 +109355,7 @@ do
 				end
 			end
 		end
+
 		t12.Send = function(p296, p297, p298)
 			httprequest({
 				Method = "POST",
@@ -111240,6 +111264,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				t14.start = t14:Fetch()
 			end
 		end
+
 		v91 = function(p310, p311)
 			if (t2.webhook.graph or t2.webhook.dashboard) and t12.hourstart then
 				if p310 and t12.laststatus ~= p310 then
@@ -111428,6 +111453,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				end
 			end
 		end
+
 		t26 = {}
 		t17:Add("died", v13().Died:Connect(function()
 			t26.field = nil
@@ -111677,6 +111703,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			end
 		end
 		u94 = nil
+
 
 		local t152 = {}
 
@@ -113780,6 +113807,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 		return true
 	end
 
+
 	do
 		v98 = function(p351)
 			local v2015, v2016 = v1172(p351)
@@ -114441,6 +114469,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				end
 			end
 		end
+
 
 		do
 			local function v2091(p364)
@@ -116018,6 +116047,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			end
 		end
 	end
+
 	v109 = function()
 		local antChallenge = workspace.Toys["Ant Challenge"]
 
@@ -117353,6 +117383,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 		end
 	end
 
+
 	do
 		v114 = function(p385, p386)
 			local v2473 = v113()
@@ -117594,6 +117625,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 		return t182 and t182.v
 	end
+
 
 	do
 		v116 = function()
@@ -119338,6 +119370,7 @@ do
 			end
 		end
 	end
+
 	local function v2711()
 		local combat = t2.combat
 		local bees = t4.bees
@@ -120528,6 +120561,7 @@ do
 		end
 	end
 
+
 	v17 = {
 		bond = {
 			10,
@@ -120907,6 +120941,7 @@ do
 			end
 		end
 	}
+
 
 	local function v2858(p401)
 		local n83 = 0
@@ -122492,6 +122527,7 @@ do
 	end
 
 	local t208
+
 
 	t208 = {
 		all = {
@@ -124220,6 +124256,7 @@ do
 		end
 	end
 
+
 	v16 = {
 		default = {
 			{
@@ -125518,6 +125555,7 @@ do
 		end
 	}
 
+
 	local function v3430()
 		if t2.beesmas.roboparty then
 			v3278()
@@ -126062,6 +126100,7 @@ do
 	end
 end
 
+
 ScreenGui.Destroying:Connect(function()
 	stopMovement()
 	t17:CancelAll()
@@ -126132,6 +126171,7 @@ t16:Add("antistuck", function()
 		end
 	end
 end)
+
 
 do
 	local Home = t20.home.AddFolder("Home")
@@ -126417,6 +126457,7 @@ if tonumber(tostring(os.time())) ~= os.time() or os.time() ~= os.time() or os.ti
 	u94 = nil
 	LPH_CRASH()
 end
+
 
 do
 	local v3545 = t9:Cache()
@@ -126755,6 +126796,7 @@ if not t2 then
 end
 
 v51()
+
 
 local v3621, Puffshrooms, v3623, Badges
 
@@ -127385,6 +127427,7 @@ Badges.AddDropdown("Priority", {
 	"Lowest Pollen Needed"
 }, nil, nil, "autofarm", "badgep")
 
+
 do
 	local combat = t20.combat
 	local Combat = combat.AddFolder("Combat")
@@ -127587,6 +127630,7 @@ do
 	end
 end
 
+
 do
 	local quests = t20.quests
 	local Quests = quests.AddFolder("Quests")
@@ -127775,6 +127819,7 @@ do
 	})
 	v3703.Toggle(true, true)
 end
+
 
 do
 	local planters = t20.planters
@@ -128165,6 +128210,7 @@ do
 	end, 96)
 	v3758.Toggle(true, true)
 end
+
 
 local toys = t20.toys
 
@@ -129166,6 +129212,7 @@ do
 	})
 end
 
+
 do
 	local v3842 = t20.rbc.AddFolder("Robo Bear Challenge")
 	local v3843 = t20.rbc.AddFolder("Quest Settings", true)
@@ -129441,6 +129488,7 @@ more accurate dodging]]
 	v3846.Toggle(true, true)
 end
 
+
 do
 	local webhook = t20.webhook
 	local Webhook = webhook.AddFolder("Webhook")
@@ -129677,6 +129725,7 @@ do
 	end, 86)
 	v3860.Toggle(true, true)
 end
+
 
 do
 	local config = t20.config
@@ -130011,6 +130060,7 @@ do
 	})
 	Settings.Toggle(true, true)
 end
+
 
 do
 	local debug_ = t20.debug
@@ -131254,6 +131304,80 @@ Are you sure you want to enable it?]])
 
 	local activeTokenTween = nil
 	local tokenTweenService = game:GetService("TweenService")
+	local tokenNoclipConn = nil
+	local tokenNoclipSaved = {}
+
+	local function stopTokenNoclip()
+		if tokenNoclipConn then
+			pcall(function()
+				tokenNoclipConn:Disconnect()
+			end)
+			tokenNoclipConn = nil
+		end
+
+		for part, original in pairs(tokenNoclipSaved) do
+			if part and part.Parent then
+				pcall(function()
+					part.CanCollide = original
+				end)
+			end
+		end
+
+		table.clear(tokenNoclipSaved)
+	end
+
+	local function startTokenNoclip(char, hrp)
+		stopTokenNoclip()
+
+		tokenNoclipConn = RunService.Stepped:Connect(function()
+			pcall(function()
+				if not char or not char.Parent then
+					return
+				end
+
+				for _, p in ipairs(char:GetDescendants()) do
+					if p:IsA("BasePart") then
+						if tokenNoclipSaved[p] == nil then
+							tokenNoclipSaved[p] = p.CanCollide
+						end
+
+						p.CanCollide = false
+					end
+				end
+
+				if hrp and hrp.Parent then
+					hrp.AssemblyLinearVelocity = Vector3.zero
+					hrp.AssemblyAngularVelocity = Vector3.zero
+				end
+			end)
+		end)
+	end
+
+	local function cleanupTokenSweep()
+		if activeTokenTween then
+			pcall(function()
+				activeTokenTween:Cancel()
+			end)
+			activeTokenTween = nil
+		end
+
+		stopTokenNoclip()
+
+		pcall(function()
+			local hum = v13()
+			local hrp = v12()
+
+			if hum and hum.Parent then
+				hum.PlatformStand = false
+				hum:Move(Vector3.zero, true)
+			end
+
+			if hrp and hrp.Parent then
+				hrp.AssemblyLinearVelocity = Vector3.zero
+				hrp.AssemblyAngularVelocity = Vector3.zero
+			end
+		end)
+	end
 
 	local function collectAllMapTokens(forceRescan)
 		if forceRescan and t4.fasttween then
@@ -131285,13 +131409,15 @@ Are you sure you want to enable it?]])
 		local seen = {}
 
 		local function isTokenAvailable(part)
-			if not part or not part.Parent or part.Transparency >= 0.65 or part.Position.Y <= -50 then
+			local limit = t2.antilag.tokens and 0.85 or 0.65
+
+			if not part or not part.Parent or part.Transparency >= limit or part.Position.Y <= -500 then
 				return false
 			end
 
 			local decal = part:FindFirstChild("FrontDecal") or part:FindFirstChildOfClass("Decal")
 
-			if decal and decal.Transparency >= 0.65 then
+			if decal and decal.Transparency >= limit and not t2.antilag.tokens then
 				return false
 			end
 
@@ -131348,8 +131474,8 @@ Are you sure you want to enable it?]])
 		-- 4. Fallback deep scan (manual button only) for non-collidable token-sized parts with a reward FrontDecal
 		if forceRescan then
 			for _, desc in ipairs(workspace:GetDescendants()) do
-				if desc:IsA("BasePart") and not seen[desc] and not desc.CanCollide and desc.Size.X <= 6 and desc.Size.Y <= 6 and desc.Size.Z <= 6 then
-					local frontDecal = desc:FindFirstChild("FrontDecal")
+				if desc:IsA("BasePart") and not seen[desc] and not desc.CanCollide and desc.Size.X <= 8 and desc.Size.Y <= 8 and desc.Size.Z <= 8 then
+					local frontDecal = desc:FindFirstChild("FrontDecal") or desc:FindFirstChild("BackDecal")
 
 					if frontDecal and frontDecal:IsA("Decal") then
 						local texId = string.match(frontDecal.Texture or "", "%d+")
@@ -131395,10 +131521,13 @@ Are you sure you want to enable it?]])
 			end
 
 			cancelActiveTween()
+			if not tokenNoclipConn then
+				startTokenNoclip(hrp.Parent, hrp)
+			end
 
-			local targetPos = part.Position
+			local targetPos = part.Position + Vector3.new(0, 0.5, 0)
 			local dist = (targetPos - hrp.Position).Magnitude
-			local dur = math.clamp(dist / 220, 0.08, 2.5)
+			local dur = math.clamp(dist / 175, 0.15, 3.5)
 			local tween = tokenTweenService:Create(hrp, TweenInfo.new(dur, Enum.EasingStyle.Linear, Enum.EasingDirection.Out), {
 				CFrame = spilled.cFrameNew(targetPos)
 			})
@@ -131425,16 +131554,16 @@ Are you sure you want to enable it?]])
 		end
 
 		local function firePickup(part)
-			if type(firetouchinterest) == "function" then
-				pcall(firetouchinterest, hrp, part, 0)
-				RunService.Heartbeat:Wait()
-				pcall(firetouchinterest, hrp, part, 1)
-			end
-
 			local clickDetector = part:FindFirstChildOfClass("ClickDetector")
 
 			if clickDetector and type(fireclickdetector) == "function" then
 				pcall(fireclickdetector, clickDetector)
+			end
+
+			local prompt = part:FindFirstChildOfClass("ProximityPrompt")
+
+			if prompt and type(fireproximityprompt) == "function" then
+				pcall(fireproximityprompt, prompt)
 			end
 		end
 
@@ -131462,11 +131591,24 @@ Are you sure you want to enable it?]])
 			end
 
 			firePickup(part)
-			waitStep(part, 0.06)
+			waitStep(part, 0.28)
 
 			if not isTokenAvailable(part) or shouldAbort() then
 				return not isTokenAvailable(part)
 			end
+
+			stopTokenNoclip()
+
+			pcall(function()
+				hum.PlatformStand = false
+				hum.Sit = false
+
+				local state = hum:GetState()
+
+				if state == Enum.HumanoidStateType.Physics or state == Enum.HumanoidStateType.FallingDown or state == Enum.HumanoidStateType.Ragdoll then
+					hum:ChangeState(Enum.HumanoidStateType.Running)
+				end
+			end)
 
 			-- Genuine walking A/D strafe across token without overwriting hrp.CFrame
 			local steps = isRetry and {
@@ -131503,13 +131645,19 @@ Are you sure you want to enable it?]])
 
 			pcall(function()
 				hum:Move(Vector3.zero, true)
+				hrp.AssemblyLinearVelocity = Vector3.zero
 			end)
+
+			if not shouldAbort() then
+				startTokenNoclip(hrp.Parent, hrp)
+			end
 
 			return not isTokenAvailable(part)
 		end
 
 		stopMovement()
 		t4.fasttween = true
+		startTokenNoclip(hrp.Parent, hrp)
 
 		local okRun, errRun = pcall(function()
 			-- Pass 1: rapid nearest-first sweep across the entire map
@@ -131526,6 +131674,9 @@ Are you sure you want to enable it?]])
 					elseif isTokenAvailable(part) then
 						table.insert(missed, part)
 					end
+
+					waitStep(part, 0)
+					task.wait(0.15)
 				end
 			end
 
@@ -131538,16 +131689,12 @@ Are you sure you want to enable it?]])
 				if isTokenAvailable(part) and tryCollectPart(part, true) then
 					collected += 1
 				end
+
+				task.wait(0.15)
 			end
 		end)
 
-		cancelActiveTween()
-
-		pcall(function()
-			if hum and hum.Parent then
-				hum:Move(Vector3.zero, true)
-			end
-		end)
+		cleanupTokenSweep()
 
 		if hrp and hrp.Parent and hum and hum.Health > 0 then
 			hrp.CFrame = savedCFrame
@@ -131558,7 +131705,22 @@ Are you sure you want to enable it?]])
 		if not okRun then
 			t7.warn("Collect All Reward Tokens error:", errRun)
 		else
-			t7.log("Collect All Reward Tokens: Found", totalFound, ", Collected", collected)
+			t7.log("Collect All Reward Tokens: Found", totalFound, ", Collected", collected, ", Missed", totalFound - collected)
+
+			local logged = 0
+
+			for _, entry in ipairs(targets) do
+				local part = entry.part
+
+				if logged < 5 and part and part.Parent and isTokenAvailable(part) then
+					logged += 1
+
+					local decal = part:FindFirstChild("FrontDecal") or part:FindFirstChildOfClass("Decal")
+					local texId = decal and string.match(decal.Texture or "", "%d+") or "none"
+
+					t7.log("Missed token:", part.Name, tostring(part.Position), "tex", texId)
+				end
+			end
 		end
 
 		return collected, totalFound
@@ -131586,24 +131748,8 @@ Are you sure you want to enable it?]])
 			end)
 		elseif not enabled then
 			t16:Cancel("telealltokens")
-
-			if activeTokenTween then
-				pcall(function()
-					activeTokenTween:Cancel()
-				end)
-				activeTokenTween = nil
-			end
-
+			cleanupTokenSweep()
 			t4.fasttween = nil
-
-			pcall(function()
-				local hum = v13()
-
-				if hum and hum.Parent then
-					hum:Move(Vector3.zero, true)
-				end
-			end)
-
 			pcall(stopMovement)
 		end
 	end, "detected", "telealltokens", {
