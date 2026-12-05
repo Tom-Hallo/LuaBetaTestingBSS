@@ -116119,6 +116119,36 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			end
 
 			local s13
+			local nextDodge = 0
+			local dodgeTarget
+			local function chooseEscape(origin, hazards)
+				local best, bestScore
+				for i = 0, 15 do
+					local angle = i * math.pi / 8
+					local x = math.clamp(origin.X + 22 * math.cos(angle), v2327.Position.X - v2327.Size.X / 2 + 1, v2327.Position.X + v2327.Size.X / 2 - 1)
+					local z = math.clamp(origin.Z + 22 * math.sin(angle), v2327.Position.Z - v2327.Size.Z / 2 + 1, v2327.Position.Z + v2327.Size.Z / 2 - 1)
+					local dx, dz = x - origin.X, z - origin.Z
+					local lengthSq = dx * dx + dz * dz
+					if lengthSq < 4 then continue end
+					local score = math.huge
+					for pos, radius in pairs(hazards) do
+						local ax, az = pos.X - origin.X, pos.Z - origin.Z
+						local t = math.clamp((ax * dx + az * dz) / lengthSq, 0, 1)
+						local nearest = math.sqrt((ax - t * dx)^2 + (az - t * dz)^2)
+						local initial = math.sqrt(ax * ax + az * az)
+						local clearance = math.sqrt((ax - dx)^2 + (az - dz)^2) - radius
+						if nearest < math.min(initial, radius) - 0.1 then
+							clearance -= 2 * (math.min(initial, radius) - nearest) + radius
+						end
+						score = math.min(score, clearance)
+					end
+					if not bestScore or score > bestScore then
+						bestScore = score
+						best = Vector3.new(x, origin.Y, z)
+					end
+				end
+				return best
+			end
 			local now3 = os.clock()
 
 			t16:Add("Lawnmower", function()
@@ -116162,13 +116192,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 						local HumanoidRootPart = k:FindFirstChild("HumanoidRootPart")
 
 						if HumanoidRootPart then
-							t176[HumanoidRootPart.Position] = 15
-						end
-					elseif string.find(k.Name, "Giant Ant") then
-						local HumanoidRootPart = k:FindFirstChild("HumanoidRootPart")
-
-						if HumanoidRootPart then
-							t176[HumanoidRootPart.Position] = 25
+							t176[HumanoidRootPart.Position] = string.find(k.Name, "Giant Ant", 1, true) and 25 or 15
 						end
 					end
 				end
@@ -116191,6 +116215,29 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 					end
 				end
 
+				local origin = v12().Position
+				local humanoid = v13()
+				local goal = dodgeTarget or humanoid.WalkToPoint
+				local heading = Vector3.new(goal.X - origin.X, 0, goal.Z - origin.Z)
+				if heading.Magnitude > 8 then heading = heading.Unit * 8 end
+				local danger = false
+				for pos, radius in pairs(t176) do
+					local delta = Vector3.new(pos.X - origin.X, 0, pos.Z - origin.Z)
+					local t = math.clamp(delta:Dot(heading) / math.max(heading:Dot(heading), 0.001), 0, 1)
+					if (delta - heading * t).Magnitude <= radius then
+						danger = true
+						break
+					end
+				end
+				if danger then
+					if os.clock() >= nextDodge then
+						dodgeTarget = chooseEscape(origin, t176)
+						if dodgeTarget then humanoid:MoveTo(dodgeTarget) end
+						nextDodge = os.clock() + 0.15
+					end
+					continue
+				end
+				dodgeTarget = nil
 				local t177 = {
 					loot = true,
 					avoid = t176
