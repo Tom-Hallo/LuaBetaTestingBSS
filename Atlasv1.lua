@@ -1858,7 +1858,7 @@ do
 					u199 = nil
 				end
 			end))
-			title = _G.title and string.find(string.lower(_G.title), "atlas") and not string.find(string.lower(_G.title), "pre") and not string.find(string.lower(_G.title), "paid") and _G.title or "Tom 1.0 - I Love You Atlas"
+			title = _G.title and string.find(string.lower(_G.title), "atlas") and not string.find(string.lower(_G.title), "pre") and not string.find(string.lower(_G.title), "paid") and _G.title or "Tom 1.0 - Buffe-On-Top-CuuVanLong-777k"
 			uicolor = _G.uicolor and _G.uicolor or Color3.fromRGB(41, 74, 122)
 			v202 = ScreenGui.AbsoluteSize.X >= 850 and ScreenGui.AbsoluteSize.Y >= 500
 
