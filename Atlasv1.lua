@@ -803,8 +803,8 @@ do
 				stickerstacker = false,
 				stackmethod = "Tickets",
 				stackselect = false,
-				autoclaiminbox = false,
 				discardstickers = false,
+				discardstacked = false,
 				discardselect = false,
 				stickerprinter = false,
 				printereggs = false,
@@ -1859,7 +1859,7 @@ do
 					u199 = nil
 				end
 			end))
-			title = _G.title and string.find(string.lower(_G.title), "atlas") and not string.find(string.lower(_G.title), "pre") and not string.find(string.lower(_G.title), "paid") and _G.title or "Atlas v1.0"
+			title = _G.title and string.find(string.lower(_G.title), "atlas") and not string.find(string.lower(_G.title), "pre") and not string.find(string.lower(_G.title), "paid") and _G.title or "Tom 1.0-GáiNgaLaAi-ADD-SmartStickerStack"
 			uicolor = _G.uicolor and _G.uicolor or Color3.fromRGB(41, 74, 122)
 			v202 = ScreenGui.AbsoluteSize.X >= 850 and ScreenGui.AbsoluteSize.Y >= 500
 
@@ -111358,7 +111358,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				return
 			end
 
-			if t2.toys.stackmethod == "Stickers" then
+			if t2.toys.stackmethod == "Stickers" or t2.toys.stackmethod == "All Inventory" then
 				local n47 = 0
 
 				if t2.toys.stackselect then
@@ -111367,16 +111367,32 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 					end
 				end
 
-				if n47 == 0 then
+				if n47 == 0 and t2.toys.stackmethod ~= "All Inventory" then
 					t20["Auto Sticker Stacker"].Set(false)
 					t18.Notify("Auto Sticker Stacker", "No stickers selected")
 
 					return
 				end
 
+				local allInventory = t2.toys.stackmethod == "All Inventory"
+
+				if allInventory and t14.ClaimInboxStickers then
+					local claimedNow = t14.ClaimInboxStickers(true)
+
+					if claimedNow and claimedNow > 0 then
+						task.wait(0.25)
+					end
+				end
+
 				local v1698
 				local v1699
-				local v1700 = u15(t9.StickerStack.GetDonatableStickerFiles, t9:Cache())
+				local cache = t9:Cache()
+				local stacked = allInventory and u15(t9.StickerStack.GetStickerStackMap, cache)
+				local book = {}
+				if allInventory then
+					for _, file in ipairs(cache.Stickers.Book) do book[file] = true end
+				end
+				local v1700 = u15(t9.StickerStack.GetDonatableStickerFiles, cache)
 
 				if not v1700 then
 					t13.time[p315] = os.clock()
@@ -111387,7 +111403,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				for _, v1 in ipairs(v1700) do
 					local v1703 = u15(v1.GetTypeName, v1)
 
-					if v1703 and not string.find(v1703, "Star Sign") and not string.find(v1703, "Cub Skin") and t2.toys.stackselect[v1703] then
+					if v1703 and not string.find(v1703, "Star Sign") and not string.find(v1703, "Cub Skin") and ((allInventory and stacked and book[v1] and stacked[v1703] == nil) or (not allInventory and t2.toys.stackselect[v1703])) then
 						v1699 = v1703
 						v1698 = v1
 
@@ -111423,7 +111439,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				end
 			end
 
-			if n48 == 0 then
+			if n48 == 0 and not t2.toys.discardstacked then
 				t20["Auto Delete Stickers"].Set(false)
 				t18.Notify("Auto Delete Stickers", "No stickers selected")
 
@@ -111432,23 +111448,15 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 			t14.time.discardstickers = os.clock()
 
-			local Stickers = t9:Cache("Stickers")
+			local cache = t9:Cache()
+			local Stickers = cache.Stickers
+			local stacked = t2.toys.discardstacked and u15(t9.StickerStack.GetStickerStackMap, cache)
 
-			for _, v1 in ipairs(Stickers.Book) do
+			for _, v1 in ipairs(table.clone(Stickers.Book)) do
 				local v1709 = u15(v1.GetTypeName, v1)
 
-				if v1709 and not string.find(v1709, "Star Sign") and not string.find(v1709, "Cub Skin") and t2.toys.discardselect[v1709] then
+				if v1709 and not string.find(v1709, "Star Sign") and not string.find(v1709, "Cub Skin") and ((stacked and stacked[v1709] ~= nil) or (not t2.toys.discardstacked and t2.toys.discardselect[v1709])) then
 					t7.log("Discarding", v1709)
-					t9:Event("StickerDiscard", v1)
-					task.wait(0.25)
-				end
-			end
-
-			for _, v1 in ipairs(Stickers.Inbox) do
-				local v1712 = u15(v1.GetTypeName, v1)
-
-				if v1712 and not string.find(v1712, "Star Sign") and not string.find(v1712, "Cub Skin") and t2.toys.discardselect[v1712] then
-					t7.log("Discarding", v1712)
 					t9:Event("StickerDiscard", v1)
 					task.wait(0.25)
 				end
@@ -116270,6 +116278,36 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			end
 
 			local s13
+			local nextDodge = 0
+			local dodgeTarget
+			local function chooseEscape(origin, hazards)
+				local best, bestScore
+				for i = 0, 15 do
+					local angle = i * math.pi / 8
+					local x = math.clamp(origin.X + 22 * math.cos(angle), v2327.Position.X - v2327.Size.X / 2 + 1, v2327.Position.X + v2327.Size.X / 2 - 1)
+					local z = math.clamp(origin.Z + 22 * math.sin(angle), v2327.Position.Z - v2327.Size.Z / 2 + 1, v2327.Position.Z + v2327.Size.Z / 2 - 1)
+					local dx, dz = x - origin.X, z - origin.Z
+					local lengthSq = dx * dx + dz * dz
+					if lengthSq < 4 then continue end
+					local score = math.huge
+					for pos, radius in pairs(hazards) do
+						local ax, az = pos.X - origin.X, pos.Z - origin.Z
+						local t = math.clamp((ax * dx + az * dz) / lengthSq, 0, 1)
+						local nearest = math.sqrt((ax - t * dx)^2 + (az - t * dz)^2)
+						local initial = math.sqrt(ax * ax + az * az)
+						local clearance = math.sqrt((ax - dx)^2 + (az - dz)^2) - radius
+						if nearest < math.min(initial, radius) - 0.1 then
+							clearance -= 2 * (math.min(initial, radius) - nearest) + radius
+						end
+						score = math.min(score, clearance)
+					end
+					if not bestScore or score > bestScore then
+						bestScore = score
+						best = Vector3.new(x, origin.Y, z)
+					end
+				end
+				return best
+			end
 			local now3 = os.clock()
 
 			t16:Add("Lawnmower", function()
@@ -116313,13 +116351,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 						local HumanoidRootPart = k:FindFirstChild("HumanoidRootPart")
 
 						if HumanoidRootPart then
-							t176[HumanoidRootPart.Position] = 15
-						end
-					elseif string.find(k.Name, "Giant Ant") then
-						local HumanoidRootPart = k:FindFirstChild("HumanoidRootPart")
-
-						if HumanoidRootPart then
-							t176[HumanoidRootPart.Position] = 25
+							t176[HumanoidRootPart.Position] = string.find(k.Name, "Giant Ant", 1, true) and 25 or 15
 						end
 					end
 				end
@@ -116342,6 +116374,29 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 					end
 				end
 
+				local origin = v12().Position
+				local humanoid = v13()
+				local goal = dodgeTarget or humanoid.WalkToPoint
+				local heading = Vector3.new(goal.X - origin.X, 0, goal.Z - origin.Z)
+				if heading.Magnitude > 8 then heading = heading.Unit * 8 end
+				local danger = false
+				for pos, radius in pairs(t176) do
+					local delta = Vector3.new(pos.X - origin.X, 0, pos.Z - origin.Z)
+					local t = math.clamp(delta:Dot(heading) / math.max(heading:Dot(heading), 0.001), 0, 1)
+					if (delta - heading * t).Magnitude <= radius then
+						danger = true
+						break
+					end
+				end
+				if danger then
+					if os.clock() >= nextDodge then
+						dodgeTarget = chooseEscape(origin, t176)
+						if dodgeTarget then humanoid:MoveTo(dodgeTarget) end
+						nextDodge = os.clock() + 0.15
+					end
+					continue
+				end
+				dodgeTarget = nil
 				local t177 = {
 					loot = true,
 					avoid = t176
@@ -117434,29 +117489,8 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			v92("Sticker Stack")
 		end
 
-		if t2.toys.autoclaiminbox and t14.ClaimInboxStickers and (not t14.time.autoclaiminbox or os.clock() - t14.time.autoclaiminbox > 30) then
-			local claimedInbox = t14.ClaimInboxStickers(true)
-
-			if claimedInbox and claimedInbox > 0 and t2.toys.stackselect then
-				local donatable = u15(t9.StickerStack.GetDonatableStickerFiles, t9:Cache())
-
-				if donatable then
-					local addedAny = false
-
-					for _, sFile in ipairs(donatable) do
-						local sName = u15(sFile.GetTypeName, sFile)
-
-						if sName and not string.find(sName, "Star Sign") and not string.find(sName, "Cub Skin") and not t2.toys.stackselect[sName] then
-							t2.toys.stackselect[sName] = true
-							addedAny = true
-						end
-					end
-
-					if addedAny and type(v32) == "function" then
-						pcall(v32)
-					end
-				end
-			end
+		if t2.toys.stackmethod == "All Inventory" and t14.ClaimInboxStickers and (not t14.time.autoclaiminbox or os.clock() - t14.time.autoclaiminbox > 30) then
+			t14.ClaimInboxStickers(true)
 		end
 
 		if t2.toys.discardstickers and (not t14.time.discardstickers or os.clock() - t14.time.discardstickers > 120) then
@@ -125015,12 +125049,12 @@ do
 			local route2 = t2.toys.route or p425.default
 
 			for _, v1 in ipairs_2(route2) do
-				if v1.Type == "Present" and v3312.Eggs.Present > 0 then
+				if v1.Type == "Present" and ((v3312.Eggs and v3312.Eggs.Present) or 0) > 0 then
 					local ipairs_3 = ipairs
 					local Data2 = type(v1.Data) == "table" and v1.Data or { v1.Data }
 
 					for _, v2 in ipairs_3(Data2) do
-						if not (v3312.Eggs.Present > 0) or not (v2 == "Brown Bear" or v2 == "Black Bear" or v2 == "Mother Bear" or v2 == "Spirit Bear" and t4.bees == 35 or v2 == "Onett" and t4.bees >= 30 or (v2 == "Polar Bear" or v2 == "Honey Bee") and t4.bees >= 15 or v2 == "Dapper Bear" and not not (t4.bees >= 10) and v3352 or v2 == "Riley Bee" and not not (t4.bees >= 15) and t4.redhq or v2 == "Bucko Bee" and t4.bluehq or v2 == "Science Bear" and t4.bees >= 10 or v2 == "Panda Bear" and not not (t4.bees >= 5)) then
+						if not (((v3312.Eggs and v3312.Eggs.Present) or 0) > 0) or not (v2 == "Brown Bear" or v2 == "Black Bear" or v2 == "Mother Bear" or v2 == "Spirit Bear" and t4.bees == 35 or v2 == "Onett" and t4.bees >= 30 or (v2 == "Polar Bear" or v2 == "Honey Bee") and t4.bees >= 15 or v2 == "Dapper Bear" and not not (t4.bees >= 10) and v3352 or v2 == "Riley Bee" and not not (t4.bees >= 15) and t4.redhq or v2 == "Bucko Bee" and t4.bluehq or v2 == "Science Bear" and t4.bees >= 10 or v2 == "Panda Bear" and not not (t4.bees >= 5)) then
 							continue
 						end
 
@@ -125618,7 +125652,42 @@ do
 				return false
 			end
 
+			local function planTreatPurchase(honeycomb, inventory, honey)
+				local budget = inventory + math.floor(honey / 10000)
+				local byLevel = {}
+				for _, column in pairs(honeycomb) do
+					for _, bee in pairs(column) do
+						if bee.Lvl then
+							for level = bee.Lvl, targetLevel - 1 do
+								local required = v17.bond[level]
+								if not required then break end
+								local bond = level == bee.Lvl and (bee.Bond or 0) or 0
+								local count = math.max(1, math.ceil((required - bond) / bondPerItem))
+								byLevel[level] = byLevel[level] or {}
+								table.insert(byLevel[level], count)
+							end
+						end
+					end
+				end
+
+				local total = 0
+				for level = 1, targetLevel - 1 do
+					local costs = byLevel[level]
+					if costs then
+						table.sort(costs)
+						for _, count in ipairs(costs) do
+							if total + count > budget then
+								return math.max(0, total - inventory)
+							end
+							total += count
+						end
+					end
+				end
+				return math.max(0, total - inventory)
+			end
+
 			local fedAny = false
+			local plannedPurchase = false
 
 			while t2.hive.autofeedall and not t4.stop do
 				local Honeycomb = cache.Honeycomb
@@ -125650,11 +125719,10 @@ do
 				local neededCount = math.max(1, math.ceil(bestBee.Needed / bondPerItem))
 				local haveCount = cache.Eggs and cache.Eggs[eggKey] or 0
 
-				if haveCount < neededCount and foodName == "Treat" and t2.hive.feedallbuytreats then
-					local buyAmt = neededCount - haveCount
-					local treatCost = buyAmt * 10000
-
-					if treatCost <= spilled.LocalPlayer.CoreStats.Honey.Value then
+				if not plannedPurchase and foodName == "Treat" and t2.hive.feedallbuytreats then
+					plannedPurchase = true
+					local buyAmt = planTreatPurchase(Honeycomb, haveCount, spilled.LocalPlayer.CoreStats.Honey.Value)
+					if buyAmt > 0 then
 						local treatPos = t15.BasicShop
 
 						for _, shop in ipairs(workspace.Shops:GetChildren()) do
@@ -128651,8 +128719,15 @@ do
 	t20["Auto Sticker Stacker"] = Stickers.AddSwitch("Auto Sticker Stacker", nil, "toys", "stickerstacker")
 	Stickers.AddDropdown("Stack Method", {
 		"Tickets",
-		"Stickers"
-	}, nil, nil, "toys", "stackmethod")
+		"Stickers",
+		"All Inventory"
+	}, nil, function(choice)
+		if choice == "All Inventory" and t14.ClaimInboxStickers then
+			task.spawn(function()
+				t14.ClaimInboxStickers(true)
+			end)
+		end
+	end, "toys", "stackmethod")
 
 	local v3792
 
@@ -128693,19 +128768,6 @@ do
 			t2.toys.stackselect = {}
 		end
 
-		t2.toys.autoclaiminbox = true
-		v32()
-
-		local claimedInbox = 0
-
-		if t14.ClaimInboxStickers then
-			claimedInbox = t14.ClaimInboxStickers(false) or 0
-
-			if claimedInbox > 0 then
-				task.wait(0.3)
-			end
-		end
-
 		local v3795 = false
 		local v3796 = u15(t9.StickerStack.GetDonatableStickerFiles, t9:Cache())
 
@@ -128721,15 +128783,14 @@ do
 		end
 
 		if v3795 then
-			t18.Notify("Auto Sticker Stacker", claimedInbox > 0 and ("Claimed " .. tostring(claimedInbox) .. " inbox sticker(s) & added donatable stickers") or "Donatable stickers added to list")
-		elseif claimedInbox > 0 then
-			t18.Notify("Auto Sticker Stacker", "Claimed " .. tostring(claimedInbox) .. " inbox sticker(s) (no new donatable stickers)")
+			t18.Notify("Auto Sticker Stacker", "Donatable stickers added to list")
 		else
 			t18.Notify("Auto Sticker Stacker", "No donatable stickers found")
 		end
 	end, 165)
 	t20["Auto Delete Stickers"] = Stickers.AddSwitch("Auto Delete Stickers", nil, "toys", "discardstickers")
 
+	Stickers.AddSwitch("Delete Already Stacked Types", nil, "toys", "discardstacked")
 	local v3800
 
 	v3800 = Stickers.AddDropdown("Manage Discard Stickers", nil, nil, function(u)
