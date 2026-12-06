@@ -1858,7 +1858,7 @@ do
 					u199 = nil
 				end
 			end))
-			title = _G.title and string.find(string.lower(_G.title), "atlas") and not string.find(string.lower(_G.title), "pre") and not string.find(string.lower(_G.title), "paid") and _G.title or "Tom 1.0-CuuVanLong777k-FixAutoBuyTreat"
+			title = _G.title and string.find(string.lower(_G.title), "atlas") and not string.find(string.lower(_G.title), "pre") and not string.find(string.lower(_G.title), "paid") and _G.title or "Tom 1.0-GáiNgaLaAi-ADD-SmartStickerStack"
 			uicolor = _G.uicolor and _G.uicolor or Color3.fromRGB(41, 74, 122)
 			v202 = ScreenGui.AbsoluteSize.X >= 850 and ScreenGui.AbsoluteSize.Y >= 500
 
@@ -111357,7 +111357,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				return
 			end
 
-			if t2.toys.stackmethod == "Stickers" then
+			if t2.toys.stackmethod == "Stickers" or t2.toys.stackmethod == "All Inventory" then
 				local n47 = 0
 
 				if t2.toys.stackselect then
@@ -111366,7 +111366,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 					end
 				end
 
-				if n47 == 0 then
+				if n47 == 0 and t2.toys.stackmethod ~= "All Inventory" then
 					t20["Auto Sticker Stacker"].Set(false)
 					t18.Notify("Auto Sticker Stacker", "No stickers selected")
 
@@ -111375,7 +111375,14 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 				local v1698
 				local v1699
-				local v1700 = u15(t9.StickerStack.GetDonatableStickerFiles, t9:Cache())
+				local cache = t9:Cache()
+				local allInventory = t2.toys.stackmethod == "All Inventory"
+				local stacked = allInventory and u15(t9.StickerStack.GetStickerStackMap, cache)
+				local book = {}
+				if allInventory then
+					for _, file in ipairs(cache.Stickers.Book) do book[file] = true end
+				end
+				local v1700 = u15(t9.StickerStack.GetDonatableStickerFiles, cache)
 
 				if not v1700 then
 					t13.time[p315] = os.clock()
@@ -111386,7 +111393,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				for _, v1 in ipairs(v1700) do
 					local v1703 = u15(v1.GetTypeName, v1)
 
-					if v1703 and not string.find(v1703, "Star Sign") and not string.find(v1703, "Cub Skin") and t2.toys.stackselect[v1703] then
+					if v1703 and not string.find(v1703, "Star Sign") and not string.find(v1703, "Cub Skin") and ((allInventory and stacked and book[v1] and stacked[v1703] == nil) or (not allInventory and t2.toys.stackselect[v1703])) then
 						v1699 = v1703
 						v1698 = v1
 
@@ -111422,7 +111429,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				end
 			end
 
-			if n48 == 0 then
+			if n48 == 0 and not t2.toys.discardstacked then
 				t20["Auto Delete Stickers"].Set(false)
 				t18.Notify("Auto Delete Stickers", "No stickers selected")
 
@@ -111431,27 +111438,20 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 			t14.time.discardstickers = os.clock()
 
-			local Stickers = t9:Cache("Stickers")
+			local cache = t9:Cache()
+			local Stickers = cache.Stickers
+			local stacked = t2.toys.discardstacked and u15(t9.StickerStack.GetStickerStackMap, cache)
 
-			for _, v1 in ipairs(Stickers.Book) do
+			for _, v1 in ipairs(table.clone(Stickers.Book)) do
 				local v1709 = u15(v1.GetTypeName, v1)
 
-				if v1709 and not string.find(v1709, "Star Sign") and not string.find(v1709, "Cub Skin") and t2.toys.discardselect[v1709] then
+				if v1709 and not string.find(v1709, "Star Sign") and not string.find(v1709, "Cub Skin") and ((stacked and stacked[v1709] ~= nil) or (not t2.toys.discardstacked and t2.toys.discardselect[v1709])) then
 					t7.log("Discarding", v1709)
 					t9:Event("StickerDiscard", v1)
 					task.wait(0.25)
 				end
 			end
 
-			for _, v1 in ipairs(Stickers.Inbox) do
-				local v1712 = u15(v1.GetTypeName, v1)
-
-				if v1712 and not string.find(v1712, "Star Sign") and not string.find(v1712, "Cub Skin") and t2.toys.discardselect[v1712] then
-					t7.log("Discarding", v1712)
-					t9:Event("StickerDiscard", v1)
-					task.wait(0.25)
-				end
-			end
 		end
 
 		t26 = {}
@@ -128556,7 +128556,8 @@ do
 	t20["Auto Sticker Stacker"] = Stickers.AddSwitch("Auto Sticker Stacker", nil, "toys", "stickerstacker")
 	Stickers.AddDropdown("Stack Method", {
 		"Tickets",
-		"Stickers"
+		"Stickers",
+		"All Inventory"
 	}, nil, nil, "toys", "stackmethod")
 
 	local v3792
@@ -128620,6 +128621,7 @@ do
 	end, 165)
 	t20["Auto Delete Stickers"] = Stickers.AddSwitch("Auto Delete Stickers", nil, "toys", "discardstickers")
 
+	Stickers.AddSwitch("Delete Already Stacked Types", nil, "toys", "discardstacked")
 	local v3800
 
 	v3800 = Stickers.AddDropdown("Manage Discard Stickers", nil, nil, function(u)
