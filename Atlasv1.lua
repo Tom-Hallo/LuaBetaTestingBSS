@@ -1858,7 +1858,7 @@ do
 					u199 = nil
 				end
 			end))
-			title = _G.title and string.find(string.lower(_G.title), "atlas") and not string.find(string.lower(_G.title), "pre") and not string.find(string.lower(_G.title), "paid") and _G.title or "Tom 1.0 - Buffe-On-Top-CuuVanLong-777k"
+			title = _G.title and string.find(string.lower(_G.title), "atlas") and not string.find(string.lower(_G.title), "pre") and not string.find(string.lower(_G.title), "paid") and _G.title or "Tom 1.0-CuuVanLong777k-FixAutoBuyTreat"
 			uicolor = _G.uicolor and _G.uicolor or Color3.fromRGB(41, 74, 122)
 			v202 = ScreenGui.AbsoluteSize.X >= 850 and ScreenGui.AbsoluteSize.Y >= 500
 
@@ -125489,7 +125489,42 @@ do
 				return false
 			end
 
+			local function planTreatPurchase(honeycomb, inventory, honey)
+				local budget = inventory + math.floor(honey / 10000)
+				local byLevel = {}
+				for _, column in pairs(honeycomb) do
+					for _, bee in pairs(column) do
+						if bee.Lvl then
+							for level = bee.Lvl, targetLevel - 1 do
+								local required = v17.bond[level]
+								if not required then break end
+								local bond = level == bee.Lvl and (bee.Bond or 0) or 0
+								local count = math.max(1, math.ceil((required - bond) / bondPerItem))
+								byLevel[level] = byLevel[level] or {}
+								table.insert(byLevel[level], count)
+							end
+						end
+					end
+				end
+
+				local total = 0
+				for level = 1, targetLevel - 1 do
+					local costs = byLevel[level]
+					if costs then
+						table.sort(costs)
+						for _, count in ipairs(costs) do
+							if total + count > budget then
+								return math.max(0, total - inventory)
+							end
+							total += count
+						end
+					end
+				end
+				return math.max(0, total - inventory)
+			end
+
 			local fedAny = false
+			local plannedPurchase = false
 
 			while t2.hive.autofeedall and not t4.stop do
 				local Honeycomb = cache.Honeycomb
@@ -125521,11 +125556,10 @@ do
 				local neededCount = math.max(1, math.ceil(bestBee.Needed / bondPerItem))
 				local haveCount = cache.Eggs and cache.Eggs[eggKey] or 0
 
-				if haveCount < neededCount and foodName == "Treat" and t2.hive.feedallbuytreats then
-					local buyAmt = neededCount - haveCount
-					local treatCost = buyAmt * 10000
-
-					if treatCost <= spilled.LocalPlayer.CoreStats.Honey.Value then
+				if not plannedPurchase and foodName == "Treat" and t2.hive.feedallbuytreats then
+					plannedPurchase = true
+					local buyAmt = planTreatPurchase(Honeycomb, haveCount, spilled.LocalPlayer.CoreStats.Honey.Value)
+					if buyAmt > 0 then
 						local treatPos = t15.BasicShop
 
 						for _, shop in ipairs(workspace.Shops:GetChildren()) do
