@@ -116278,14 +116278,26 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			end
 
 			local s13
+			local prevWalkSpeed = v13().WalkSpeed
+			local prevConfigSpeed = t2.vars.walkspeed
+			local prevConfigDynamic = t2.vars.walkdynamic
+			local targetAntSpeed = 65
+
+			t2.vars.walkspeed = targetAntSpeed
+			t2.vars.walkdynamic = false
+			pcall(function()
+				v13().WalkSpeed = targetAntSpeed
+			end)
+
 			local nextDodge = 0
 			local dodgeTarget
-			local function chooseEscape(origin, hazards)
+			local function chooseEscape(origin, hazards, escapeDist)
 				local best, bestScore
+				local stepDist = escapeDist or 22
 				for i = 0, 15 do
 					local angle = i * math.pi / 8
-					local x = math.clamp(origin.X + 22 * math.cos(angle), v2327.Position.X - v2327.Size.X / 2 + 1, v2327.Position.X + v2327.Size.X / 2 - 1)
-					local z = math.clamp(origin.Z + 22 * math.sin(angle), v2327.Position.Z - v2327.Size.Z / 2 + 1, v2327.Position.Z + v2327.Size.Z / 2 - 1)
+					local x = math.clamp(origin.X + stepDist * math.cos(angle), v2327.Position.X - v2327.Size.X / 2 + 1, v2327.Position.X + v2327.Size.X / 2 - 1)
+					local z = math.clamp(origin.Z + stepDist * math.sin(angle), v2327.Position.Z - v2327.Size.Z / 2 + 1, v2327.Position.Z + v2327.Size.Z / 2 - 1)
 					local dx, dz = x - origin.X, z - origin.Z
 					local lengthSq = dx * dx + dz * dz
 					if lengthSq < 4 then continue end
@@ -116328,12 +116340,19 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				s13 = nil
 			end))
 
-			while antChallenge.Busy.Value and os.clock() - now3 < 300 do
-				if not RunService.Heartbeat:Wait() then
-					break
-				end
+			pcall(function()
+				while antChallenge.Busy.Value and os.clock() - now3 < 300 do
+					if not RunService.Heartbeat:Wait() then
+						break
+					end
 
-				local antChallenge2 = t2.combat.stingers and t2.combat.wlstingers and t2.combat.wlstingers["Ant Challenge"]
+					local humanoid = v13()
+
+					if humanoid and humanoid.WalkSpeed ~= targetAntSpeed then
+						humanoid.WalkSpeed = targetAntSpeed
+					end
+
+					local antChallenge2 = t2.combat.stingers and t2.combat.wlstingers and t2.combat.wlstingers["Ant Challenge"]
 				local antChallenge3 = t2.combat.starsaw and t2.combat.wlstarsaw and t2.combat.wlstarsaw["Ant Challenge"]
 
 				if antChallenge2 or antChallenge3 then
@@ -116375,10 +116394,12 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				end
 
 				local origin = v12().Position
-				local humanoid = v13()
+				local ws = math.max(humanoid and humanoid.WalkSpeed or targetAntSpeed, 16)
+				local lookahead = math.clamp(ws * 0.15, 8, 16)
+				local escapeDist = math.clamp(ws * 0.34, 18, 26)
 				local goal = dodgeTarget or humanoid.WalkToPoint
 				local heading = Vector3.new(goal.X - origin.X, 0, goal.Z - origin.Z)
-				if heading.Magnitude > 8 then heading = heading.Unit * 8 end
+				if heading.Magnitude > lookahead then heading = heading.Unit * lookahead end
 				local danger = false
 				for pos, radius in pairs(t176) do
 					local delta = Vector3.new(pos.X - origin.X, 0, pos.Z - origin.Z)
@@ -116390,7 +116411,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				end
 				if danger then
 					if os.clock() >= nextDodge then
-						dodgeTarget = chooseEscape(origin, t176)
+						dodgeTarget = chooseEscape(origin, t176, escapeDist)
 						if dodgeTarget then humanoid:MoveTo(dodgeTarget) end
 						nextDodge = os.clock() + 0.15
 					end
@@ -116420,7 +116441,18 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 						u94 = os.clock() + 0.2
 					end
 				end
-			end
+				end
+			end)
+
+			t2.vars.walkspeed = prevConfigSpeed
+			t2.vars.walkdynamic = prevConfigDynamic
+			pcall(function()
+				local hum = v13()
+
+				if hum then
+					hum.WalkSpeed = prevWalkSpeed
+				end
+			end)
 
 			t16:Cancel("Lawnmower")
 			t17:Cancel("LawnmowerRemove")
