@@ -191,6 +191,7 @@ do
 			})
 		end
 
+
 		t2 = {
 			vars = {
 				walkspeedenabled = false,
@@ -839,6 +840,7 @@ do
 				key = ""
 			}
 		}
+
 		t3 = {}
 		t4 = {
 			rares = {},
@@ -1289,6 +1291,7 @@ do
 		t14 = {
 			time = {}
 		}
+
 		t15 = {
 			blender = {
 				RedExtract = true,
@@ -1496,6 +1499,7 @@ do
 
 			return true
 		end
+
 		v31 = function(p16, p17)
 			for k, v1 in pairs(p16) do
 				if type(v1) == "table" and type(p17[k]) == "table" then
@@ -1668,6 +1672,7 @@ do
 			return table.concat(t32, "\n")
 		end
 
+
 		t16.Add = function(p32, p33, p34)
 			local thread = task.spawn(p34)
 
@@ -1748,6 +1753,7 @@ do
 		local color32 = Color3.fromRGB(30, 30, 30)
 		local color33, ImageLabel, t34, t35, u196, u197, u198, u199, title, uicolor
 		local v202, TextService, Frame, ScrollingFrame
+
 
 		do
 			local color34 = Color3.fromRGB(42, 42, 42)
@@ -2505,6 +2511,7 @@ do
 
 		local now = os.clock()
 
+
 		do
 			local t36 = {}
 			local t37 = {}
@@ -2828,6 +2835,7 @@ do
 			TextBox.Parent = Frame2
 
 			local ImageLabel2 = Instance.new("ImageLabel")
+
 
 			do
 				ImageLabel2.Name = "SearchIcon"
@@ -4080,6 +4088,7 @@ do
 
 					return t42
 				end
+
 				t18.Modal = function(p106, p107, p108)
 					local Modal = ScreenGui:FindFirstChild("Modal")
 
@@ -5663,6 +5672,7 @@ do
 					config = t18.AddTab("Config", "rbxassetid://10734950309", true),
 					debug = t18.AddTab("Debug", "rbxassetid://10709782845", true)
 				}
+
 				u43 = nil
 				Position = nil
 				u45 = nil
@@ -6010,6 +6020,7 @@ do
 						end
 					end
 				end
+
 				t22 = {
 					antfire = {},
 					aphids = {},
@@ -6920,6 +6931,7 @@ do
 					return t72.v, t72.field
 				end
 			end
+
 			t6.prepareInput = function()
 				VirtualInputManager:SendMouseButtonEvent(0, 0, 0, true, spilled.LocalPlayer, 1)
 				VirtualInputManager:SendMouseButtonEvent(0, 0, 0, false, spilled.LocalPlayer, 1)
@@ -7350,6 +7362,7 @@ do
 			u69 = nil
 			u70 = nil
 			u71 = nil
+
 			handlers = {}
 			v128 = function(p210, p211, p212, p213, p214)
 				local v905 = p213 or u68
@@ -7893,6 +7906,7 @@ do
 					end
 				end
 			end
+
 			handlers.KingBeetle = function()
 				if workspace.Decorations.Misc:FindFirstChild("Blue Flower 5") then
 					v73(Vector3.new(227, 2, 120), true, 0)
@@ -8329,6 +8343,7 @@ do
 				v13():MoveTo(v12().Position)
 				v151()
 			end
+
 			u70 = {
 				[2799] = {
 					[70] = "Bamboo Field",
@@ -8531,6 +8546,7 @@ do
 					[2897] = "Jump1"
 				}
 			}
+
 			u68 = {
 				Vector3.new(47, 30, 479),
 				Vector3.new(47, 30, 492),
@@ -11972,6 +11988,7 @@ do
 				[3657] = Vector3.new(252, 91, 435),
 				[3658] = Vector3.new(158, 65, 327)
 			}
+
 			u69 = {
 				{
 					[9] = {
@@ -107090,6 +107107,7 @@ do
 					}
 				}
 			}
+
 			handlers["Pineapple Patch"] = function(p254)
 				v950("Red Cannon", "Fire the Red Cannon")
 				task.wait(1.85)
@@ -107123,6 +107141,7 @@ do
 				v13():MoveTo(v12().Position)
 				v151()
 			end
+
 			t23 = {}
 
 			local t79 = {
@@ -107721,6 +107740,7 @@ do
 			end
 		end
 	end
+
 	t24 = {
 		ignored = {
 			AquaWave = true,
@@ -108129,6 +108149,7 @@ do
 			end
 		end
 	}
+
 	t25 = {
 		blacklist = {},
 		Get = function(p277, p278, p279, p280, p281)
@@ -108451,6 +108472,7 @@ do
 
 	local v1170, v1171, v1172, v1173, v1174, v1175, v1176, v1177
 
+
 	do
 		v82 = function(p289)
 			local RewardsPopUp = spilled.LocalPlayer.PlayerGui.ScreenGui.RewardsPopUp
@@ -108669,6 +108691,7 @@ do
 				end
 			end
 		end
+
 		v86 = function()
 			local Dialog = t10.Dialog
 			local BeeStats = spilled.LocalPlayer.PlayerGui.ScreenGui.BeeStats
@@ -109520,6 +109543,7 @@ do
 				end
 			end
 		end
+
 		t12.Send = function(p296, p297, p298)
 			httprequest({
 				Method = "POST",
@@ -111428,6 +111452,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				t14.start = t14:Fetch()
 			end
 		end
+
 		v91 = function(p310, p311)
 			if (t2.webhook.graph or t2.webhook.dashboard) and t12.hourstart then
 				if p310 and t12.laststatus ~= p310 then
@@ -111860,6 +111885,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 			return claimed
 		end
+
 		t26 = {}
 		t17:Add("died", v13().Died:Connect(function()
 			t26.field = nil
@@ -112109,6 +112135,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			end
 		end
 		u94 = nil
+
 
 		local t152 = {}
 
@@ -114212,6 +114239,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 		return true
 	end
 
+
 	do
 		v98 = function(p351)
 			local v2015, v2016 = v1172(p351)
@@ -114873,6 +114901,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				end
 			end
 		end
+
 
 		do
 			local function v2091(p364)
@@ -116450,6 +116479,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			end
 		end
 	end
+
 	v109 = function()
 		local antChallenge = workspace.Toys["Ant Challenge"]
 
@@ -117909,6 +117939,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 		end
 	end
 
+
 	do
 		v114 = function(p385, p386)
 			local v2473 = v113()
@@ -118150,6 +118181,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 		return t182 and t182.v
 	end
+
 
 	do
 		v116 = function()
@@ -119894,6 +119926,7 @@ do
 			end
 		end
 	end
+
 	local function v2711()
 		local combat = t2.combat
 		local bees = t4.bees
@@ -121084,6 +121117,7 @@ do
 		end
 	end
 
+
 	v17 = {
 		bond = {
 			10,
@@ -121463,6 +121497,7 @@ do
 			end
 		end
 	}
+
 
 	local function v2858(p401)
 		local n83 = 0
@@ -123048,6 +123083,7 @@ do
 	end
 
 	local t208
+
 
 	t208 = {
 		all = {
@@ -124776,6 +124812,7 @@ do
 		end
 	end
 
+
 	v16 = {
 		default = {
 			{
@@ -125962,37 +125999,61 @@ do
 				local byLevel = {}
 				for _, column in pairs(honeycomb) do
 					for _, bee in pairs(column) do
-						if bee.Lvl then
+						if bee.Lvl and bee.Lvl < targetLevel then
 							for level = bee.Lvl, targetLevel - 1 do
 								local required = v17.bond[level]
 								if not required then break end
 								local bond = level == bee.Lvl and (bee.Bond or 0) or 0
 								local count = math.max(1, math.ceil((required - bond) / bondPerItem))
-								byLevel[level] = byLevel[level] or {}
-								table.insert(byLevel[level], count)
+								byLevel[level] = (byLevel[level] or 0) + count
 							end
 						end
 					end
 				end
 
 				local total = 0
+				local canUpgradeFullLevel = false
 				for level = 1, targetLevel - 1 do
-					local costs = byLevel[level]
-					if costs then
-						table.sort(costs)
-						for _, count in ipairs(costs) do
-							if total + count > budget then
-								return math.max(0, total - inventory)
+					local levelCost = byLevel[level]
+					if levelCost and levelCost > 0 then
+						if total + levelCost > budget then
+							break
+						end
+						total += levelCost
+						canUpgradeFullLevel = true
+					end
+				end
+				return math.max(0, total - inventory), canUpgradeFullLevel
+			end
+
+			local function getMinLevelBatchCost(honeycomb)
+				local minLvl = nil
+				local batchCost = 0
+
+				for _, column in pairs(honeycomb) do
+					for _, bee in pairs(column) do
+						local lvl = bee.Lvl
+
+						if lvl and lvl < targetLevel and v17.bond[lvl] then
+							local neededBond = math.max(1, v17.bond[lvl] - (bee.Bond or 0))
+							local cnt = math.max(1, math.ceil(neededBond / bondPerItem))
+
+							if not minLvl or lvl < minLvl then
+								minLvl = lvl
+								batchCost = cnt
+							elseif lvl == minLvl then
+								batchCost += cnt
 							end
-							total += count
 						end
 					end
 				end
-				return math.max(0, total - inventory)
+
+				return minLvl, batchCost
 			end
 
 			local fedAny = false
 			local plannedPurchase = false
+			local activeBatchLvl = nil
 
 			while t2.hive.autofeedall and not t4.stop do
 				local Honeycomb = cache.Honeycomb
@@ -126026,7 +126087,12 @@ do
 
 				if not plannedPurchase and foodName == "Treat" and t2.hive.feedallbuytreats then
 					plannedPurchase = true
-					local buyAmt = planTreatPurchase(Honeycomb, haveCount, spilled.LocalPlayer.CoreStats.Honey.Value)
+					local buyAmt, canUpgradeFullLevel = planTreatPurchase(Honeycomb, haveCount, spilled.LocalPlayer.CoreStats.Honey.Value)
+
+					if not canUpgradeFullLevel then
+						break
+					end
+
 					if buyAmt > 0 then
 						local treatPos = t15.BasicShop
 
@@ -126046,7 +126112,7 @@ do
 							end
 						end
 
-						t7.log("Auto Feed All: Buying x" .. buyAmt, "Treats")
+						t7.log("Auto Feed All: Buying x" .. buyAmt, "Treats (full level batch)")
 						v76(treatPos, "Treat Shop")
 						task.wait(0.25)
 
@@ -126060,6 +126126,16 @@ do
 							haveCount = cache.Eggs and cache.Eggs[eggKey] or 0
 						end
 					end
+				end
+
+				if activeBatchLvl ~= bestBee.Lvl then
+					local _, batchCost = getMinLevelBatchCost(Honeycomb)
+
+					if haveCount < batchCost then
+						break
+					end
+
+					activeBatchLvl = bestBee.Lvl
 				end
 
 				if haveCount < neededCount then
@@ -126103,6 +126179,7 @@ do
 			return fedAny
 		end
 	}
+
 
 	local function v3430()
 		if t2.beesmas.roboparty then
@@ -126648,6 +126725,7 @@ do
 	end
 end
 
+
 ScreenGui.Destroying:Connect(function()
 	stopMovement()
 	t17:CancelAll()
@@ -126718,6 +126796,7 @@ t16:Add("antistuck", function()
 		end
 	end
 end)
+
 
 do
 	local Home = t20.home.AddFolder("Home")
@@ -127200,6 +127279,7 @@ do
 	kphoneFolder.Toggle(true, true)
 end
 
+
 do
 	local v3545 = t9:Cache()
 	local UserId = v3545.UserId
@@ -127537,6 +127617,7 @@ if not t2 then
 end
 
 v51()
+
 
 local v3621, Puffshrooms, v3623, Badges
 
@@ -128167,6 +128248,7 @@ Badges.AddDropdown("Priority", {
 	"Lowest Pollen Needed"
 }, nil, nil, "autofarm", "badgep")
 
+
 do
 	local combat = t20.combat
 	local Combat = combat.AddFolder("Combat")
@@ -128373,6 +128455,7 @@ do
 	end
 end
 
+
 do
 	local quests = t20.quests
 	local Quests = quests.AddFolder("Quests")
@@ -128561,6 +128644,7 @@ do
 	})
 	v3703.Toggle(true, true)
 end
+
 
 do
 	local planters = t20.planters
@@ -128955,6 +129039,7 @@ do
 	end, 96)
 	v3758.Toggle(true, true)
 end
+
 
 local toys = t20.toys
 
@@ -129964,6 +130049,7 @@ do
 	})
 end
 
+
 do
 	local v3842 = t20.rbc.AddFolder("Robo Bear Challenge")
 	local v3843 = t20.rbc.AddFolder("Quest Settings", true)
@@ -130239,6 +130325,7 @@ more accurate dodging]]
 	v3846.Toggle(true, true)
 end
 
+
 do
 	local webhook = t20.webhook
 	local Webhook = webhook.AddFolder("Webhook")
@@ -130475,6 +130562,7 @@ do
 	end, 86)
 	v3860.Toggle(true, true)
 end
+
 
 do
 	local config = t20.config
@@ -130809,6 +130897,7 @@ do
 	})
 	Settings.Toggle(true, true)
 end
+
 
 do
 	local debug_ = t20.debug
