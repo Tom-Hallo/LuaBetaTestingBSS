@@ -191,6 +191,7 @@ do
 			})
 		end
 
+
 		t2 = {
 			vars = {
 				walkspeedenabled = false,
@@ -502,6 +503,7 @@ do
 			},
 			misc = {
 				autorejoin2 = false,
+				vipserverlink = "",
 				anonymous = false,
 				mobiletoggle = false,
 				console = false,
@@ -838,6 +840,7 @@ do
 				key = ""
 			}
 		}
+
 		t3 = {}
 		t4 = {
 			rares = {},
@@ -1288,6 +1291,7 @@ do
 		t14 = {
 			time = {}
 		}
+
 		t15 = {
 			blender = {
 				RedExtract = true,
@@ -1495,6 +1499,7 @@ do
 
 			return true
 		end
+
 		v31 = function(p16, p17)
 			for k, v1 in pairs(p16) do
 				if type(v1) == "table" and type(p17[k]) == "table" then
@@ -1667,6 +1672,7 @@ do
 			return table.concat(t32, "\n")
 		end
 
+
 		t16.Add = function(p32, p33, p34)
 			local thread = task.spawn(p34)
 
@@ -1747,6 +1753,7 @@ do
 		local color32 = Color3.fromRGB(30, 30, 30)
 		local color33, ImageLabel, t34, t35, u196, u197, u198, u199, title, uicolor
 		local v202, TextService, Frame, ScrollingFrame
+
 
 		do
 			local color34 = Color3.fromRGB(42, 42, 42)
@@ -1863,7 +1870,7 @@ do
 					u199 = nil
 				end
 			end))
-			title = _G.title and string.find(string.lower(_G.title), "atlas") and not string.find(string.lower(_G.title), "pre") and not string.find(string.lower(_G.title), "paid") and _G.title or "Tom 1.0-GáiNgaLaAi-ADD-SmartStickerStack"
+			title = _G.title and string.find(string.lower(_G.title), "atlas") and not string.find(string.lower(_G.title), "pre") and not string.find(string.lower(_G.title), "paid") and _G.title or "Tom 9.9-Gái Nga Đẹp Lắm ĐÓ-ADD-AutoRejoinPrivateServer"
 			uicolor = _G.uicolor and _G.uicolor or Color3.fromRGB(41, 74, 122)
 			v202 = ScreenGui.AbsoluteSize.X >= 850 and ScreenGui.AbsoluteSize.Y >= 500
 
@@ -2504,6 +2511,7 @@ do
 
 		local now = os.clock()
 
+
 		do
 			local t36 = {}
 			local t37 = {}
@@ -2827,6 +2835,7 @@ do
 			TextBox.Parent = Frame2
 
 			local ImageLabel2 = Instance.new("ImageLabel")
+
 
 			do
 				ImageLabel2.Name = "SearchIcon"
@@ -4079,6 +4088,7 @@ do
 
 					return t42
 				end
+
 				t18.Modal = function(p106, p107, p108)
 					local Modal = ScreenGui:FindFirstChild("Modal")
 
@@ -5662,6 +5672,7 @@ do
 					config = t18.AddTab("Config", "rbxassetid://10734950309", true),
 					debug = t18.AddTab("Debug", "rbxassetid://10709782845", true)
 				}
+
 				u43 = nil
 				Position = nil
 				u45 = nil
@@ -6009,6 +6020,7 @@ do
 						end
 					end
 				end
+
 				t22 = {
 					antfire = {},
 					aphids = {},
@@ -6339,10 +6351,79 @@ do
 				stats.Disconnects += 1
 				t4.disconnect = true
 
+				local function performAutoRejoin()
+					TeleportService:TeleportCancel()
+
+					local rawLink = type(t2.misc.vipserverlink) == "string" and string.gsub(t2.misc.vipserverlink, "^%s*(.-)%s*$", "%1") or ""
+
+					if rawLink ~= "" then
+						-- 1. Direct JobId pasted
+						if #rawLink >= 20 and string.match(rawLink, "^[%x%-]+$") then
+							local okJob = pcall(function()
+								TeleportService:TeleportToPlaceInstance(game.PlaceId, rawLink, spilled.LocalPlayer)
+							end)
+
+							if okJob then
+								return
+							end
+						end
+
+						-- 2. Roblox VIP / Share link via deeplink/intent if supported by executor
+						local linkCode = string.match(rawLink, "privateServerLinkCode=([%w%-_]+)")
+						local shareCode = string.match(rawLink, "code=([%w%-_]+)")
+						local launchUrl = rawLink
+
+						if linkCode then
+							launchUrl = "roblox://placeId=" .. tostring(game.PlaceId) .. "&linkCode=" .. linkCode
+						elseif shareCode then
+							launchUrl = rawLink
+						end
+
+						local triedUrl = false
+
+						pcall(function()
+							local linking = game:GetService("LinkingService")
+
+							if linking and type(linking.OpenUrl) == "function" then
+								linking:OpenUrl(launchUrl)
+								triedUrl = true
+							end
+						end)
+
+						if not triedUrl then
+							pcall(function()
+								local guiSvc = game:GetService("GuiService")
+
+								if guiSvc and type(guiSvc.OpenBrowserWindow) == "function" then
+									guiSvc:OpenBrowserWindow(rawLink)
+									triedUrl = true
+								end
+							end)
+						end
+
+						if triedUrl then
+							task.wait(2.5)
+						end
+
+						-- 3. Fallback: try rejoining current VIP JobId if still alive
+						if type(game.JobId) == "string" and game.JobId ~= "" then
+							local okSame = pcall(function()
+								TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, spilled.LocalPlayer)
+							end)
+
+							if okSame then
+								return
+							end
+						end
+					end
+
+					-- 4. Default server rejoin
+					TeleportService:Teleport(game.PlaceId, spilled.LocalPlayer)
+				end
+
 				if t2.misc.autorejoin2 then
 					task.wait(3)
-					TeleportService:TeleportCancel()
-					TeleportService:Teleport(game.PlaceId, spilled.LocalPlayer)
+					performAutoRejoin()
 				end
 			end))
 			t17:Add("reconnect", TeleportService.TeleportInitFailed:Connect(function()
@@ -6850,6 +6931,7 @@ do
 					return t72.v, t72.field
 				end
 			end
+
 			t6.prepareInput = function()
 				VirtualInputManager:SendMouseButtonEvent(0, 0, 0, true, spilled.LocalPlayer, 1)
 				VirtualInputManager:SendMouseButtonEvent(0, 0, 0, false, spilled.LocalPlayer, 1)
@@ -7280,6 +7362,7 @@ do
 			u69 = nil
 			u70 = nil
 			u71 = nil
+
 			handlers = {}
 			v128 = function(p210, p211, p212, p213, p214)
 				local v905 = p213 or u68
@@ -7823,6 +7906,7 @@ do
 					end
 				end
 			end
+
 			handlers.KingBeetle = function()
 				if workspace.Decorations.Misc:FindFirstChild("Blue Flower 5") then
 					v73(Vector3.new(227, 2, 120), true, 0)
@@ -8259,6 +8343,7 @@ do
 				v13():MoveTo(v12().Position)
 				v151()
 			end
+
 			u70 = {
 				[2799] = {
 					[70] = "Bamboo Field",
@@ -8461,6 +8546,7 @@ do
 					[2897] = "Jump1"
 				}
 			}
+
 			u68 = {
 				Vector3.new(47, 30, 479),
 				Vector3.new(47, 30, 492),
@@ -11902,6 +11988,7 @@ do
 				[3657] = Vector3.new(252, 91, 435),
 				[3658] = Vector3.new(158, 65, 327)
 			}
+
 			u69 = {
 				{
 					[9] = {
@@ -107020,6 +107107,7 @@ do
 					}
 				}
 			}
+
 			handlers["Pineapple Patch"] = function(p254)
 				v950("Red Cannon", "Fire the Red Cannon")
 				task.wait(1.85)
@@ -107053,6 +107141,7 @@ do
 				v13():MoveTo(v12().Position)
 				v151()
 			end
+
 			t23 = {}
 
 			local t79 = {
@@ -107651,6 +107740,7 @@ do
 			end
 		end
 	end
+
 	t24 = {
 		ignored = {
 			AquaWave = true,
@@ -108059,6 +108149,7 @@ do
 			end
 		end
 	}
+
 	t25 = {
 		blacklist = {},
 		Get = function(p277, p278, p279, p280, p281)
@@ -108381,6 +108472,7 @@ do
 
 	local v1170, v1171, v1172, v1173, v1174, v1175, v1176, v1177
 
+
 	do
 		v82 = function(p289)
 			local RewardsPopUp = spilled.LocalPlayer.PlayerGui.ScreenGui.RewardsPopUp
@@ -108599,6 +108691,7 @@ do
 				end
 			end
 		end
+
 		v86 = function()
 			local Dialog = t10.Dialog
 			local BeeStats = spilled.LocalPlayer.PlayerGui.ScreenGui.BeeStats
@@ -109450,6 +109543,7 @@ do
 				end
 			end
 		end
+
 		t12.Send = function(p296, p297, p298)
 			httprequest({
 				Method = "POST",
@@ -111358,6 +111452,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				t14.start = t14:Fetch()
 			end
 		end
+
 		v91 = function(p310, p311)
 			if (t2.webhook.graph or t2.webhook.dashboard) and t12.hourstart then
 				if p310 and t12.laststatus ~= p310 then
@@ -111790,6 +111885,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 			return claimed
 		end
+
 		t26 = {}
 		t17:Add("died", v13().Died:Connect(function()
 			t26.field = nil
@@ -112039,6 +112135,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			end
 		end
 		u94 = nil
+
 
 		local t152 = {}
 
@@ -114142,6 +114239,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 		return true
 	end
 
+
 	do
 		v98 = function(p351)
 			local v2015, v2016 = v1172(p351)
@@ -114803,6 +114901,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				end
 			end
 		end
+
 
 		do
 			local function v2091(p364)
@@ -116380,6 +116479,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			end
 		end
 	end
+
 	v109 = function()
 		local antChallenge = workspace.Toys["Ant Challenge"]
 
@@ -117798,6 +117898,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 		end
 	end
 
+
 	do
 		v114 = function(p385, p386)
 			local v2473 = v113()
@@ -118039,6 +118140,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 		return t182 and t182.v
 	end
+
 
 	do
 		v116 = function()
@@ -119783,6 +119885,7 @@ do
 			end
 		end
 	end
+
 	local function v2711()
 		local combat = t2.combat
 		local bees = t4.bees
@@ -120973,6 +121076,7 @@ do
 		end
 	end
 
+
 	v17 = {
 		bond = {
 			10,
@@ -121352,6 +121456,7 @@ do
 			end
 		end
 	}
+
 
 	local function v2858(p401)
 		local n83 = 0
@@ -122937,6 +123042,7 @@ do
 	end
 
 	local t208
+
 
 	t208 = {
 		all = {
@@ -124665,6 +124771,7 @@ do
 		end
 	end
 
+
 	v16 = {
 		default = {
 			{
@@ -125997,6 +126104,7 @@ do
 		end
 	}
 
+
 	local function v3430()
 		if t2.beesmas.roboparty then
 			v3278()
@@ -126541,6 +126649,7 @@ do
 	end
 end
 
+
 ScreenGui.Destroying:Connect(function()
 	stopMovement()
 	t17:CancelAll()
@@ -126611,6 +126720,7 @@ t16:Add("antistuck", function()
 		end
 	end
 end)
+
 
 do
 	local Home = t20.home.AddFolder("Home")
@@ -127093,6 +127203,7 @@ do
 	kphoneFolder.Toggle(true, true)
 end
 
+
 do
 	local v3545 = t9:Cache()
 	local UserId = v3545.UserId
@@ -127430,6 +127541,7 @@ if not t2 then
 end
 
 v51()
+
 
 local v3621, Puffshrooms, v3623, Badges
 
@@ -128060,6 +128172,7 @@ Badges.AddDropdown("Priority", {
 	"Lowest Pollen Needed"
 }, nil, nil, "autofarm", "badgep")
 
+
 do
 	local combat = t20.combat
 	local Combat = combat.AddFolder("Combat")
@@ -128266,6 +128379,7 @@ do
 	end
 end
 
+
 do
 	local quests = t20.quests
 	local Quests = quests.AddFolder("Quests")
@@ -128454,6 +128568,7 @@ do
 	})
 	v3703.Toggle(true, true)
 end
+
 
 do
 	local planters = t20.planters
@@ -128848,6 +128963,7 @@ do
 	end, 96)
 	v3758.Toggle(true, true)
 end
+
 
 local toys = t20.toys
 
@@ -129857,6 +129973,7 @@ do
 	})
 end
 
+
 do
 	local v3842 = t20.rbc.AddFolder("Robo Bear Challenge")
 	local v3843 = t20.rbc.AddFolder("Quest Settings", true)
@@ -130132,6 +130249,7 @@ more accurate dodging]]
 	v3846.Toggle(true, true)
 end
 
+
 do
 	local webhook = t20.webhook
 	local Webhook = webhook.AddFolder("Webhook")
@@ -130368,6 +130486,7 @@ do
 	end, 86)
 	v3860.Toggle(true, true)
 end
+
 
 do
 	local config = t20.config
@@ -130703,6 +130822,7 @@ do
 	Settings.Toggle(true, true)
 end
 
+
 do
 	local debug_ = t20.debug
 	local Debug = debug_.AddFolder("Debug")
@@ -130783,12 +130903,32 @@ do
 			now = os.clock()
 			v3940.Set(false)
 			t18.Notify("Auto Rejoin", [[If you join a vip from a link you will rejoin a
-public server.
+public server unless VIP Server Link is supported.
 Are you sure you want to enable it?]])
 		end
 	end, "misc", "autorejoin2", {
 		Tooltip = "You need to have atlas in your\nautoexec folder"
 	})
+
+	local vipBox
+
+	vipBox = Debug.AddTextBox("VIP Server Link", function(val)
+		local cleaned = type(val) == "string" and string.gsub(val, "^%s*(.-)%s*$", "%1") or ""
+
+		if cleaned == "" or string.find(cleaned, "roblox.com", 1, true) or string.find(cleaned, "roblox://", 1, true) or (#cleaned >= 20 and string.match(cleaned, "^[%x%-]+$")) then
+			t2.misc.vipserverlink = cleaned
+			v32()
+			if cleaned == "" then
+				t18.Notify("Auto Rejoin", "Cleared VIP link — will use default server")
+			else
+				t18.Notify("Auto Rejoin", "Saved VIP Server Link")
+			end
+		else
+			vipBox.Set(t2.misc.vipserverlink or "")
+			t18.Notify("Auto Rejoin", "Invalid VIP link or JobId")
+		end
+	end, t2.misc.vipserverlink or "", true)
+	vipBox.Set(t2.misc.vipserverlink or "")
 	Debug.Toggle(true)
 
 	local t261 = {
