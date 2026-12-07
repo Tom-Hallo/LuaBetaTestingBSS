@@ -111351,6 +111351,92 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			task.wait(8)
 			t6:closeEggMenu()
 		end
+		local protectedZodiacs = {
+			"aries",
+			"taurus",
+			"gemini",
+			"cancer",
+			"leo",
+			"virgo",
+			"libra",
+			"scorpio",
+			"sagittarius",
+			"capricorn",
+			"aquarius",
+			"pisces"
+		}
+
+		local cachedStickerTypes = nil
+
+		local function getStickerTypeDef(stickerObj, stickerName)
+			if type(stickerObj) == "table" and type(stickerObj.GetTypeDef) == "function" then
+				local def = u15(stickerObj.GetTypeDef, stickerObj)
+
+				if type(def) == "table" then
+					return def
+				end
+			end
+
+			if not cachedStickerTypes then
+				local okMod, mod = pcall(function()
+					return require(spilled.ReplicatedStorage.Stickers.StickerTypes)
+				end)
+
+				if okMod and mod and type(mod.GetTypes) == "function" then
+					cachedStickerTypes = u15(mod.GetTypes)
+				end
+			end
+
+			if type(cachedStickerTypes) == "table" and stickerName then
+				return cachedStickerTypes[stickerName]
+			end
+
+			return nil
+		end
+
+		t14.IsProtectedSticker = function(stickerObj, stickerName)
+			local name = stickerName or (type(stickerObj) == "table" and type(stickerObj.GetTypeName) == "function" and u15(stickerObj.GetTypeName, stickerObj)) or ""
+
+			if type(name) ~= "string" or name == "" then
+				return true
+			end
+
+			local lower = string.lower(name)
+
+			-- Protect Nessie
+			if string.find(lower, "nessie", 1, true) then
+				return true
+			end
+
+			-- Protect all 12 Star Signs
+			if string.find(lower, "star sign", 1, true) then
+				return true
+			end
+
+			for _, sign in ipairs(protectedZodiacs) do
+				if string.find(lower, "%f[%a]" .. sign .. "%f[%A]") then
+					return true
+				end
+			end
+
+			-- Protect all Cubs / Cub Skins (by name & CosmeticType)
+			if string.find(lower, "cub skin", 1, true) or string.find(lower, "%f[%a]cub%f[%A]") then
+				return true
+			end
+
+			local def = getStickerTypeDef(stickerObj, name)
+
+			if type(def) == "table" then
+				local cosmetic = type(def.CosmeticType) == "string" and string.lower(def.CosmeticType) or ""
+
+				if string.find(cosmetic, "cub", 1, true) then
+					return true
+				end
+			end
+
+			return false
+		end
+
 		v92 = function(p315)
 			if t13.time[p315] and os.clock() - t13.time[p315] < 300 or t2.toys.stackmethod == "Tickets" and not t14:Has({
 				Ticket = 25
@@ -111403,7 +111489,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				for _, v1 in ipairs(v1700) do
 					local v1703 = u15(v1.GetTypeName, v1)
 
-					if v1703 and not string.find(v1703, "Star Sign") and not string.find(v1703, "Cub Skin") and ((allInventory and stacked and book[v1] and stacked[v1703] == nil) or (not allInventory and t2.toys.stackselect[v1703])) then
+					if v1703 and not t14.IsProtectedSticker(v1, v1703) and ((allInventory and stacked and book[v1] and stacked[v1703] == nil) or (not allInventory and t2.toys.stackselect[v1703])) then
 						v1699 = v1703
 						v1698 = v1
 
@@ -111455,7 +111541,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			for _, v1 in ipairs(table.clone(Stickers.Book)) do
 				local v1709 = u15(v1.GetTypeName, v1)
 
-				if v1709 and not string.find(v1709, "Star Sign") and not string.find(v1709, "Cub Skin") and ((stacked and stacked[v1709] ~= nil) or (not t2.toys.discardstacked and t2.toys.discardselect[v1709])) then
+				if v1709 and not t14.IsProtectedSticker(v1, v1709) and ((stacked and stacked[v1709] ~= nil) or (not t2.toys.discardstacked and t2.toys.discardselect[v1709])) then
 					t7.log("Discarding", v1709)
 					t9:Event("StickerDiscard", v1)
 					task.wait(0.25)
@@ -128806,7 +128892,7 @@ do
 		for _, v1 in ipairs(v3796) do
 			local v3799 = u15(v1.GetTypeName, v1)
 
-			if not (not v3799 or string.find(v3799, "Star Sign") or string.find(v3799, "Cub Skin")) then
+			if v3799 and not (t14.IsProtectedSticker and t14.IsProtectedSticker(v1, v3799)) then
 				t2.toys.stackselect[v3799] = true
 				v32()
 				v3795 = true
