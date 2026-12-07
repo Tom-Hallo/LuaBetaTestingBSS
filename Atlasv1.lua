@@ -108814,7 +108814,80 @@ do
 			end
 		end
 		v88 = function()
-			local u1242
+			local u1242 = false
+			local stopReason = nil
+
+			local function findEggShopPos(itemName, fallbackPos)
+				if workspace:FindFirstChild("Shops") then
+					for _, shop in ipairs(workspace.Shops:GetChildren()) do
+						local itemsFolder = shop:FindFirstChild("Items")
+						local matchItem = itemsFolder and itemsFolder:FindFirstChild(itemName)
+						local matchName = itemName == "RoyalJelly" and (string.find(shop.Name, "Royal", 1, true) or string.find(shop.Name, "Jelly", 1, true))
+
+						if matchItem or matchName then
+							local plat = shop:FindFirstChild("Platform") or matchItem
+
+							if plat and plat:IsA("BasePart") then
+								return plat.Position
+							elseif plat and plat:IsA("Model") then
+								return plat:GetPivot().Position
+							end
+						end
+					end
+				end
+
+				return fallbackPos
+			end
+
+			local function getEggCount(eggKey)
+				local cache = t9:Cache("Eggs")
+
+				return cache and cache[eggKey] or 0
+			end
+
+			local function buyShopEggs(eggKey, label, count, fallbackPos)
+				local shopPos = findEggShopPos(eggKey, fallbackPos)
+
+				if not shopPos then
+					t7.warn("Auto Gifted Basic Bee: Could not locate " .. label .. " shop")
+
+					return 0
+				end
+
+				t7.log("Auto Gifted Basic Bee: Buying " .. tostring(count) .. " " .. label)
+				v76(shopPos, label .. " Shop")
+				task.wait(0.25)
+
+				local bought = 0
+
+				for _ = 1, count do
+					if not t16:Get("Auto Gifted Basic") then
+						break
+					end
+
+					local beforeAmt = getEggCount(eggKey)
+					local okBuy = t9:Event("ItemPackageEvent", "Purchase", {
+						Type = eggKey,
+						Category = "Eggs",
+						Amount = 1
+					})
+
+					task.wait(0.25)
+					t9:CacheUpdate()
+
+					local afterAmt = getEggCount(eggKey)
+
+					if afterAmt > beforeAmt then
+						bought += (afterAmt - beforeAmt)
+					elseif not okBuy then
+						break
+					else
+						break
+					end
+				end
+
+				return bought
+			end
 
 			while not u1242 do
 				if not RunService.Heartbeat:Wait() then
@@ -108822,13 +108895,20 @@ do
 				end
 
 				local ok, result = pcall(function()
+					if type(t2.hive.bee) ~= "string" or not t4.hive or not t4.hive:FindFirstChild("Cells") then
+						stopReason = "No bee selected (click Select Position first)"
+						t2.hive.bee = false
+						u1242 = true
+
+						return
+					end
+
 					local v1245 = tonumber(string.match(t2.hive.bee, "(%d+),"))
 					local v1246 = tonumber(string.match(t2.hive.bee, ",(%d+)"))
 					local v1247 = t4.hive.Cells:FindFirstChild("C" .. t2.hive.bee)
 
 					if not v1247 or not v1245 or not v1246 then
-						t20["Auto Gifted Basic Bee"].Set(false)
-						t18.Notify("Auto Gifted Basic Bee", "No bee selected")
+						stopReason = "No bee selected (click Select Position first)"
 						t2.hive.bee = false
 						u1242 = true
 
@@ -108841,6 +108921,7 @@ do
 					t9:Event("PlayerSettingsEvent", "RollToGifted", false)
 
 					if v1247.CellType.Value == "BasicBee" and v1247:FindFirstChild("GiftedCell") then
+						stopReason = "Gifted Basic Bee obtained!"
 						u1242 = true
 
 						return
@@ -108850,10 +108931,16 @@ do
 					t14.time["Basic Egg"] = nil
 
 					while true do
-						if t14:Has({
-							["Basic Egg"] = 1,
-							["Royal Jelly"] = 1
-						}) then
+						if not t16:Get("Auto Gifted Basic") then
+							u1242 = true
+
+							return
+						end
+
+						local haveBasic = getEggCount("Basic")
+						local haveRJ = getEggCount("RoyalJelly")
+
+						if haveBasic >= 1 and haveRJ >= 1 then
 							if v34(spilled.LocalPlayer.SpawnPos.Value.Position, true) > 9 then
 								v76(spilled.LocalPlayer.SpawnPos.Value.Position, "Hive")
 								task.wait(0.5)
@@ -108879,6 +108966,7 @@ do
 							task.wait(0.3)
 
 							if v1247.CellType.Value == "BasicBee" and v1247:FindFirstChild("GiftedCell") then
+								stopReason = "Gifted Basic Bee obtained!"
 								u1242 = true
 
 								return
@@ -108887,26 +108975,23 @@ do
 							continue
 						end
 
-						if t14:Has({
-							["Royal Jelly"] = 10
-						}) and spilled.LocalPlayer.CoreStats.Honey.Value > 10000000 then
-							t7.log("Buying basic eggs")
-							v76(t15.BasicEggShop, "Basic Egg Shop")
+						-- Buy 10 of whichever is missing (Basic Egg and/or Royal Jelly)
+						t9:CacheUpdate()
+						haveBasic = getEggCount("Basic")
+						haveRJ = getEggCount("RoyalJelly")
 
-							for i = 1, 10 do
-								if spilled.LocalPlayer.CoreStats.Honey.Value < 10000000 then
-									break
-								end
+						if haveBasic < 1 then
+							buyShopEggs("Basic", "Basic Egg", 10, t15.BasicEggShop)
+						end
 
-								task.wait(0.25)
-								t9:Event("ItemPackageEvent", "Purchase", {
-									Type = "Basic",
-									Category = "Eggs",
-									Amount = 1
-								})
-								t9:CacheUpdate()
-							end
-						else
+						if haveRJ < 1 then
+							buyShopEggs("RoyalJelly", "Royal Jelly", 10, Vector3.new(-295, 53, 66))
+						end
+
+						t9:CacheUpdate()
+
+						if getEggCount("Basic") < 1 or getEggCount("RoyalJelly") < 1 then
+							stopReason = "Not enough Honey to buy Basic Egg / Royal Jelly"
 							u1242 = true
 						end
 
@@ -108914,6 +108999,7 @@ do
 					end
 
 					t7.warn(v1247.CellType.Value == "BasicBee" and "Failed to use royal jelly" or "Failed to use basic egg")
+					stopReason = v1247.CellType.Value == "BasicBee" and "Failed to use Royal Jelly" or "Failed to use Basic Egg"
 					u1242 = true
 				end)
 
@@ -108922,6 +109008,18 @@ do
 					t7.warn(result)
 					task.wait(1)
 				end
+			end
+
+			if stopReason then
+				t18.Notify("Auto Gifted Basic Bee", stopReason)
+			end
+
+			if t20["Auto Gifted Basic"] then
+				t20["Auto Gifted Basic"].Set(false)
+			end
+
+			if t20["Stop Everything"] then
+				t20["Stop Everything"].Set(false)
 			end
 		end
 		v89 = function()
