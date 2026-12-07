@@ -191,7 +191,6 @@ do
 			})
 		end
 
-
 		t2 = {
 			vars = {
 				walkspeedenabled = false,
@@ -840,7 +839,6 @@ do
 				key = ""
 			}
 		}
-
 		t3 = {}
 		t4 = {
 			rares = {},
@@ -1291,7 +1289,6 @@ do
 		t14 = {
 			time = {}
 		}
-
 		t15 = {
 			blender = {
 				RedExtract = true,
@@ -1499,7 +1496,6 @@ do
 
 			return true
 		end
-
 		v31 = function(p16, p17)
 			for k, v1 in pairs(p16) do
 				if type(v1) == "table" and type(p17[k]) == "table" then
@@ -1672,7 +1668,6 @@ do
 			return table.concat(t32, "\n")
 		end
 
-
 		t16.Add = function(p32, p33, p34)
 			local thread = task.spawn(p34)
 
@@ -1753,7 +1748,6 @@ do
 		local color32 = Color3.fromRGB(30, 30, 30)
 		local color33, ImageLabel, t34, t35, u196, u197, u198, u199, title, uicolor
 		local v202, TextService, Frame, ScrollingFrame
-
 
 		do
 			local color34 = Color3.fromRGB(42, 42, 42)
@@ -1870,7 +1864,7 @@ do
 					u199 = nil
 				end
 			end))
-			title = _G.title and string.find(string.lower(_G.title), "atlas") and not string.find(string.lower(_G.title), "pre") and not string.find(string.lower(_G.title), "paid") and _G.title or "Tom 9.9-Gái Nga Đẹp Lắm ĐÓ-ADD-AutoRejoinPrivateServer"
+			title = _G.title and string.find(string.lower(_G.title), "atlas") and not string.find(string.lower(_G.title), "pre") and not string.find(string.lower(_G.title), "paid") and _G.title or "Tom 1.0-GáiNgaLaAi-ADD-SmartStickerStack"
 			uicolor = _G.uicolor and _G.uicolor or Color3.fromRGB(41, 74, 122)
 			v202 = ScreenGui.AbsoluteSize.X >= 850 and ScreenGui.AbsoluteSize.Y >= 500
 
@@ -2511,7 +2505,6 @@ do
 
 		local now = os.clock()
 
-
 		do
 			local t36 = {}
 			local t37 = {}
@@ -2835,7 +2828,6 @@ do
 			TextBox.Parent = Frame2
 
 			local ImageLabel2 = Instance.new("ImageLabel")
-
 
 			do
 				ImageLabel2.Name = "SearchIcon"
@@ -4088,7 +4080,6 @@ do
 
 					return t42
 				end
-
 				t18.Modal = function(p106, p107, p108)
 					local Modal = ScreenGui:FindFirstChild("Modal")
 
@@ -5672,7 +5663,6 @@ do
 					config = t18.AddTab("Config", "rbxassetid://10734950309", true),
 					debug = t18.AddTab("Debug", "rbxassetid://10709782845", true)
 				}
-
 				u43 = nil
 				Position = nil
 				u45 = nil
@@ -6020,7 +6010,6 @@ do
 						end
 					end
 				end
-
 				t22 = {
 					antfire = {},
 					aphids = {},
@@ -6931,7 +6920,6 @@ do
 					return t72.v, t72.field
 				end
 			end
-
 			t6.prepareInput = function()
 				VirtualInputManager:SendMouseButtonEvent(0, 0, 0, true, spilled.LocalPlayer, 1)
 				VirtualInputManager:SendMouseButtonEvent(0, 0, 0, false, spilled.LocalPlayer, 1)
@@ -7362,7 +7350,6 @@ do
 			u69 = nil
 			u70 = nil
 			u71 = nil
-
 			handlers = {}
 			v128 = function(p210, p211, p212, p213, p214)
 				local v905 = p213 or u68
@@ -7906,7 +7893,6 @@ do
 					end
 				end
 			end
-
 			handlers.KingBeetle = function()
 				if workspace.Decorations.Misc:FindFirstChild("Blue Flower 5") then
 					v73(Vector3.new(227, 2, 120), true, 0)
@@ -8343,7 +8329,6 @@ do
 				v13():MoveTo(v12().Position)
 				v151()
 			end
-
 			u70 = {
 				[2799] = {
 					[70] = "Bamboo Field",
@@ -8546,7 +8531,6 @@ do
 					[2897] = "Jump1"
 				}
 			}
-
 			u68 = {
 				Vector3.new(47, 30, 479),
 				Vector3.new(47, 30, 492),
@@ -11988,7 +11972,6 @@ do
 				[3657] = Vector3.new(252, 91, 435),
 				[3658] = Vector3.new(158, 65, 327)
 			}
-
 			u69 = {
 				{
 					[9] = {
@@ -107107,7 +107090,6 @@ do
 					}
 				}
 			}
-
 			handlers["Pineapple Patch"] = function(p254)
 				v950("Red Cannon", "Fire the Red Cannon")
 				task.wait(1.85)
@@ -107141,7 +107123,6 @@ do
 				v13():MoveTo(v12().Position)
 				v151()
 			end
-
 			t23 = {}
 
 			local t79 = {
@@ -107740,7 +107721,6 @@ do
 			end
 		end
 	end
-
 	t24 = {
 		ignored = {
 			AquaWave = true,
@@ -108149,7 +108129,6 @@ do
 			end
 		end
 	}
-
 	t25 = {
 		blacklist = {},
 		Get = function(p277, p278, p279, p280, p281)
@@ -108472,7 +108451,6 @@ do
 
 	local v1170, v1171, v1172, v1173, v1174, v1175, v1176, v1177
 
-
 	do
 		v82 = function(p289)
 			local RewardsPopUp = spilled.LocalPlayer.PlayerGui.ScreenGui.RewardsPopUp
@@ -108691,7 +108669,6 @@ do
 				end
 			end
 		end
-
 		v86 = function()
 			local Dialog = t10.Dialog
 			local BeeStats = spilled.LocalPlayer.PlayerGui.ScreenGui.BeeStats
@@ -109543,7 +109520,6 @@ do
 				end
 			end
 		end
-
 		t12.Send = function(p296, p297, p298)
 			httprequest({
 				Method = "POST",
@@ -111452,7 +111428,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				t14.start = t14:Fetch()
 			end
 		end
-
 		v91 = function(p310, p311)
 			if (t2.webhook.graph or t2.webhook.dashboard) and t12.hourstart then
 				if p310 and t12.laststatus ~= p310 then
@@ -111885,7 +111860,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 			return claimed
 		end
-
 		t26 = {}
 		t17:Add("died", v13().Died:Connect(function()
 			t26.field = nil
@@ -112135,7 +112109,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			end
 		end
 		u94 = nil
-
 
 		local t152 = {}
 
@@ -114239,7 +114212,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 		return true
 	end
 
-
 	do
 		v98 = function(p351)
 			local v2015, v2016 = v1172(p351)
@@ -114901,7 +114873,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				end
 			end
 		end
-
 
 		do
 			local function v2091(p364)
@@ -116479,7 +116450,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			end
 		end
 	end
-
 	v109 = function()
 		local antChallenge = workspace.Toys["Ant Challenge"]
 
@@ -116887,8 +116857,10 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 			t7.log("Claiming x" .. BlenderState.Count, BlenderState.Recipe, "from Blender")
 			v76(workspace.Toys.Blender.Platform.Position, "Blender")
+			task.wait(0.25)
 			t9:Event("BlenderCommand", "StopOrder")
 			t9:CacheSet("BlenderState", nil)
+			v65("Blender", nil)
 			task.wait(1)
 			error("return", 0)
 		end
@@ -116903,16 +116875,50 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			return false
 		end
 
+		local ingredientsList = {}
+
+		for _, ingredient in ipairs(v2364.Ingredients) do
+			if type(ingredient) == "table" and ingredient.Type and ingredient.Amount then
+				table.insert(ingredientsList, {
+					Category = ingredient.Category,
+					Type = ingredient.Type,
+					Amount = ingredient.Amount
+				})
+			end
+		end
+
+		if #ingredientsList == 0 then
+			for ingKey, ingVal in pairs(v2364.Ingredients) do
+				if type(ingKey) == "string" and type(ingVal) == "number" and ingVal > 0 then
+					table.insert(ingredientsList, {
+						Category = ingKey == "Honey" and "Honey" or "Eggs",
+						Type = ingKey,
+						Amount = ingVal
+					})
+				elseif type(ingVal) == "table" and ingVal.Type and ingVal.Amount then
+					table.insert(ingredientsList, {
+						Category = ingVal.Category,
+						Type = ingVal.Type,
+						Amount = ingVal.Amount
+					})
+				end
+			end
+		end
+
+		if #ingredientsList == 0 then
+			return false
+		end
+
 		local maxCraftable = p376
 		local t179 = {}
 
-		for _, ingredient in ipairs(v2364.Ingredients) do
+		for _, ingredient in ipairs(ingredientsList) do
 			local haveAmt = 0
 
-			if ingredient.Category == "Honey" then
+			if ingredient.Category == "Honey" or ingredient.Type == "Honey" then
 				haveAmt = spilled.LocalPlayer.CoreStats.Honey.Value
-			elseif ingredient.Category == "Eggs" then
-				haveAmt = v2360.Eggs[ingredient.Type] or 0
+			else
+				haveAmt = (v2360.Eggs and v2360.Eggs[ingredient.Type]) or 0
 			end
 
 			local canMake = math.floor(haveAmt / ingredient.Amount)
@@ -116933,7 +116939,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 		if maxCraftable < 1 then
 			for _, v1 in ipairs(t179) do
-				local haveSub = v1.Category == "Eggs" and (v2360.Eggs[v1.Type] or 0) or 0
+				local haveSub = (v1.Category == "Honey" or v1.Type == "Honey") and spilled.LocalPlayer.CoreStats.Honey.Value or ((v2360.Eggs and v2360.Eggs[v1.Type]) or 0)
 				local missingSub = math.max(1, v1.Amount - haveSub)
 
 				if t2.toys.progblender then
@@ -116953,6 +116959,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 		t7.log(p378, "Crafting x" .. maxCraftable, p375)
 		v76(workspace.Toys.Blender.Platform.Position, "Blender")
+		task.wait(0.25)
 
 		local BlenderCommand = t9:Event("BlenderCommand", "PlaceOrder", {
 			Recipe = p375,
@@ -116967,10 +116974,14 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				Ticket = math.ceil(maxCraftable / v2364.AutoCompletePerTicket)
 			}) then
 				t9:Event("BlenderCommand", "SpeedUpOrder")
+				t9:CacheSet("BlenderState", nil)
+				v65("Blender", nil)
 			end
 
 			return true
 		end
+
+		t7.warn("Auto Progression: Blender PlaceOrder failed for", p375, "x" .. tostring(maxCraftable))
 
 		return false
 	end
@@ -117898,7 +117909,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 		end
 	end
 
-
 	do
 		v114 = function(p385, p386)
 			local v2473 = v113()
@@ -118140,7 +118150,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 		return t182 and t182.v
 	end
-
 
 	do
 		v116 = function()
@@ -119885,7 +119894,6 @@ do
 			end
 		end
 	end
-
 	local function v2711()
 		local combat = t2.combat
 		local bees = t4.bees
@@ -121076,7 +121084,6 @@ do
 		end
 	end
 
-
 	v17 = {
 		bond = {
 			10,
@@ -121456,7 +121463,6 @@ do
 			end
 		end
 	}
-
 
 	local function v2858(p401)
 		local n83 = 0
@@ -123042,7 +123048,6 @@ do
 	end
 
 	local t208
-
 
 	t208 = {
 		all = {
@@ -124771,7 +124776,6 @@ do
 		end
 	end
 
-
 	v16 = {
 		default = {
 			{
@@ -125870,19 +125874,15 @@ do
 				end
 			end
 
-			if v3350 then
+			if t4.bees >= 15 and (v3350 or v3351) and workspace.Toys:FindFirstChild("Blender") then
 				if v3312.BlenderState then
 					v111(nil, nil, nil, nil, true)
 				else
-					local ok = not v64("Blender")
-
-					if not ok then
-						local now = os.time()
-
-						ok = v64("Blender") < now
+					if v64("Blender") then
+						v65("Blender", nil)
 					end
 
-					if ok and (not p425.blendertime or os.clock() - p425.blendertime > 15) then
+					if not p425.blendertime or os.clock() - p425.blendertime > 15 then
 						local didCraft = false
 
 						for i = #t231, 1, -1 do
@@ -126103,7 +126103,6 @@ do
 			return fedAny
 		end
 	}
-
 
 	local function v3430()
 		if t2.beesmas.roboparty then
@@ -126649,7 +126648,6 @@ do
 	end
 end
 
-
 ScreenGui.Destroying:Connect(function()
 	stopMovement()
 	t17:CancelAll()
@@ -126720,7 +126718,6 @@ t16:Add("antistuck", function()
 		end
 	end
 end)
-
 
 do
 	local Home = t20.home.AddFolder("Home")
@@ -127203,7 +127200,6 @@ do
 	kphoneFolder.Toggle(true, true)
 end
 
-
 do
 	local v3545 = t9:Cache()
 	local UserId = v3545.UserId
@@ -127541,7 +127537,6 @@ if not t2 then
 end
 
 v51()
-
 
 local v3621, Puffshrooms, v3623, Badges
 
@@ -128172,7 +128167,6 @@ Badges.AddDropdown("Priority", {
 	"Lowest Pollen Needed"
 }, nil, nil, "autofarm", "badgep")
 
-
 do
 	local combat = t20.combat
 	local Combat = combat.AddFolder("Combat")
@@ -128379,7 +128373,6 @@ do
 	end
 end
 
-
 do
 	local quests = t20.quests
 	local Quests = quests.AddFolder("Quests")
@@ -128568,7 +128561,6 @@ do
 	})
 	v3703.Toggle(true, true)
 end
-
 
 do
 	local planters = t20.planters
@@ -128963,7 +128955,6 @@ do
 	end, 96)
 	v3758.Toggle(true, true)
 end
-
 
 local toys = t20.toys
 
@@ -129973,7 +129964,6 @@ do
 	})
 end
 
-
 do
 	local v3842 = t20.rbc.AddFolder("Robo Bear Challenge")
 	local v3843 = t20.rbc.AddFolder("Quest Settings", true)
@@ -130249,7 +130239,6 @@ more accurate dodging]]
 	v3846.Toggle(true, true)
 end
 
-
 do
 	local webhook = t20.webhook
 	local Webhook = webhook.AddFolder("Webhook")
@@ -130486,7 +130475,6 @@ do
 	end, 86)
 	v3860.Toggle(true, true)
 end
-
 
 do
 	local config = t20.config
@@ -130821,7 +130809,6 @@ do
 	})
 	Settings.Toggle(true, true)
 end
-
 
 do
 	local debug_ = t20.debug
