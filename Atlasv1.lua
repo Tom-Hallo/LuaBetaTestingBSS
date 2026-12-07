@@ -191,7 +191,6 @@ do
 			})
 		end
 
-
 		t2 = {
 			vars = {
 				walkspeedenabled = false,
@@ -319,7 +318,12 @@ do
 				norender = false,
 				players = false,
 				bssui = false,
-				main = false
+				main = false,
+				kphone_ultra = false,
+				kphone_fpscap = false,
+				kphone_fpsvalue = 20,
+				kphone_unfocus = false,
+				kphone_mute = false
 			},
 			amulet = {
 				ant = false,
@@ -834,7 +838,6 @@ do
 				key = ""
 			}
 		}
-
 		t3 = {}
 		t4 = {
 			rares = {},
@@ -1285,7 +1288,6 @@ do
 		t14 = {
 			time = {}
 		}
-
 		t15 = {
 			blender = {
 				RedExtract = true,
@@ -1385,17 +1387,22 @@ do
 					local o
 
 					n1 += 1
-					t16.list[n1] = task.spawn(function(...)
+					local id = n1
+
+					t16.list[id] = task.spawn(function(...)
 						setthreadidentity(5)
 						z, s = pcall(function(...)
 							return table.pack(u(...))
 						end, ...)
+						t16.list[id] = nil
 						o = true
 					end, ...)
 
 					while not o do
 						task.wait()
 					end
+
+					t16.list[id] = nil
 
 					if not z then
 						error(s)
@@ -1488,7 +1495,6 @@ do
 
 			return true
 		end
-
 		v31 = function(p16, p17)
 			for k, v1 in pairs(p16) do
 				if type(v1) == "table" and type(p17[k]) == "table" then
@@ -1661,7 +1667,6 @@ do
 			return table.concat(t32, "\n")
 		end
 
-
 		t16.Add = function(p32, p33, p34)
 			local thread = task.spawn(p34)
 
@@ -1742,7 +1747,6 @@ do
 		local color32 = Color3.fromRGB(30, 30, 30)
 		local color33, ImageLabel, t34, t35, u196, u197, u198, u199, title, uicolor
 		local v202, TextService, Frame, ScrollingFrame
-
 
 		do
 			local color34 = Color3.fromRGB(42, 42, 42)
@@ -2500,7 +2504,6 @@ do
 
 		local now = os.clock()
 
-
 		do
 			local t36 = {}
 			local t37 = {}
@@ -2824,7 +2827,6 @@ do
 			TextBox.Parent = Frame2
 
 			local ImageLabel2 = Instance.new("ImageLabel")
-
 
 			do
 				ImageLabel2.Name = "SearchIcon"
@@ -4077,7 +4079,6 @@ do
 
 					return t42
 				end
-
 				t18.Modal = function(p106, p107, p108)
 					local Modal = ScreenGui:FindFirstChild("Modal")
 
@@ -5661,7 +5662,6 @@ do
 					config = t18.AddTab("Config", "rbxassetid://10734950309", true),
 					debug = t18.AddTab("Debug", "rbxassetid://10709782845", true)
 				}
-
 				u43 = nil
 				Position = nil
 				u45 = nil
@@ -6009,7 +6009,6 @@ do
 						end
 					end
 				end
-
 				t22 = {
 					antfire = {},
 					aphids = {},
@@ -6851,7 +6850,6 @@ do
 					return t72.v, t72.field
 				end
 			end
-
 			t6.prepareInput = function()
 				VirtualInputManager:SendMouseButtonEvent(0, 0, 0, true, spilled.LocalPlayer, 1)
 				VirtualInputManager:SendMouseButtonEvent(0, 0, 0, false, spilled.LocalPlayer, 1)
@@ -7282,7 +7280,6 @@ do
 			u69 = nil
 			u70 = nil
 			u71 = nil
-
 			handlers = {}
 			v128 = function(p210, p211, p212, p213, p214)
 				local v905 = p213 or u68
@@ -7626,10 +7623,19 @@ do
 				AlignOrientation.CFrame = v967.CFrame
 				AlignOrientation.Parent = v967
 				v968:ChangeState(Enum.HumanoidStateType.Physics)
+
+				local noclipParts = {}
+
+				for _, p in ipairs(Character:GetDescendants()) do
+					if p:IsA("BasePart") then
+						table.insert(noclipParts, p)
+					end
+				end
+
 				t4.tweennoclip = RunService.PreSimulation:Connect(function()
-					for u, u in ipairs(Character:GetDescendants()) do
-						if u:IsA("BasePart") and u.CanCollide then
-							u.CanCollide = false
+					for _, p in ipairs(noclipParts) do
+						if p.Parent and p.CanCollide then
+							p.CanCollide = false
 						end
 					end
 				end)
@@ -7817,7 +7823,6 @@ do
 					end
 				end
 			end
-
 			handlers.KingBeetle = function()
 				if workspace.Decorations.Misc:FindFirstChild("Blue Flower 5") then
 					v73(Vector3.new(227, 2, 120), true, 0)
@@ -8254,7 +8259,6 @@ do
 				v13():MoveTo(v12().Position)
 				v151()
 			end
-
 			u70 = {
 				[2799] = {
 					[70] = "Bamboo Field",
@@ -8457,7 +8461,6 @@ do
 					[2897] = "Jump1"
 				}
 			}
-
 			u68 = {
 				Vector3.new(47, 30, 479),
 				Vector3.new(47, 30, 492),
@@ -11899,7 +11902,6 @@ do
 				[3657] = Vector3.new(252, 91, 435),
 				[3658] = Vector3.new(158, 65, 327)
 			}
-
 			u69 = {
 				{
 					[9] = {
@@ -107018,7 +107020,6 @@ do
 					}
 				}
 			}
-
 			handlers["Pineapple Patch"] = function(p254)
 				v950("Red Cannon", "Fire the Red Cannon")
 				task.wait(1.85)
@@ -107052,7 +107053,6 @@ do
 				v13():MoveTo(v12().Position)
 				v151()
 			end
-
 			t23 = {}
 
 			local t79 = {
@@ -107651,7 +107651,6 @@ do
 			end
 		end
 	end
-
 	t24 = {
 		ignored = {
 			AquaWave = true,
@@ -108060,7 +108059,6 @@ do
 			end
 		end
 	}
-
 	t25 = {
 		blacklist = {},
 		Get = function(p277, p278, p279, p280, p281)
@@ -108383,7 +108381,6 @@ do
 
 	local v1170, v1171, v1172, v1173, v1174, v1175, v1176, v1177
 
-
 	do
 		v82 = function(p289)
 			local RewardsPopUp = spilled.LocalPlayer.PlayerGui.ScreenGui.RewardsPopUp
@@ -108602,7 +108599,6 @@ do
 				end
 			end
 		end
-
 		v86 = function()
 			local Dialog = t10.Dialog
 			local BeeStats = spilled.LocalPlayer.PlayerGui.ScreenGui.BeeStats
@@ -109454,7 +109450,6 @@ do
 				end
 			end
 		end
-
 		t12.Send = function(p296, p297, p298)
 			httprequest({
 				Method = "POST",
@@ -111363,7 +111358,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				t14.start = t14:Fetch()
 			end
 		end
-
 		v91 = function(p310, p311)
 			if (t2.webhook.graph or t2.webhook.dashboard) and t12.hourstart then
 				if p310 and t12.laststatus ~= p310 then
@@ -111796,7 +111790,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 			return claimed
 		end
-
 		t26 = {}
 		t17:Add("died", v13().Died:Connect(function()
 			t26.field = nil
@@ -112046,7 +112039,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			end
 		end
 		u94 = nil
-
 
 		local t152 = {}
 
@@ -114150,7 +114142,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 		return true
 	end
 
-
 	do
 		v98 = function(p351)
 			local v2015, v2016 = v1172(p351)
@@ -114333,7 +114324,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				end
 			else
 				t16:Add("face", function()
-					while RunService.Heartbeat:Wait() do
+					while task.wait(0.1) do
 						if not t2.autofarm.enabled or t4.stop or t4.stopface then
 							if t4.questgyro or not t4.gyro then
 								t4.stopdig = nil
@@ -114812,7 +114803,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				end
 			end
 		end
-
 
 		do
 			local function v2091(p364)
@@ -116390,7 +116380,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			end
 		end
 	end
-
 	v109 = function()
 		local antChallenge = workspace.Toys["Ant Challenge"]
 
@@ -117809,7 +117798,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 		end
 	end
 
-
 	do
 		v114 = function(p385, p386)
 			local v2473 = v113()
@@ -118051,7 +118039,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 		return t182 and t182.v
 	end
-
 
 	do
 		v116 = function()
@@ -119796,7 +119783,6 @@ do
 			end
 		end
 	end
-
 	local function v2711()
 		local combat = t2.combat
 		local bees = t4.bees
@@ -120987,7 +120973,6 @@ do
 		end
 	end
 
-
 	v17 = {
 		bond = {
 			10,
@@ -121367,7 +121352,6 @@ do
 			end
 		end
 	}
-
 
 	local function v2858(p401)
 		local n83 = 0
@@ -122953,7 +122937,6 @@ do
 	end
 
 	local t208
-
 
 	t208 = {
 		all = {
@@ -124682,7 +124665,6 @@ do
 		end
 	end
 
-
 	v16 = {
 		default = {
 			{
@@ -126015,7 +125997,6 @@ do
 		end
 	}
 
-
 	local function v3430()
 		if t2.beesmas.roboparty then
 			v3278()
@@ -126560,7 +126541,6 @@ do
 	end
 end
 
-
 ScreenGui.Destroying:Connect(function()
 	stopMovement()
 	t17:CancelAll()
@@ -126632,7 +126612,6 @@ t16:Add("antistuck", function()
 	end
 end)
 
-
 do
 	local Home = t20.home.AddFolder("Home")
 	local v3489 = Home.AddLabel("Uptime: 00:00:00")
@@ -126645,6 +126624,10 @@ do
 
 	t16:Add("Stats", function()
 		while task.wait(1) do
+			if ScreenGui and not ScreenGui.Enabled then
+				continue
+			end
+
 			local u = os.clock() - t4.start
 			local N = spilled.LocalPlayer.CoreStats.Honey.Value - t4.honeyatstart
 			local E = N / u * 3600
@@ -126918,6 +126901,197 @@ if tonumber(tostring(os.time())) ~= os.time() or os.time() ~= os.time() or os.ti
 	LPH_CRASH()
 end
 
+do
+	local kphoneFolder = t20.home.AddFolder("Anti Lag (Only for K-Phone)", true)
+	local kphoneUIS = game:GetService("UserInputService")
+	local kphoneSavedEffects = {}
+	local kphoneOrigShadows = nil
+	local kphoneOrigDecoration = nil
+	local kphoneOrigQuality = nil
+	local kphoneOrigVolume = nil
+
+	local function applyKPhoneFps(fps)
+		if type(setfpscap) == "function" then
+			pcall(setfpscap, fps)
+		end
+	end
+
+	local function isKPhonePostEffect(obj)
+		return obj:IsA("BloomEffect")
+			or obj:IsA("SunRaysEffect")
+			or obj:IsA("BlurEffect")
+			or obj:IsA("DepthOfFieldEffect")
+			or obj:IsA("ColorCorrectionEffect")
+			or obj:IsA("Atmosphere")
+			or obj:IsA("Clouds")
+	end
+
+	kphoneFolder.AddSwitch("Ultra Anti Lag (Only for K-Phone)", function(enabled)
+		if enabled then
+			pcall(function()
+				if kphoneOrigShadows == nil then
+					kphoneOrigShadows = Lighting.GlobalShadows
+				end
+
+				Lighting.GlobalShadows = false
+
+				for _, eff in ipairs(Lighting:GetChildren()) do
+					if isKPhonePostEffect(eff) then
+						if kphoneSavedEffects[eff] == nil then
+							local okGet, curEnabled = pcall(function()
+								return eff.Enabled
+							end)
+
+							if okGet then
+								kphoneSavedEffects[eff] = curEnabled
+							end
+						end
+
+						pcall(function()
+							eff.Enabled = false
+						end)
+					end
+				end
+
+				pcall(function()
+					local terrain = workspace.Terrain
+
+					if kphoneOrigDecoration == nil then
+						kphoneOrigDecoration = terrain.Decoration
+					end
+
+					terrain.Decoration = false
+					terrain.WaterWaveSize = 0
+					terrain.WaterWaveSpeed = 0
+					terrain.WaterReflectance = 0
+					terrain.WaterTransparency = 0
+				end)
+
+				pcall(function()
+					local renderSettings = settings().Rendering
+
+					if kphoneOrigQuality == nil then
+						kphoneOrigQuality = renderSettings.QualityLevel
+					end
+
+					renderSettings.QualityLevel = Enum.QualityLevel.Level01
+				end)
+
+				pcall(function()
+					t9:Event("PlayerSettingsEvent", "PollenPopUps", false)
+				end)
+			end)
+		else
+			pcall(function()
+				for eff, origEnabled in pairs(kphoneSavedEffects) do
+					if eff and eff.Parent then
+						pcall(function()
+							eff.Enabled = origEnabled
+						end)
+					end
+				end
+
+				table.clear(kphoneSavedEffects)
+
+				if kphoneOrigShadows ~= nil then
+					Lighting.GlobalShadows = kphoneOrigShadows
+					kphoneOrigShadows = nil
+				end
+
+				if kphoneOrigDecoration ~= nil then
+					pcall(function()
+						workspace.Terrain.Decoration = kphoneOrigDecoration
+					end)
+					kphoneOrigDecoration = nil
+				end
+
+				if kphoneOrigQuality ~= nil then
+					pcall(function()
+						settings().Rendering.QualityLevel = kphoneOrigQuality
+					end)
+					kphoneOrigQuality = nil
+				end
+			end)
+		end
+	end, "antilag", "kphone_ultra", {
+		Tooltip = "Reversible GPU/CPU reduction: disables PostEffects, shadows, grass, water & pollen popups\nNever touches ClockTime, FieldBalloons, or BSS UI"
+	})
+
+	kphoneFolder.AddSwitch("FPS Cap (Only for K-Phone)", function(enabled)
+		if enabled then
+			applyKPhoneFps(t2.antilag.kphone_fpsvalue or 20)
+		else
+			applyKPhoneFps(60)
+		end
+	end, "antilag", "kphone_fpscap", {
+		Tooltip = "Caps client FPS to save 50-75% CPU/GPU (recommended 15-30 FPS)"
+	})
+
+	kphoneFolder.AddSlider("Target FPS (Only for K-Phone)", function(val)
+		if t2.antilag.kphone_fpscap then
+			applyKPhoneFps(val)
+		end
+	end, 10, 60, "antilag", "kphone_fpsvalue", {
+		Left = true
+	})
+
+	kphoneFolder.AddSwitch("Auto-AFK Unfocus Render (Only for K-Phone)", function(enabled)
+		if enabled then
+			t17:Cancel("kphone_unfocus_rel")
+			t17:Cancel("kphone_unfocus_foc")
+			t17:Add("kphone_unfocus_rel", kphoneUIS.WindowFocusReleased:Connect(function()
+				if t2.antilag.kphone_unfocus then
+					pcall(function()
+						RunService:Set3dRenderingEnabled(false)
+					end)
+					applyKPhoneFps(15)
+				end
+			end))
+			t17:Add("kphone_unfocus_foc", kphoneUIS.WindowFocused:Connect(function()
+				if t2.antilag.kphone_unfocus then
+					pcall(function()
+						RunService:Set3dRenderingEnabled(true)
+					end)
+					applyKPhoneFps(t2.antilag.kphone_fpscap and (t2.antilag.kphone_fpsvalue or 20) or 60)
+				end
+			end))
+		else
+			t17:Cancel("kphone_unfocus_rel")
+			t17:Cancel("kphone_unfocus_foc")
+			pcall(function()
+				RunService:Set3dRenderingEnabled(true)
+			end)
+			applyKPhoneFps(t2.antilag.kphone_fpscap and (t2.antilag.kphone_fpsvalue or 20) or 60)
+		end
+	end, "antilag", "kphone_unfocus", {
+		Tooltip = "Automatically disables 3D rendering + caps to 15 FPS when window loses focus\nRestores rendering & FPS immediately when refocused"
+	})
+
+	kphoneFolder.AddSwitch("Mute Game Audio (Only for K-Phone)", function(enabled)
+		if enabled then
+			pcall(function()
+				local gs = UserSettings():GetService("UserGameSettings")
+
+				if kphoneOrigVolume == nil then
+					kphoneOrigVolume = gs.MasterVolume
+				end
+
+				gs.MasterVolume = 0
+			end)
+		else
+			pcall(function()
+				if kphoneOrigVolume ~= nil then
+					UserSettings():GetService("UserGameSettings").MasterVolume = kphoneOrigVolume
+					kphoneOrigVolume = nil
+				end
+			end)
+		end
+	end, "antilag", "kphone_mute", {
+		Tooltip = "Mutes Roblox client master volume to save audio mixer CPU (reversible)"
+	})
+
+	kphoneFolder.Toggle(true, true)
+end
 
 do
 	local v3545 = t9:Cache()
@@ -127256,7 +127430,6 @@ if not t2 then
 end
 
 v51()
-
 
 local v3621, Puffshrooms, v3623, Badges
 
@@ -127887,7 +128060,6 @@ Badges.AddDropdown("Priority", {
 	"Lowest Pollen Needed"
 }, nil, nil, "autofarm", "badgep")
 
-
 do
 	local combat = t20.combat
 	local Combat = combat.AddFolder("Combat")
@@ -127959,7 +128131,11 @@ do
 	t16:Add("Boss Stats", function()
 		task.wait(5)
 
-		while task.wait(1) do
+		while task.wait(3) do
+			if ScreenGui and not ScreenGui.Enabled then
+				continue
+			end
+
 			v3690.Text = "Commando Chick: " .. (v66(t8["Commando Chick"], true) or "✅")
 			v3691.Text = "Coconut Crab: " .. (v66(t8.CoconutCrab, true) or "✅")
 			v3692.Text = "Tunnel Bear: " .. (v66(t8.TunnelBear, true) or "✅")
@@ -128089,7 +128265,6 @@ do
 		})
 	end
 end
-
 
 do
 	local quests = t20.quests
@@ -128280,7 +128455,6 @@ do
 	v3703.Toggle(true, true)
 end
 
-
 do
 	local planters = t20.planters
 	local Planters = planters.AddFolder("Planters")
@@ -128340,6 +128514,10 @@ do
 	v3711.Toggle(true, true)
 	t16:Add("PlanterStats", function()
 		while task.wait(3) do
+			if ScreenGui and not ScreenGui.Enabled then
+				continue
+			end
+
 			for i = 1, 3 do
 				local text = v67(t22.planters[i], true) or "Planter " .. i .. ": 0?"
 
@@ -128670,7 +128848,6 @@ do
 	end, 96)
 	v3758.Toggle(true, true)
 end
-
 
 local toys = t20.toys
 
@@ -129680,7 +129857,6 @@ do
 	})
 end
 
-
 do
 	local v3842 = t20.rbc.AddFolder("Robo Bear Challenge")
 	local v3843 = t20.rbc.AddFolder("Quest Settings", true)
@@ -129956,7 +130132,6 @@ more accurate dodging]]
 	v3846.Toggle(true, true)
 end
 
-
 do
 	local webhook = t20.webhook
 	local Webhook = webhook.AddFolder("Webhook")
@@ -130194,7 +130369,6 @@ do
 	v3860.Toggle(true, true)
 end
 
-
 do
 	local config = t20.config
 	local Movement = config.AddFolder("Movement")
@@ -130287,7 +130461,7 @@ do
 	Movement.AddSwitch("Enable Walk Speed", function(p466)
 		if p466 then
 			t16:Add("walkspeed", function()
-				while task.wait(0.1) do
+				while task.wait(t2.vars.walkdynamic and 0.35 or 0.15) do
 					if t2.vars.walkdynamic or not (v13().WalkSpeed < t2.vars.walkspeed) then
 						if t2.vars.walkdynamic then
 							local v3901 = t9:Cache({
@@ -130528,7 +130702,6 @@ do
 	})
 	Settings.Toggle(true, true)
 end
-
 
 do
 	local debug_ = t20.debug
@@ -131005,14 +131178,16 @@ Are you sure you want to enable it?]])
 	})
 	v3924.AddSwitch("Hide Bees", function(u)
 		if u and not t17:Get("bees") then
-			for u, u in ipairs(workspace.Bees:GetChildren()) do
-				u:Destroy()
+			for _, bee in ipairs(workspace.Bees:GetChildren()) do
+				bee:Destroy()
 			end
 
-			t17:Add("bees", workspace.Bees.ChildAdded:Connect(function(u)
+			t17:Add("bees", workspace.Bees.ChildAdded:Connect(function(bee)
 				RunService.Heartbeat:Wait()
-				u:Destroy()
+				bee:Destroy()
 			end))
+		elseif not u then
+			t17:Cancel("bees")
 		end
 	end, "antilag", "bees")
 	v3924.AddSwitch("Hide Flowers", function(u)
@@ -131498,17 +131673,36 @@ Are you sure you want to enable it?]])
 				end
 
 				t17:Cancel("hidemap")
-				t17:Add("hidemap", workspace.DescendantAdded:Connect(function(desc)
-					if t2.antilag.hidemap then
-						hideMapApplyObject(desc)
-					end
-				end))
+				t17:Cancel("hidemap_map")
+				t17:Cancel("hidemap_deco")
+
+				local mapFolder = workspace:FindFirstChild("Map")
+
+				if mapFolder then
+					t17:Add("hidemap_map", mapFolder.DescendantAdded:Connect(function(desc)
+						if t2.antilag.hidemap then
+							hideMapApplyObject(desc)
+						end
+					end))
+				end
+
+				local decoFolder = workspace:FindFirstChild("Decorations")
+
+				if decoFolder then
+					t17:Add("hidemap_deco", decoFolder.DescendantAdded:Connect(function(desc)
+						if t2.antilag.hidemap then
+							hideMapApplyObject(desc)
+						end
+					end))
+				end
 
 				t7.log("Hide Map: Enabled (visual-only, reversible; Fields, Shops, NPCs, Mobs, Fireflies, Particles & Collectibles kept visible)")
 			end)
 		else
 			pcall(function()
 				t17:Cancel("hidemap")
+				t17:Cancel("hidemap_map")
+				t17:Cancel("hidemap_deco")
 				hideMapRestoreAll()
 				t7.log("Hide Map: Disabled (restored map visuals)")
 			end)
@@ -131538,20 +131732,34 @@ Are you sure you want to enable it?]])
 	end, "antilag", "norender")
 	v3924.AddSwitch("Hide Other Players", function(u)
 		if u and not t17:Get("antilagplayers") then
-			for u, u in game.Players:GetPlayers() do
-				if u ~= spilled.LocalPlayer then
-					u.Character:Destroy()
+			local function hookOtherPlayer(plr)
+				if not plr or plr == spilled.LocalPlayer then
+					return
 				end
+
+				if plr.Character then
+					pcall(function()
+						plr.Character:Destroy()
+					end)
+				end
+
+				n1 += 1
+				t17:Add(n1, plr.CharacterAdded:Connect(function(char)
+					if t2.antilag.players and char then
+						pcall(function()
+							char:Destroy()
+						end)
+					end
+				end))
 			end
 
-			t17:Add("antilagplayers", game.Players.PlayerAdded:Connect(function(u)
-				if u ~= spilled.LocalPlayer then
-					n1 += 1
-					t17:Add(n1, u.CharacterAdded:Connect(function(u)
-						u:Destroy()
-					end))
-				end
-			end))
+			for _, plr in ipairs(game.Players:GetPlayers()) do
+				hookOtherPlayer(plr)
+			end
+
+			t17:Add("antilagplayers", game.Players.PlayerAdded:Connect(hookOtherPlayer))
+		elseif not u then
+			t17:Cancel("antilagplayers")
 		end
 	end, "antilag", "players")
 	v3924.AddSwitch("Hide BSS UI", function(u)
@@ -131645,7 +131853,9 @@ Are you sure you want to enable it?]])
 			end
 		else
 			t16:Add("fasttween", function()
-				while RunService.Heartbeat:Wait() do
+				while true do
+					local acted = false
+
 					if not (t4.stop or t4.fasttween or t2.autofarm.enabled) then
 						if v13().Health == 0 then
 							spilled.LocalPlayer.CharacterAdded:Wait()
@@ -131685,6 +131895,7 @@ Are you sure you want to enable it?]])
 									end
 
 									v4063 = true
+									acted = true
 									v4052(v4068, "combococonuts")
 								end
 							end
@@ -131704,6 +131915,7 @@ Are you sure you want to enable it?]])
 
 							if t260 then
 								v4063 = true
+								acted = true
 								v4052(t260.v, "showers")
 							end
 						end
@@ -131721,9 +131933,16 @@ Are you sure you want to enable it?]])
 							end
 
 							if t260 then
+								acted = true
 								v4052(t260.v, "coconuts")
 							end
 						end
+					end
+
+					if acted then
+						RunService.Heartbeat:Wait()
+					else
+						task.wait(0.08)
 					end
 				end
 			end)
@@ -131797,14 +132016,24 @@ Are you sure you want to enable it?]])
 	local function startTokenNoclip(char, hrp)
 		stopTokenNoclip()
 
+		local cachedParts = {}
+
+		if char and char.Parent then
+			for _, p in ipairs(char:GetDescendants()) do
+				if p:IsA("BasePart") then
+					table.insert(cachedParts, p)
+				end
+			end
+		end
+
 		tokenNoclipConn = RunService.Stepped:Connect(function()
 			pcall(function()
 				if not char or not char.Parent then
 					return
 				end
 
-				for _, p in ipairs(char:GetDescendants()) do
-					if p:IsA("BasePart") then
+				for _, p in ipairs(cachedParts) do
+					if p.Parent then
 						if tokenNoclipSaved[p] == nil then
 							tokenNoclipSaved[p] = p.CanCollide
 						end
