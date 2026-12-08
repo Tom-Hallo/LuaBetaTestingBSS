@@ -130971,6 +130971,69 @@ do
 		t7.toggle(u)
 	end, "misc", "console")
 
+	local hideMapMainSwitch = nil
+	local hideMapFloatBtn = nil
+	local hideMapFloatStroke = nil
+
+	local function updateHideMapFloatVisual(enabled)
+		if not hideMapFloatBtn or not hideMapFloatBtn.Parent then
+			return
+		end
+
+		if enabled then
+			hideMapFloatBtn.Text = "Hide Map: ON"
+			hideMapFloatBtn.BackgroundColor3 = Color3.fromRGB(34, 132, 84)
+			hideMapFloatBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+			if hideMapFloatStroke then
+				hideMapFloatStroke.Color = Color3.fromRGB(102, 224, 160)
+			end
+		else
+			hideMapFloatBtn.Text = "Hide Map: OFF"
+			hideMapFloatBtn.BackgroundColor3 = Color3.fromRGB(26, 32, 44)
+			hideMapFloatBtn.TextColor3 = Color3.fromRGB(235, 240, 248)
+			if hideMapFloatStroke then
+				hideMapFloatStroke.Color = Color3.fromRGB(78, 96, 128)
+			end
+		end
+	end
+
+	pcall(function()
+		local oldBtn = ScreenGui:FindFirstChild("HideMapFloatingButton")
+		if oldBtn then
+			oldBtn:Destroy()
+		end
+
+		hideMapFloatBtn = Instance.new("TextButton")
+		hideMapFloatBtn.Name = "HideMapFloatingButton"
+		hideMapFloatBtn.AnchorPoint = Vector2.new(1, 0)
+		hideMapFloatBtn.Position = UDim2.new(1, -14, 0, 14)
+		hideMapFloatBtn.Size = UDim2.new(0, 148, 0, 44)
+		hideMapFloatBtn.BackgroundTransparency = 0.08
+		hideMapFloatBtn.BorderSizePixel = 0
+		hideMapFloatBtn.Font = Enum.Font.GothamBold
+		hideMapFloatBtn.TextSize = 15
+		hideMapFloatBtn.ZIndex = 20
+		hideMapFloatBtn.AutoButtonColor = true
+
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 10)
+		corner.Parent = hideMapFloatBtn
+
+		hideMapFloatStroke = Instance.new("UIStroke")
+		hideMapFloatStroke.Thickness = 1.6
+		hideMapFloatStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		hideMapFloatStroke.Parent = hideMapFloatBtn
+
+		hideMapFloatBtn.Parent = ScreenGui
+		updateHideMapFloatVisual(t2.antilag.hidemap and true or false)
+
+		hideMapFloatBtn.MouseButton1Click:Connect(function()
+			if hideMapMainSwitch then
+				hideMapMainSwitch.Set(not (t2.antilag.hidemap and true or false))
+			end
+		end)
+	end)
+
 	local now
 	local v3940
 
@@ -131875,7 +131938,7 @@ Are you sure you want to enable it?]])
 		end
 	end
 
-	v3924.AddSwitch("Hide Map", function(enabled)
+	hideMapMainSwitch = v3924.AddSwitch("Hide Map", function(enabled)
 		if enabled then
 			pcall(function()
 				if hideMapOrigShadows == nil then
@@ -131923,9 +131986,13 @@ Are you sure you want to enable it?]])
 				t7.log("Hide Map: Disabled (restored map visuals)")
 			end)
 		end
+
+		updateHideMapFloatVisual(enabled and true or false)
 	end, "antilag", "hidemap", {
 		Tooltip = "Hides non-essential map visuals only (reversible, zero collision/data impact)\nKeeps Fields, Shops, NPCs, Mobs, Fireflies, Particles & Collectibles visible"
 	})
+
+	updateHideMapFloatVisual(t2.antilag.hidemap and true or false)
 	v3979.Set(t2.antilag.textures)
 	v3924.AddSwitch("Disable 3D Rendering", function(u)
 		RunService:Set3dRenderingEnabled(not u)
