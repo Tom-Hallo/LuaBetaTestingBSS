@@ -191,7 +191,6 @@ do
 			})
 		end
 
-
 		t2 = {
 			vars = {
 				walkspeedenabled = false,
@@ -840,7 +839,6 @@ do
 				key = ""
 			}
 		}
-
 		t3 = {}
 		t4 = {
 			rares = {},
@@ -1291,7 +1289,6 @@ do
 		t14 = {
 			time = {}
 		}
-
 		t15 = {
 			blender = {
 				RedExtract = true,
@@ -1499,7 +1496,6 @@ do
 
 			return true
 		end
-
 		v31 = function(p16, p17)
 			for k, v1 in pairs(p16) do
 				if type(v1) == "table" and type(p17[k]) == "table" then
@@ -1672,7 +1668,6 @@ do
 			return table.concat(t32, "\n")
 		end
 
-
 		t16.Add = function(p32, p33, p34)
 			local thread = task.spawn(p34)
 
@@ -1753,7 +1748,6 @@ do
 		local color32 = Color3.fromRGB(30, 30, 30)
 		local color33, ImageLabel, t34, t35, u196, u197, u198, u199, title, uicolor
 		local v202, TextService, Frame, ScrollingFrame
-
 
 		do
 			local color34 = Color3.fromRGB(42, 42, 42)
@@ -1870,7 +1864,7 @@ do
 					u199 = nil
 				end
 			end))
-			title = _G.title and string.find(string.lower(_G.title), "atlas") and not string.find(string.lower(_G.title), "pre") and not string.find(string.lower(_G.title), "paid") and _G.title or "Tom - UpdateAntiBypassClaude-SuperProMax"
+			title = _G.title and string.find(string.lower(_G.title), "atlas") and not string.find(string.lower(_G.title), "pre") and not string.find(string.lower(_G.title), "paid") and _G.title or "Tom-AutoDetectDiffGiftedBee-AutoBypassClaude"
 			uicolor = _G.uicolor and _G.uicolor or Color3.fromRGB(41, 74, 122)
 			v202 = ScreenGui.AbsoluteSize.X >= 850 and ScreenGui.AbsoluteSize.Y >= 500
 
@@ -2511,7 +2505,6 @@ do
 
 		local now = os.clock()
 
-
 		do
 			local t36 = {}
 			local t37 = {}
@@ -2835,7 +2828,6 @@ do
 			TextBox.Parent = Frame2
 
 			local ImageLabel2 = Instance.new("ImageLabel")
-
 
 			do
 				ImageLabel2.Name = "SearchIcon"
@@ -4088,7 +4080,6 @@ do
 
 					return t42
 				end
-
 				t18.Modal = function(p106, p107, p108)
 					local Modal = ScreenGui:FindFirstChild("Modal")
 
@@ -5667,12 +5658,12 @@ do
 					quests = t18.AddTab("Quests", "rbxassetid://10709781824", true),
 					planters = t18.AddTab("Planters", "rbxassetid://10747362748", true),
 					toys = t18.AddTab("Toys", "rbxassetid://10747361919", true),
+					gifted = t18.AddTab("Gifted", "rbxassetid://10734966248", true),
 					rbc = t18.AddTab("RBC", "http://www.roblox.com/asset/?id=113324128574355", true),
 					webhook = t18.AddTab("Webhook", "rbxassetid://10723426722", true),
 					config = t18.AddTab("Config", "rbxassetid://10734950309", true),
 					debug = t18.AddTab("Debug", "rbxassetid://10709782845", true)
 				}
-
 				u43 = nil
 				Position = nil
 				u45 = nil
@@ -6020,7 +6011,6 @@ do
 						end
 					end
 				end
-
 				t22 = {
 					antfire = {},
 					aphids = {},
@@ -6931,7 +6921,6 @@ do
 					return t72.v, t72.field
 				end
 			end
-
 			t6.prepareInput = function()
 				VirtualInputManager:SendMouseButtonEvent(0, 0, 0, true, spilled.LocalPlayer, 1)
 				VirtualInputManager:SendMouseButtonEvent(0, 0, 0, false, spilled.LocalPlayer, 1)
@@ -7362,7 +7351,6 @@ do
 			u69 = nil
 			u70 = nil
 			u71 = nil
-
 			handlers = {}
 			v128 = function(p210, p211, p212, p213, p214)
 				local v905 = p213 or u68
@@ -7906,7 +7894,6 @@ do
 					end
 				end
 			end
-
 			handlers.KingBeetle = function()
 				if workspace.Decorations.Misc:FindFirstChild("Blue Flower 5") then
 					v73(Vector3.new(227, 2, 120), true, 0)
@@ -8343,7 +8330,6 @@ do
 				v13():MoveTo(v12().Position)
 				v151()
 			end
-
 			u70 = {
 				[2799] = {
 					[70] = "Bamboo Field",
@@ -8546,7 +8532,6 @@ do
 					[2897] = "Jump1"
 				}
 			}
-
 			u68 = {
 				Vector3.new(47, 30, 479),
 				Vector3.new(47, 30, 492),
@@ -11988,7 +11973,6 @@ do
 				[3657] = Vector3.new(252, 91, 435),
 				[3658] = Vector3.new(158, 65, 327)
 			}
-
 			u69 = {
 				{
 					[9] = {
@@ -107107,7 +107091,6 @@ do
 					}
 				}
 			}
-
 			handlers["Pineapple Patch"] = function(p254)
 				v950("Red Cannon", "Fire the Red Cannon")
 				task.wait(1.85)
@@ -107141,7 +107124,6 @@ do
 				v13():MoveTo(v12().Position)
 				v151()
 			end
-
 			t23 = {}
 
 			local t79 = {
@@ -107740,7 +107722,6 @@ do
 			end
 		end
 	end
-
 	t24 = {
 		ignored = {
 			AquaWave = true,
@@ -108149,7 +108130,6 @@ do
 			end
 		end
 	}
-
 	t25 = {
 		blacklist = {},
 		Get = function(p277, p278, p279, p280, p281)
@@ -108472,7 +108452,6 @@ do
 
 	local v1170, v1171, v1172, v1173, v1174, v1175, v1176, v1177
 
-
 	do
 		v82 = function(p289)
 			local RewardsPopUp = spilled.LocalPlayer.PlayerGui.ScreenGui.RewardsPopUp
@@ -108691,7 +108670,6 @@ do
 				end
 			end
 		end
-
 		v86 = function()
 			local Dialog = t10.Dialog
 			local BeeStats = spilled.LocalPlayer.PlayerGui.ScreenGui.BeeStats
@@ -109544,6 +109522,327 @@ do
 			end
 		end
 
+		do
+			local ROLLABLE_GIFTED_POOL = {
+				"BomberBee",
+				"BraveBee",
+				"BumbleBee",
+				"CoolBee",
+				"HastyBee",
+				"LookerBee",
+				"RadBee",
+				"RascalBee",
+				"StubbornBee",
+				"BubbleBee",
+				"BuckoBee",
+				"CommanderBee",
+				"DemoBee",
+				"ExhaustedBee",
+				"FireBee",
+				"FrostyBee",
+				"HoneyBee",
+				"RageBee",
+				"RileyBee",
+				"ShockedBee",
+				"BabyBee",
+				"CarpenterBee",
+				"DemonBee",
+				"DiamondBee",
+				"LionBee",
+				"MusicBee",
+				"NinjaBee",
+				"ShyBee",
+				"BuoyantBee",
+				"FuzzyBee",
+				"PreciseBee",
+				"SpicyBee",
+				"TadpoleBee",
+				"VectorBee"
+			}
+			local MYTHIC_SET = {
+				BuoyantBee = true,
+				FuzzyBee = true,
+				PreciseBee = true,
+				SpicyBee = true,
+				TadpoleBee = true,
+				VectorBee = true
+			}
+			local EVENT_SET = {
+				TabbyBee = true,
+				PhotonBee = true,
+				CobaltBee = true,
+				CrimsonBee = true,
+				FestiveBee = true,
+				GummyBee = true,
+				ViciousBee = true,
+				PuppyBee = true,
+				BearBee = true,
+				WindyBee = true,
+				DigitalBee = true
+			}
+			local UNLIMITED_BLUE_SET = {
+				BubbleBee = true,
+				DiamondBee = true,
+				BuoyantBee = true,
+				TadpoleBee = true,
+				CobaltBee = true
+			}
+			local BLUE_CAPS = {
+				BumbleBee = 1,
+				FrostyBee = 1,
+				CoolBee = 3,
+				BuckoBee = 1,
+				NinjaBee = 1
+			}
+
+			t14.ScanGiftedHive = function()
+				local inHiveGifted = {}
+				local giftedCount = {}
+				local occupied = {}
+				local okHc, honeycomb = pcall(function()
+					return t9:Cache("Honeycomb")
+				end)
+
+				if not okHc or type(honeycomb) ~= "table" then
+					honeycomb = {}
+				end
+
+				if t4.hive and t4.hive:FindFirstChild("Cells") then
+					for _, cell in ipairs(t4.hive.Cells:GetChildren()) do
+						local colStr, rowStr = string.match(cell.Name, "^C(%d+),(%d+)$")
+						local col = tonumber(colStr)
+						local row = tonumber(rowStr)
+
+						if col and row then
+							local cellTypeObj = cell:FindFirstChild("CellType")
+							local beeType = cellTypeObj and cellTypeObj.Value or ""
+
+							if beeType ~= "" and beeType ~= "Empty" then
+								local isGifted = cell:FindFirstChild("GiftedCell") ~= nil
+								local colData = honeycomb["x" .. col]
+								local beeData = colData and colData["y" .. row]
+								local lvl = (type(beeData) == "table" and tonumber(beeData.Lvl)) or 99
+
+								if isGifted then
+									inHiveGifted[beeType] = true
+									giftedCount[beeType] = (giftedCount[beeType] or 0) + 1
+								end
+
+								table.insert(occupied, {
+									col = col,
+									row = row,
+									cell = cell,
+									beeType = beeType,
+									isGifted = isGifted,
+									lvl = lvl
+								})
+							end
+						end
+					end
+				end
+
+				local missingList = {}
+
+				for _, beeName in ipairs(ROLLABLE_GIFTED_POOL) do
+					if not inHiveGifted[beeName] then
+						table.insert(missingList, beeName)
+					end
+				end
+
+				table.sort(missingList)
+
+				local prio1 = {}
+				local prio2 = {}
+
+				for _, slot in ipairs(occupied) do
+					local bt = slot.beeType
+
+					if not MYTHIC_SET[bt] and not EVENT_SET[bt] then
+						if not slot.isGifted then
+							table.insert(prio1, slot)
+						elseif not UNLIMITED_BLUE_SET[bt] and (giftedCount[bt] or 0) > (BLUE_CAPS[bt] or 1) then
+							table.insert(prio2, slot)
+						end
+					end
+				end
+
+				local function sortLowestLevel(a, b)
+					if a.lvl ~= b.lvl then
+						return a.lvl < b.lvl
+					elseif a.row ~= b.row then
+						return a.row < b.row
+					end
+
+					return a.col < b.col
+				end
+
+				table.sort(prio1, sortLowestLevel)
+				table.sort(prio2, sortLowestLevel)
+
+				local nextSlot = prio1[1] or prio2[1]
+
+				return {
+					haveCount = #ROLLABLE_GIFTED_POOL - #missingList,
+					totalCount = #ROLLABLE_GIFTED_POOL,
+					missingList = missingList,
+					nextSlot = nextSlot,
+					inHiveGifted = inHiveGifted,
+					giftedCount = giftedCount
+				}
+			end
+
+			t14.RunAutoGiftedHive = function()
+				local stopReason = nil
+
+				local function updateUI(statusText, scan)
+					if type(t14.UpdateGiftedUI) == "function" then
+						pcall(t14.UpdateGiftedUI, statusText, scan)
+					end
+				end
+
+				pcall(function()
+					t9:Event("PlayerSettingsEvent", "RollToLegendary", false)
+					t9:Event("PlayerSettingsEvent", "RollToMutation", false)
+					t9:Event("PlayerSettingsEvent", "RollToGifted", true)
+					t9:Event("PlayerSettingsEvent", "RollToMythic", true)
+				end)
+
+				local okRun, errRun = pcall(function()
+					while t16:Get("Auto Gifted Hive") do
+						local scan = t14.ScanGiftedHive()
+
+						updateUI("Scanning...", scan)
+
+						if #scan.missingList == 0 then
+							stopReason = "All 34 rollable Gifted bees are in your Hive!"
+
+							break
+						end
+
+						local slot = scan.nextSlot
+
+						if not slot then
+							stopReason = "No eligible bee slot left to roll"
+
+							break
+						end
+
+						t14.time["Royal Jelly"] = nil
+
+						if not t14:Has({
+							["Royal Jelly"] = 1
+						}) then
+							stopReason = "Out of Royal Jelly"
+
+							break
+						end
+
+						if v34(spilled.LocalPlayer.SpawnPos.Value.Position, true) > 9 then
+							updateUI("Moving to Hive...", scan)
+							v76(spilled.LocalPlayer.SpawnPos.Value.Position, "Hive")
+							task.wait(0.4)
+						end
+
+						local slotLabel = "C" .. slot.col .. "," .. slot.row .. " (" .. slot.beeType .. (slot.isGifted and " Gifted" or "") .. ")"
+
+						updateUI("Rolling " .. slotLabel, scan)
+
+						local outOfRJ = false
+
+						while t16:Get("Auto Gifted Hive") do
+							t14.time["Royal Jelly"] = nil
+
+							if not t14:Has({
+								["Royal Jelly"] = 1
+							}) then
+								stopReason = "Out of Royal Jelly"
+								outOfRJ = true
+
+								break
+							end
+
+							if v34(spilled.LocalPlayer.SpawnPos.Value.Position, true) > 9 then
+								v76(spilled.LocalPlayer.SpawnPos.Value.Position, "Hive")
+								task.wait(0.4)
+							end
+
+							local rjLeft, okRoll, newHoneycomb, newDiscovered, newEggUses = t9:Event("ConstructHiveCellFromEgg", slot.col, slot.row, "RoyalJelly", 1, false)
+
+							if not okRoll then
+								t7.warn("Auto Gifted Hive: Failed to roll slot", slot.col .. "," .. slot.row)
+								task.wait(0.5)
+
+								break
+							end
+
+							t9:CacheSet({
+								"Eggs",
+								"RoyalJelly"
+							}, rjLeft)
+							t9:CacheSet("Honeycomb", newHoneycomb)
+							t9:CacheSet("DiscoveredBees", newDiscovered)
+							t9:CacheSet({
+								"Totals",
+								"EggUses"
+							}, newEggUses)
+							task.wait(0.35)
+
+							local cell = slot.cell
+							local newType = cell and cell:FindFirstChild("CellType") and cell.CellType.Value or ""
+							local isNewGifted = cell and cell:FindFirstChild("GiftedCell") ~= nil
+
+							if MYTHIC_SET[newType] then
+								t7.log("Auto Gifted Hive: Rolled Mythic", newType, isNewGifted and "(Gifted)" or "(Normal)", "- keeping!")
+
+								break
+							end
+
+							if isNewGifted and not scan.inHiveGifted[newType] then
+								t7.log("Auto Gifted Hive: Got new Gifted", newType)
+
+								break
+							end
+						end
+
+						if outOfRJ then
+							break
+						end
+					end
+				end)
+
+				pcall(function()
+					t9:Event("PlayerSettingsEvent", "RollToGifted", false)
+					t9:Event("PlayerSettingsEvent", "RollToMythic", false)
+				end)
+
+				if not okRun and errRun ~= "return" then
+					t7.warn("Auto Gifted Hive error:", errRun)
+					stopReason = stopReason or ("Error: " .. tostring(errRun))
+				end
+
+				local finalScan = nil
+
+				pcall(function()
+					finalScan = t14.ScanGiftedHive()
+				end)
+				updateUI(stopReason or "Idle", finalScan)
+
+				if stopReason then
+					t7.log("Auto Gifted Hive stopped:", stopReason)
+					t18.Notify("Auto Gifted Hive", stopReason)
+				end
+
+				t16.list["Auto Gifted Hive"] = nil
+
+				if t20["Auto Gifted Hive"] then
+					t20["Auto Gifted Hive"].Set(false)
+				end
+
+				if t20["Stop Everything"] then
+					t20["Stop Everything"].Set(false)
+				end
+			end
+		end
 		t12.Send = function(p296, p297, p298)
 			httprequest({
 				Method = "POST",
@@ -111452,7 +111751,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				t14.start = t14:Fetch()
 			end
 		end
-
 		v91 = function(p310, p311)
 			if (t2.webhook.graph or t2.webhook.dashboard) and t12.hourstart then
 				if p310 and t12.laststatus ~= p310 then
@@ -111885,7 +112183,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 			return claimed
 		end
-
 		t26 = {}
 		t17:Add("died", v13().Died:Connect(function()
 			t26.field = nil
@@ -112135,7 +112432,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			end
 		end
 		u94 = nil
-
 
 		local t152 = {}
 
@@ -114239,7 +114535,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 		return true
 	end
 
-
 	do
 		v98 = function(p351)
 			local v2015, v2016 = v1172(p351)
@@ -114901,7 +115196,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				end
 			end
 		end
-
 
 		do
 			local function v2091(p364)
@@ -116479,7 +116773,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			end
 		end
 	end
-
 	v109 = function()
 		local antChallenge = workspace.Toys["Ant Challenge"]
 
@@ -117939,7 +118232,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 		end
 	end
 
-
 	do
 		v114 = function(p385, p386)
 			local v2473 = v113()
@@ -118181,7 +118473,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 		return t182 and t182.v
 	end
-
 
 	do
 		v116 = function()
@@ -119926,7 +120217,6 @@ do
 			end
 		end
 	end
-
 	local function v2711()
 		local combat = t2.combat
 		local bees = t4.bees
@@ -121117,7 +121407,6 @@ do
 		end
 	end
 
-
 	v17 = {
 		bond = {
 			10,
@@ -121497,7 +121786,6 @@ do
 			end
 		end
 	}
-
 
 	local function v2858(p401)
 		local n83 = 0
@@ -123083,7 +123371,6 @@ do
 	end
 
 	local t208
-
 
 	t208 = {
 		all = {
@@ -124812,7 +125099,6 @@ do
 		end
 	end
 
-
 	v16 = {
 		default = {
 			{
@@ -126180,7 +126466,6 @@ do
 		end
 	}
 
-
 	local function v3430()
 		if t2.beesmas.roboparty then
 			v3278()
@@ -126725,7 +127010,6 @@ do
 	end
 end
 
-
 ScreenGui.Destroying:Connect(function()
 	stopMovement()
 	t17:CancelAll()
@@ -126797,7 +127081,6 @@ t16:Add("antistuck", function()
 	end
 end)
 
-
 do
 	local Home = t20.home.AddFolder("Home")
 	local v3489 = Home.AddLabel("Uptime: 00:00:00")
@@ -126834,7 +127117,8 @@ do
 				"Star Amulet",
 				"Mutations",
 				"Royal Jelly",
-				"Gifted Basic"
+				"Gifted Basic",
+				"Gifted Hive"
 			}) do
 				if not t16:Get("Auto " .. v1) then
 					continue
@@ -127279,7 +127563,6 @@ do
 	kphoneFolder.Toggle(true, true)
 end
 
-
 do
 	local v3545 = t9:Cache()
 	local UserId = v3545.UserId
@@ -127617,7 +127900,6 @@ if not t2 then
 end
 
 v51()
-
 
 local v3621, Puffshrooms, v3623, Badges
 
@@ -128248,7 +128530,6 @@ Badges.AddDropdown("Priority", {
 	"Lowest Pollen Needed"
 }, nil, nil, "autofarm", "badgep")
 
-
 do
 	local combat = t20.combat
 	local Combat = combat.AddFolder("Combat")
@@ -128455,7 +128736,6 @@ do
 	end
 end
 
-
 do
 	local quests = t20.quests
 	local Quests = quests.AddFolder("Quests")
@@ -128644,7 +128924,6 @@ do
 	})
 	v3703.Toggle(true, true)
 end
-
 
 do
 	local planters = t20.planters
@@ -129039,7 +129318,6 @@ do
 	end, 96)
 	v3758.Toggle(true, true)
 end
-
 
 local toys = t20.toys
 
@@ -129691,7 +129969,8 @@ t20["Auto Moon Amulet"] = v3825.AddSwitch("Auto Moon Amulet", function(p453)
 			"Star Amulet",
 			"Mutations",
 			"Royal Jelly",
-			"Gifted Basic"
+			"Gifted Basic",
+			"Gifted Hive"
 		}) do
 			if not t16:Get("Auto " .. v1) then
 				continue
@@ -129726,7 +130005,8 @@ t20["Auto Star Amulet"] = v3828.AddSwitch("Auto Star Amulet", function(p454)
 			"Moon Amulet",
 			"Mutations",
 			"Royal Jelly",
-			"Gifted Basic"
+			"Gifted Basic",
+			"Gifted Hive"
 		}) do
 			if not t16:Get("Auto " .. v1) then
 				continue
@@ -129804,7 +130084,8 @@ do
 				"Moon Amulet",
 				"Star Amulet",
 				"Mutations",
-				"Gifted Basic"
+				"Gifted Basic",
+				"Gifted Hive"
 			}) do
 				if not t16:Get("Auto " .. v1) then
 					continue
@@ -129847,7 +130128,8 @@ do
 				"Moon Amulet",
 				"Star Amulet",
 				"Mutations",
-				"Royal Jelly"
+				"Royal Jelly",
+				"Gifted Hive"
 			}) do
 				if not t16:Get("Auto " .. v1) then
 					continue
@@ -129877,7 +130159,8 @@ do
 				"Moon Amulet",
 				"Star Amulet",
 				"Royal Jelly",
-				"Gifted Basic"
+				"Gifted Basic",
+				"Gifted Hive"
 			}) do
 				if not t16:Get("Auto " .. v1) then
 					continue
@@ -130049,6 +130332,109 @@ do
 	})
 end
 
+do
+	local gifted = t20.gifted
+	local GiftedFolder = gifted.AddFolder("Auto Gifted Hive (Bee Index)")
+	local lblStatus = GiftedFolder.AddLabel("Status: Idle")
+	local lblProgress = GiftedFolder.AddLabel("In Hive Gifted: ? / 34")
+	local lblNextSlot = GiftedFolder.AddLabel("Next Roll Slot: None")
+	local lblMissing = GiftedFolder.AddLabel("Missing Gifted: Click Scan")
+
+	t14.UpdateGiftedUI = function(statusText, scan)
+		if statusText then
+			lblStatus.Text = "Status: " .. tostring(statusText)
+		end
+
+		if scan then
+			lblProgress.Text = "In Hive Gifted: " .. tostring(scan.haveCount) .. " / " .. tostring(scan.totalCount)
+
+			if scan.nextSlot then
+				local s = scan.nextSlot
+				local tag = s.isGifted and "Gifted Dup" or "Non-Gifted"
+
+				lblNextSlot.Text = "Next Roll Slot: C" .. s.col .. "," .. s.row .. " (" .. s.beeType .. " Lv." .. s.lvl .. ", " .. tag .. ")"
+			else
+				lblNextSlot.Text = "Next Roll Slot: None eligible"
+			end
+
+			if #scan.missingList == 0 then
+				lblMissing.Text = "Missing Gifted: None (All 34 Complete!)"
+			else
+				local preview = {}
+
+				for i = 1, math.min(6, #scan.missingList) do
+					table.insert(preview, string.gsub(scan.missingList[i], "Bee$", ""))
+				end
+
+				local suffix = #scan.missingList > 6 and (" +" .. (#scan.missingList - 6) .. " more") or ""
+
+				lblMissing.Text = "Missing (" .. #scan.missingList .. "): " .. table.concat(preview, ", ") .. suffix
+			end
+		end
+	end
+
+	t20["Auto Gifted Hive"] = GiftedFolder.AddSwitch("Auto Gifted Hive", function(enabled)
+		if not enabled or t16:Get("Auto Gifted Hive") then
+			if not enabled and t16:Get("Auto Gifted Hive") then
+				t16:Cancel("Auto Gifted Hive")
+				stopMovement()
+				pcall(function()
+					t9:Event("PlayerSettingsEvent", "RollToGifted", false)
+					t9:Event("PlayerSettingsEvent", "RollToMythic", false)
+				end)
+				t14.UpdateGiftedUI("Stopped", nil)
+				t20["Stop Everything"].Set(false)
+			end
+		else
+			for _, v1 in ipairs({
+				"Moon Amulet",
+				"Star Amulet",
+				"Mutations",
+				"Royal Jelly",
+				"Gifted Basic"
+			}) do
+				if not t16:Get("Auto " .. v1) then
+					continue
+				end
+
+				t18.Notify("Warning", "Auto " .. v1 .. " is still running")
+				t20["Auto Gifted Hive"].Set(false)
+
+				return
+			end
+
+			t16:Add("Auto Gifted Hive", t14.RunAutoGiftedHive)
+			t20["Stop Everything"].Set(true)
+		end
+	end, nil, nil, {
+		Tooltip = "Standalone: pauses Autofarm and rolls Royal Jelly to collect all 34 rollable Gifted bees in Hive\nProtects all Mythics, Events, Unique Gifteds & Blue Hive bees"
+	})
+
+	GiftedFolder.AddButton("Scan Missing Gifted Bees", function()
+		local okScan, scan = pcall(t14.ScanGiftedHive)
+
+		if not okScan or not scan then
+			t18.Notify("Auto Gifted Hive", "Scan failed (Hive not claimed?)")
+
+			return
+		end
+
+		t14.UpdateGiftedUI("Scanned", scan)
+
+		if #scan.missingList > 0 then
+			t7.log("Auto Gifted Hive Missing (" .. #scan.missingList .. "):", table.concat(scan.missingList, ", "))
+		else
+			t7.log("Auto Gifted Hive: All 34 rollable Gifted bees are in your Hive!")
+		end
+
+		local nextText = scan.nextSlot and ("C" .. scan.nextSlot.col .. "," .. scan.nextSlot.row .. " " .. scan.nextSlot.beeType) or "None"
+
+		t18.Notify("Auto Gifted Hive", "In Hive: " .. scan.haveCount .. "/" .. scan.totalCount .. " | Missing: " .. #scan.missingList .. " | Next: " .. nextText)
+	end, 180)
+
+	GiftedFolder.AddLabel("Protected: Mythics, Events, Unique Gifted, Blue (Bubble/Diamond/Buoyant/Tadpole/Cobalt; Cool<=3; Bumble/Frosty/Bucko/Ninja<=1)")
+	GiftedFolder.Toggle(true)
+end
 
 do
 	local v3842 = t20.rbc.AddFolder("Robo Bear Challenge")
@@ -130325,7 +130711,6 @@ more accurate dodging]]
 	v3846.Toggle(true, true)
 end
 
-
 do
 	local webhook = t20.webhook
 	local Webhook = webhook.AddFolder("Webhook")
@@ -130562,7 +130947,6 @@ do
 	end, 86)
 	v3860.Toggle(true, true)
 end
-
 
 do
 	local config = t20.config
@@ -130897,7 +131281,6 @@ do
 	})
 	Settings.Toggle(true, true)
 end
-
 
 do
 	local debug_ = t20.debug
