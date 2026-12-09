@@ -109713,13 +109713,6 @@ do
 				RunService.Heartbeat:Wait()
 				t7.log("Auto Gifted Hive: Starting...")
 
-				pcall(function()
-					t9:Event("PlayerSettingsEvent", "RollToLegendary", false)
-					t9:Event("PlayerSettingsEvent", "RollToMutation", false)
-					t9:Event("PlayerSettingsEvent", "RollToGifted", true)
-					t9:Event("PlayerSettingsEvent", "RollToMythic", true)
-				end)
-
 				local okRun, errRun = pcall(function()
 					while t16:Get("Auto Gifted Hive") do
 						local scan = t14.ScanGiftedHive()
@@ -109823,11 +109816,6 @@ do
 							break
 						end
 					end
-				end)
-
-				pcall(function()
-					t9:Event("PlayerSettingsEvent", "RollToGifted", false)
-					t9:Event("PlayerSettingsEvent", "RollToMythic", false)
 				end)
 
 				if not okRun and errRun ~= "return" then
@@ -130393,10 +130381,6 @@ do
 			if not enabled and t16:Get("Auto Gifted Hive") then
 				t16:Cancel("Auto Gifted Hive")
 				stopMovement()
-				pcall(function()
-					t9:Event("PlayerSettingsEvent", "RollToGifted", false)
-					t9:Event("PlayerSettingsEvent", "RollToMythic", false)
-				end)
 				t14.UpdateGiftedUI("Stopped", nil)
 				t20["Stop Everything"].Set(false)
 			end
