@@ -1864,7 +1864,7 @@ do
 					u199 = nil
 				end
 			end))
-			title = _G.title and string.find(string.lower(_G.title), "atlas") and not string.find(string.lower(_G.title), "pre") and not string.find(string.lower(_G.title), "paid") and _G.title or "Tom-AutoDetectDiffGiftedBee-AutoBypassClaude"
+			title = _G.title and string.find(string.lower(_G.title), "atlas") and not string.find(string.lower(_G.title), "pre") and not string.find(string.lower(_G.title), "paid") and _G.title or "Tom - UpdateAntiBypassClaude-SuperProMax"
 			uicolor = _G.uicolor and _G.uicolor or Color3.fromRGB(41, 74, 122)
 			v202 = ScreenGui.AbsoluteSize.X >= 850 and ScreenGui.AbsoluteSize.Y >= 500
 
@@ -109607,6 +109607,16 @@ do
 					honeycomb = {}
 				end
 
+				if not t4.hive and workspace:FindFirstChild("Honeycombs") then
+					for _, h in ipairs(workspace.Honeycombs:GetChildren()) do
+						if h:FindFirstChild("Owner") and h.Owner.Value == spilled.LocalPlayer then
+							t4.hive = h
+
+							break
+						end
+					end
+				end
+
 				if t4.hive and t4.hive:FindFirstChild("Cells") then
 					for _, cell in ipairs(t4.hive.Cells:GetChildren()) do
 						local colStr, rowStr = string.match(cell.Name, "^C(%d+),(%d+)$")
@@ -109700,6 +109710,9 @@ do
 					end
 				end
 
+				RunService.Heartbeat:Wait()
+				t7.log("Auto Gifted Hive: Starting...")
+
 				pcall(function()
 					t9:Event("PlayerSettingsEvent", "RollToLegendary", false)
 					t9:Event("PlayerSettingsEvent", "RollToMutation", false)
@@ -109737,13 +109750,15 @@ do
 							break
 						end
 
+						local slotLabel = "C" .. slot.col .. "," .. slot.row .. " (" .. slot.beeType .. (slot.isGifted and " Gifted" or "") .. ")"
+
+						t7.log("Auto Gifted Hive: Selected slot", slotLabel, "| Missing:", #scan.missingList)
+
 						if v34(spilled.LocalPlayer.SpawnPos.Value.Position, true) > 9 then
 							updateUI("Moving to Hive...", scan)
 							v76(spilled.LocalPlayer.SpawnPos.Value.Position, "Hive")
 							task.wait(0.4)
 						end
-
-						local slotLabel = "C" .. slot.col .. "," .. slot.row .. " (" .. slot.beeType .. (slot.isGifted and " Gifted" or "") .. ")"
 
 						updateUI("Rolling " .. slotLabel, scan)
 
