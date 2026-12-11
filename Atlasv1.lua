@@ -190,7 +190,6 @@ do
 				Duration = 5
 			})
 		end
-
 		t2 = {
 			vars = {
 				walkspeedenabled = false,
@@ -491,7 +490,14 @@ do
 				feedallitem = "Treat",
 				feedalllevel = 10,
 				feedallmin = 0,
-				feedallbuytreats = false
+				feedallbuytreats = false,
+				buyrjamount = 10000,
+				giftedkeepcaps = {
+					MusicBee = 3,
+					DiamondBee = 4,
+					FrostyBee = 1,
+					BubbleBee = 6
+				}
 			},
 			memorymatch = {
 				blacklist = false,
@@ -838,8 +844,7 @@ do
 				dashboard = false,
 				key = ""
 			}
-		}
-		t3 = {}
+		}		t3 = {}
 		t4 = {
 			rares = {},
 			hooks = {},
@@ -1288,8 +1293,7 @@ do
 		}
 		t14 = {
 			time = {}
-		}
-		t15 = {
+		}		t15 = {
 			blender = {
 				RedExtract = true,
 				BlueExtract = true,
@@ -1495,8 +1499,7 @@ do
 			end
 
 			return true
-		end
-		v31 = function(p16, p17)
+		end		v31 = function(p16, p17)
 			for k, v1 in pairs(p16) do
 				if type(v1) == "table" and type(p17[k]) == "table" then
 					if next(p17[k]) ~= nil then
@@ -1667,7 +1670,6 @@ do
 
 			return table.concat(t32, "\n")
 		end
-
 		t16.Add = function(p32, p33, p34)
 			local thread = task.spawn(p34)
 
@@ -1748,7 +1750,6 @@ do
 		local color32 = Color3.fromRGB(30, 30, 30)
 		local color33, ImageLabel, t34, t35, u196, u197, u198, u199, title, uicolor
 		local v202, TextService, Frame, ScrollingFrame
-
 		do
 			local color34 = Color3.fromRGB(42, 42, 42)
 
@@ -2504,7 +2505,6 @@ do
 		end
 
 		local now = os.clock()
-
 		do
 			local t36 = {}
 			local t37 = {}
@@ -2828,7 +2828,6 @@ do
 			TextBox.Parent = Frame2
 
 			local ImageLabel2 = Instance.new("ImageLabel")
-
 			do
 				ImageLabel2.Name = "SearchIcon"
 				ImageLabel2.BackgroundTransparency = 1
@@ -3708,8 +3707,11 @@ do
 										local text = Decimal and math.round(v457 * 10) / 10 or math.floor(v457)
 
 										Value.Text = text
-										v453[p94] = text
-										v32()
+
+										if v453 and p94 then
+											v453[p94] = text
+											v32()
+										end
 
 										local v459 = u452
 
@@ -3743,8 +3745,11 @@ do
 											local text = Decimal and math.round(v461 * 10) / 10 or math.floor(v461)
 
 											Value.Text = text
-											v453[p94] = text
-											v32()
+
+											if v453 and p94 then
+												v453[p94] = text
+												v32()
+											end
 
 											local v463 = u452
 
@@ -4079,8 +4084,7 @@ do
 					}
 
 					return t42
-				end
-				t18.Modal = function(p106, p107, p108)
+				end				t18.Modal = function(p106, p107, p108)
 					local Modal = ScreenGui:FindFirstChild("Modal")
 
 					if Modal then
@@ -5663,8 +5667,7 @@ do
 					webhook = t18.AddTab("Webhook", "rbxassetid://10723426722", true),
 					config = t18.AddTab("Config", "rbxassetid://10734950309", true),
 					debug = t18.AddTab("Debug", "rbxassetid://10709782845", true)
-				}
-				u43 = nil
+				}				u43 = nil
 				Position = nil
 				u45 = nil
 				vector3 = nil
@@ -6010,8 +6013,7 @@ do
 							rbc["best" .. v1 .. "field"] = t66[1].name
 						end
 					end
-				end
-				t22 = {
+				end				t22 = {
 					antfire = {},
 					aphids = {},
 					avoid = {},
@@ -6920,8 +6922,7 @@ do
 				if t72 then
 					return t72.v, t72.field
 				end
-			end
-			t6.prepareInput = function()
+			end			t6.prepareInput = function()
 				VirtualInputManager:SendMouseButtonEvent(0, 0, 0, true, spilled.LocalPlayer, 1)
 				VirtualInputManager:SendMouseButtonEvent(0, 0, 0, false, spilled.LocalPlayer, 1)
 				RunService.Heartbeat:Wait()
@@ -7350,8 +7351,7 @@ do
 			u68 = nil
 			u69 = nil
 			u70 = nil
-			u71 = nil
-			handlers = {}
+			u71 = nil			handlers = {}
 			v128 = function(p210, p211, p212, p213, p214)
 				local v905 = p213 or u68
 				local v906 = p214 or u69
@@ -7893,8 +7893,7 @@ do
 						error("return", 0)
 					end
 				end
-			end
-			handlers.KingBeetle = function()
+			end			handlers.KingBeetle = function()
 				if workspace.Decorations.Misc:FindFirstChild("Blue Flower 5") then
 					v73(Vector3.new(227, 2, 120), true, 0)
 					task.wait(0.35)
@@ -8329,8 +8328,7 @@ do
 				t6.pressKey(Enum.KeyCode.Space)
 				v13():MoveTo(v12().Position)
 				v151()
-			end
-			u70 = {
+			end			u70 = {
 				[2799] = {
 					[70] = "Bamboo Field",
 					[326] = "Blue Flower Field",
@@ -8531,8 +8529,7 @@ do
 				[1279] = {
 					[2897] = "Jump1"
 				}
-			}
-			u68 = {
+			}			u68 = {
 				Vector3.new(47, 30, 479),
 				Vector3.new(47, 30, 492),
 				Vector3.new(47, 30, 505),
@@ -11972,8 +11969,7 @@ do
 				[3656] = Vector3.new(234, 89, 420),
 				[3657] = Vector3.new(252, 91, 435),
 				[3658] = Vector3.new(158, 65, 327)
-			}
-			u69 = {
+			}			u69 = {
 				{
 					[9] = {
 						bidirectional = true,
@@ -107090,8 +107086,7 @@ do
 						label = ""
 					}
 				}
-			}
-			handlers["Pineapple Patch"] = function(p254)
+			}			handlers["Pineapple Patch"] = function(p254)
 				v950("Red Cannon", "Fire the Red Cannon")
 				task.wait(1.85)
 				t6.pressKey(Enum.KeyCode.Space)
@@ -107123,8 +107118,7 @@ do
 				t6.pressKey(Enum.KeyCode.Space)
 				v13():MoveTo(v12().Position)
 				v151()
-			end
-			t23 = {}
+			end			t23 = {}
 
 			local t79 = {
 				["rbxassetid://2908769047"] = "Dandelion Field",
@@ -107721,8 +107715,7 @@ do
 				v48(v1068.field)
 			end
 		end
-	end
-	t24 = {
+	end	t24 = {
 		ignored = {
 			AquaWave = true,
 			BeamShot = true,
@@ -108129,8 +108122,7 @@ do
 				v1095.ChargeStart = nil
 			end
 		end
-	}
-	t25 = {
+	}	t25 = {
 		blacklist = {},
 		Get = function(p277, p278, p279, p280, p281)
 			local t100
@@ -108451,7 +108443,6 @@ do
 	end
 
 	local v1170, v1171, v1172, v1173, v1174, v1175, v1176, v1177
-
 	do
 		v82 = function(p289)
 			local RewardsPopUp = spilled.LocalPlayer.PlayerGui.ScreenGui.RewardsPopUp
@@ -108669,8 +108660,7 @@ do
 					RunService.Heartbeat:Wait()
 				end
 			end
-		end
-		v86 = function()
+		end		v86 = function()
 			local Dialog = t10.Dialog
 			local BeeStats = spilled.LocalPlayer.PlayerGui.ScreenGui.BeeStats
 			local BeePopUp = spilled.LocalPlayer.PlayerGui.ScreenGui.BeePopUp
@@ -109559,13 +109549,15 @@ do
 				"TadpoleBee",
 				"VectorBee"
 			}
-			local MYTHIC_SET = {
-				BuoyantBee = true,
+			local UNLIMITED_MYTHIC_SET = {
 				FuzzyBee = true,
-				PreciseBee = true,
-				SpicyBee = true,
-				TadpoleBee = true,
-				VectorBee = true
+				BuoyantBee = true,
+				TadpoleBee = true
+			}
+			local LIMITED_MYTHIC_CAPS = {
+				SpicyBee = 1,
+				VectorBee = 1,
+				PreciseBee = 1
 			}
 			local EVENT_SET = {
 				TabbyBee = true,
@@ -109581,23 +109573,44 @@ do
 				DigitalBee = true
 			}
 			local UNLIMITED_BLUE_SET = {
-				BubbleBee = true,
-				DiamondBee = true,
 				BuoyantBee = true,
 				TadpoleBee = true,
 				CobaltBee = true
 			}
-			local BLUE_CAPS = {
+			local DEFAULT_CAPS = {
 				BumbleBee = 1,
 				FrostyBee = 1,
 				CoolBee = 3,
 				BuckoBee = 1,
-				NinjaBee = 1
+				NinjaBee = 1,
+				BubbleBee = 6,
+				SpicyBee = 1,
+				VectorBee = 1,
+				PreciseBee = 1
 			}
+
+			t14.GetBeeKeepCap = function(beeType)
+				if EVENT_SET[beeType] or UNLIMITED_MYTHIC_SET[beeType] then
+					return math.huge
+				end
+
+				local customCaps = t2.hive and t2.hive.giftedkeepcaps
+
+				if type(customCaps) == "table" and tonumber(customCaps[beeType]) then
+					return math.max(1, math.floor(tonumber(customCaps[beeType])))
+				end
+
+				if UNLIMITED_BLUE_SET[beeType] then
+					return math.huge
+				end
+
+				return DEFAULT_CAPS[beeType] or 1
+			end
 
 			t14.ScanGiftedHive = function()
 				local inHiveGifted = {}
 				local giftedCount = {}
+				local beeTotalCount = {}
 				local occupied = {}
 				local okHc, honeycomb = pcall(function()
 					return t9:Cache("Honeycomb")
@@ -109633,6 +109646,8 @@ do
 								local beeData = colData and colData["y" .. row]
 								local lvl = (type(beeData) == "table" and tonumber(beeData.Lvl)) or 99
 
+								beeTotalCount[beeType] = (beeTotalCount[beeType] or 0) + 1
+
 								if isGifted then
 									inHiveGifted[beeType] = true
 									giftedCount[beeType] = (giftedCount[beeType] or 0) + 1
@@ -109667,10 +109682,20 @@ do
 				for _, slot in ipairs(occupied) do
 					local bt = slot.beeType
 
-					if not MYTHIC_SET[bt] and not EVENT_SET[bt] then
-						if not slot.isGifted then
+					if not EVENT_SET[bt] and not UNLIMITED_MYTHIC_SET[bt] then
+						local cap = t14.GetBeeKeepCap(bt)
+
+						if LIMITED_MYTHIC_CAPS[bt] then
+							if (beeTotalCount[bt] or 0) > cap then
+								if not slot.isGifted then
+									table.insert(prio1, slot)
+								elseif (giftedCount[bt] or 0) > cap then
+									table.insert(prio2, slot)
+								end
+							end
+						elseif not slot.isGifted then
 							table.insert(prio1, slot)
-						elseif not UNLIMITED_BLUE_SET[bt] and (giftedCount[bt] or 0) > (BLUE_CAPS[bt] or 1) then
+						elseif cap < math.huge and (giftedCount[bt] or 0) > cap then
 							table.insert(prio2, slot)
 						end
 					end
@@ -109697,8 +109722,160 @@ do
 					missingList = missingList,
 					nextSlot = nextSlot,
 					inHiveGifted = inHiveGifted,
-					giftedCount = giftedCount
+					giftedCount = giftedCount,
+					beeTotalCount = beeTotalCount
 				}
+			end
+
+			t14.ParseRJAmount = function(val)
+				if type(val) == "number" then
+					return val >= 0 and math.floor(val) or nil
+				end
+
+				if type(val) ~= "string" then
+					return nil
+				end
+
+				local cleaned = string.upper((string.gsub(val, "[%s,_]", "")))
+				local numStr, suffix = string.match(cleaned, "^([%d%.]+)([KMBT]?)$")
+				local num = tonumber(numStr)
+
+				if not num or num < 0 then
+					return nil
+				end
+
+				local mult = 1
+
+				if suffix == "K" then
+					mult = 1e3
+				elseif suffix == "M" then
+					mult = 1e6
+				elseif suffix == "B" then
+					mult = 1e9
+				elseif suffix == "T" then
+					mult = 1e12
+				end
+
+				return math.floor(num * mult)
+			end
+
+			t14.FormatRJAmount = function(num)
+				local n = tonumber(num) or 0
+
+				local function trimFmt(v, suf)
+					local s = string.format("%.2f", v)
+
+					s = string.gsub(s, "0+$", "")
+					s = string.gsub(s, "%.$", "")
+
+					return s .. suf
+				end
+
+				if n >= 1e12 then
+					return trimFmt(n / 1e12, "t")
+				elseif n >= 1e9 then
+					return trimFmt(n / 1e9, "b")
+				elseif n >= 1e6 then
+					return trimFmt(n / 1e6, "m")
+				elseif n >= 1e3 then
+					return trimFmt(n / 1e3, "k")
+				end
+
+				return tostring(math.floor(n))
+			end
+
+			t14.BuyRoyalJellyDirect = function(amount)
+				local qty = math.floor(tonumber(amount) or 0)
+
+				if qty < 1 then
+					t18.Notify("Buy Royal Jelly", "Invalid amount (must be >= 1)")
+
+					return 0
+				end
+
+				if (t4.bees or 0) < 15 then
+					t18.Notify("Buy Royal Jelly", "Requires at least 15 bees to access Royal Jelly Shop")
+
+					return 0
+				end
+
+				local costHoney = qty * 1000000
+				local curHoney = spilled.LocalPlayer and spilled.LocalPlayer:FindFirstChild("CoreStats") and spilled.LocalPlayer.CoreStats:FindFirstChild("Honey") and spilled.LocalPlayer.CoreStats.Honey.Value or 0
+
+				if curHoney < costHoney then
+					local msg = "Not enough Honey! Need " .. t14.FormatRJAmount(costHoney) .. " (have " .. t14.FormatRJAmount(curHoney) .. ")"
+
+					t7.warn("Buy Royal Jelly: " .. msg)
+					t18.Notify("Buy Royal Jelly", msg)
+
+					return 0
+				end
+
+				local shopPos = Vector3.new(-295, 53, 66)
+				local shopName = "Royal Jelly Shop"
+				local matchedShop = nil
+
+				if workspace:FindFirstChild("Shops") then
+					for _, shop in ipairs(workspace.Shops:GetChildren()) do
+						local items = shop:FindFirstChild("Items")
+						local isRJShop = (items and items:FindFirstChild("RoyalJelly")) or string.find(string.lower(shop.Name), "royal") or string.find(string.lower(shop.Name), "jelly")
+
+						if isRJShop then
+							matchedShop = shop
+							shopName = shop.Name
+
+							local plat = shop:FindFirstChild("Platform") or shop:FindFirstChild("Stand") or shop:FindFirstChildWhichIsA("BasePart", true)
+
+							if plat and plat:IsA("BasePart") then
+								shopPos = plat.Position
+							elseif shop:IsA("Model") then
+								local okPivot, pivot = pcall(function()
+									return shop:GetPivot().Position
+								end)
+
+								if okPivot and pivot then
+									shopPos = pivot
+								end
+							end
+
+							break
+						end
+					end
+				end
+
+				local cacheBefore = t9:Cache()
+				local beforeRJ = (cacheBefore and cacheBefore.Eggs and cacheBefore.Eggs.RoyalJelly) or 0
+
+				t7.log("Buy Royal Jelly: Moving to " .. shopName .. " to buy x" .. tostring(qty))
+				stopMovement()
+				v76(shopPos, "Royal Jelly Shop")
+				task.wait(0.3)
+
+				if matchedShop and t9.Shops then
+					pcall(u15, t9.Shops, spilled.LocalPlayer, matchedShop)
+					task.wait(0.15)
+				end
+
+				t9:Event("ItemPackageEvent", "Purchase", {
+					Category = "Eggs",
+					Type = "RoyalJelly",
+					Amount = qty
+				})
+				task.wait(0.3)
+
+				local cacheAfter = t9:CacheUpdate()
+				local afterRJ = (cacheAfter and cacheAfter.Eggs and cacheAfter.Eggs.RoyalJelly) or beforeRJ
+				local gained = afterRJ - beforeRJ
+
+				if gained > 0 then
+					t7.log("Buy Royal Jelly: Bought x" .. tostring(gained) .. " Royal Jelly")
+					t18.Notify("Buy Royal Jelly", "Bought x" .. tostring(gained) .. " Royal Jelly")
+				else
+					t7.warn("Buy Royal Jelly: Failed / Not enough Honey for x" .. tostring(qty))
+					t18.Notify("Buy Royal Jelly", "Failed / Not enough Honey")
+				end
+
+				return gained
 			end
 
 			t14.RunAutoGiftedHive = function()
@@ -109799,16 +109976,32 @@ do
 							local newType = cell and cell:FindFirstChild("CellType") and cell.CellType.Value or ""
 							local isNewGifted = cell and cell:FindFirstChild("GiftedCell") ~= nil
 
-							if MYTHIC_SET[newType] then
-								t7.log("Auto Gifted Hive: Rolled Mythic", newType, isNewGifted and "(Gifted)" or "(Normal)", "- keeping!")
+							if UNLIMITED_MYTHIC_SET[newType] then
+								t7.log("Auto Gifted Hive: Rolled Unlimited Mythic", newType, isNewGifted and "(Gifted)" or "(Normal)", "- keeping!")
 
 								break
 							end
 
-							if isNewGifted and not scan.inHiveGifted[newType] then
-								t7.log("Auto Gifted Hive: Got new Gifted", newType)
+							if LIMITED_MYTHIC_CAPS[newType] then
+								local cap = t14.GetBeeKeepCap(newType)
 
-								break
+								if (isNewGifted and not scan.inHiveGifted[newType]) or ((scan.beeTotalCount[newType] or 0) < cap) then
+									t7.log("Auto Gifted Hive: Rolled Mythic", newType, isNewGifted and "(Gifted)" or "(Normal)", "(cap " .. tostring(cap) .. ") - keeping!")
+
+									break
+								end
+							elseif isNewGifted then
+								local cap = t14.GetBeeKeepCap(newType)
+
+								if not scan.inHiveGifted[newType] then
+									t7.log("Auto Gifted Hive: Got new Gifted", newType)
+
+									break
+								elseif cap < math.huge and cap > 1 and (scan.giftedCount[newType] or 0) < cap then
+									t7.log("Auto Gifted Hive: Got extra Gifted", newType, "(" .. tostring((scan.giftedCount[newType] or 0) + 1) .. "/" .. tostring(cap) .. ") - keeping!")
+
+									break
+								end
 							end
 						end
 
@@ -109845,8 +110038,7 @@ do
 					t20["Stop Everything"].Set(false)
 				end
 			end
-		end
-		t12.Send = function(p296, p297, p298)
+		end		t12.Send = function(p296, p297, p298)
 			httprequest({
 				Method = "POST",
 				Url = t2.webhook.url,
@@ -111753,8 +111945,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			else
 				t14.start = t14:Fetch()
 			end
-		end
-		v91 = function(p310, p311)
+		end		v91 = function(p310, p311)
 			if (t2.webhook.graph or t2.webhook.dashboard) and t12.hourstart then
 				if p310 and t12.laststatus ~= p310 then
 					t12.graph.status_changes[tostring(os.time() - t12.hourstart)] = p310
@@ -112185,8 +112376,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			end
 
 			return claimed
-		end
-		t26 = {}
+		end		t26 = {}
 		t17:Add("died", v13().Died:Connect(function()
 			t26.field = nil
 		end))
@@ -112435,7 +112625,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			end
 		end
 		u94 = nil
-
 		local t152 = {}
 
 		t27 = {
@@ -114537,7 +114726,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 		return true
 	end
-
 	do
 		v98 = function(p351)
 			local v2015, v2016 = v1172(p351)
@@ -115199,7 +115387,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				end
 			end
 		end
-
 		do
 			local function v2091(p364)
 				v91(3)
@@ -116775,8 +116962,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				end
 			end
 		end
-	end
-	v109 = function()
+	end	v109 = function()
 		local antChallenge = workspace.Toys["Ant Challenge"]
 
 		if antChallenge.Busy.Value then
@@ -118234,7 +118420,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			end
 		end
 	end
-
 	do
 		v114 = function(p385, p386)
 			local v2473 = v113()
@@ -118476,7 +118661,6 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 		return t182 and t182.v
 	end
-
 	do
 		v116 = function()
 			if t2.toys.enabled and t2.memorymatch.night and t4.bees >= 30 and spilled.LocalPlayer.CoreStats.Honey.Value > 5000000 then
@@ -120219,8 +120403,7 @@ do
 				end
 			end
 		end
-	end
-	local function v2711()
+	end	local function v2711()
 		local combat = t2.combat
 		local bees = t4.bees
 
@@ -121409,7 +121592,6 @@ do
 			v2826("Ladybug Bush 2", "Ladybug Bush 3")
 		end
 	end
-
 	v17 = {
 		bond = {
 			10,
@@ -121789,7 +121971,6 @@ do
 			end
 		end
 	}
-
 	local function v2858(p401)
 		local n83 = 0
 		local Dialog = t10.Dialog
@@ -123374,7 +123555,6 @@ do
 	end
 
 	local t208
-
 	t208 = {
 		all = {
 			"Blue Flower Field",
@@ -125101,7 +125281,6 @@ do
 			end
 		end
 	end
-
 	v16 = {
 		default = {
 			{
@@ -126468,7 +126647,6 @@ do
 			return fedAny
 		end
 	}
-
 	local function v3430()
 		if t2.beesmas.roboparty then
 			v3278()
@@ -127012,7 +127190,6 @@ do
 		end
 	end
 end
-
 ScreenGui.Destroying:Connect(function()
 	stopMovement()
 	t17:CancelAll()
@@ -127083,7 +127260,6 @@ t16:Add("antistuck", function()
 		end
 	end
 end)
-
 do
 	local Home = t20.home.AddFolder("Home")
 	local v3489 = Home.AddLabel("Uptime: 00:00:00")
@@ -127565,7 +127741,6 @@ do
 
 	kphoneFolder.Toggle(true, true)
 end
-
 do
 	local v3545 = t9:Cache()
 	local UserId = v3545.UserId
@@ -127903,7 +128078,6 @@ if not t2 then
 end
 
 v51()
-
 local v3621, Puffshrooms, v3623, Badges
 
 do
@@ -128532,7 +128706,6 @@ Badges.AddDropdown("Priority", {
 	"Lowest Level",
 	"Lowest Pollen Needed"
 }, nil, nil, "autofarm", "badgep")
-
 do
 	local combat = t20.combat
 	local Combat = combat.AddFolder("Combat")
@@ -128738,7 +128911,6 @@ do
 		})
 	end
 end
-
 do
 	local quests = t20.quests
 	local Quests = quests.AddFolder("Quests")
@@ -128927,7 +129099,6 @@ do
 	})
 	v3703.Toggle(true, true)
 end
-
 do
 	local planters = t20.planters
 	local Planters = planters.AddFolder("Planters")
@@ -129321,7 +129492,6 @@ do
 	end, 96)
 	v3758.Toggle(true, true)
 end
-
 local toys = t20.toys
 
 do
@@ -130431,10 +130601,257 @@ do
 		t18.Notify("Auto Gifted Hive", "In Hive: " .. scan.haveCount .. "/" .. scan.totalCount .. " | Missing: " .. #scan.missingList .. " | Next: " .. nextText)
 	end, 180)
 
-	GiftedFolder.AddLabel("Protected: Mythics, Events, Unique Gifted, Blue (Bubble/Diamond/Buoyant/Tadpole/Cobalt; Cool<=3; Bumble/Frosty/Bucko/Ninja<=1)")
+	GiftedFolder.AddLabel("Keep: Events, Fuzzy/Buoy/Tad (Unlim)")
+	GiftedFolder.AddLabel("Caps: Spicy/Vec/Pre=1, Bubble=6")
 	GiftedFolder.Toggle(true)
-end
 
+	local BuyRJFolder = gifted.AddFolder("Buy Royal Jelly")
+	local isBuyingRJ = false
+	local lblRJSelected = BuyRJFolder.AddLabel("Selected: 10k (10b Honey)")
+
+	local function refreshRJSelectedLabel()
+		local qty = math.max(1, math.floor(tonumber(t2.hive.buyrjamount) or 10000))
+		local fmtQty = t14.FormatRJAmount and t14.FormatRJAmount(qty) or tostring(qty)
+		local fmtCost = t14.FormatRJAmount and t14.FormatRJAmount(qty * 1000000) or tostring(qty * 1000000)
+
+		lblRJSelected.Text = "Selected: " .. fmtQty .. " (" .. fmtCost .. " Honey)"
+	end
+
+	local function setRJBuyAmount(qty)
+		t2.hive.buyrjamount = qty
+		v32()
+		refreshRJSelectedLabel()
+		t18.Notify("Buy Royal Jelly", "Selected " .. (t14.FormatRJAmount and t14.FormatRJAmount(qty) or tostring(qty)) .. " RJ")
+	end
+
+	BuyRJFolder.AddButton("Set 1k RJ", function()
+		setRJBuyAmount(1000)
+	end, 140)
+	BuyRJFolder.AddButton("Set 10k RJ", function()
+		setRJBuyAmount(10000)
+	end, 140)
+	BuyRJFolder.AddButton("Set 100k RJ", function()
+		setRJBuyAmount(100000)
+	end, 140)
+	BuyRJFolder.AddButton("Set Max RJ", function()
+		local curHoney = spilled.LocalPlayer and spilled.LocalPlayer:FindFirstChild("CoreStats") and spilled.LocalPlayer.CoreStats:FindFirstChild("Honey") and spilled.LocalPlayer.CoreStats.Honey.Value or 0
+		local maxQty = math.floor(curHoney / 1000000)
+
+		if maxQty < 1 then
+			t18.Notify("Buy Royal Jelly", "Not enough Honey for 1 Royal Jelly")
+
+			return
+		end
+
+		setRJBuyAmount(maxQty)
+	end, 140)
+
+	BuyRJFolder.AddTextBox("Custom RJ Amount (e.g. 10k)", function(txt)
+		local parsed = t14.ParseRJAmount and t14.ParseRJAmount(txt)
+
+		if not parsed or parsed < 1 then
+			t18.Notify("Buy Royal Jelly", "Invalid amount (e.g. 10k, 50k, 1m)")
+
+			return
+		end
+
+		setRJBuyAmount(parsed)
+	end, t14.FormatRJAmount and t14.FormatRJAmount(t2.hive.buyrjamount or 10000) or "10k", true, {
+		Size = 200
+	})
+
+	BuyRJFolder.AddButton("Buy Royal Jelly Now", function()
+		if isBuyingRJ then
+			t18.Notify("Buy Royal Jelly", "Already buying Royal Jelly...")
+
+			return
+		end
+
+		isBuyingRJ = true
+		task.spawn(function()
+			local wasStopped = t4.stop
+
+			if not wasStopped and t20["Stop Everything"] then
+				t20["Stop Everything"].Set(true)
+				task.wait(0.15)
+			end
+
+			local okBuy, errBuy = pcall(function()
+				t14.BuyRoyalJellyDirect(t2.hive.buyrjamount or 10000)
+			end)
+
+			if not okBuy then
+				t7.warn("Buy Royal Jelly error:", errBuy)
+			end
+
+			if not wasStopped and t20["Stop Everything"] then
+				t20["Stop Everything"].Set(false)
+			end
+
+			isBuyingRJ = false
+		end)
+	end, 180)
+	refreshRJSelectedLabel()
+	BuyRJFolder.Toggle(true)
+
+	local KeepFolder = gifted.AddFolder("Custom Bee Keep Limits", true)
+
+	if type(t2.hive.giftedkeepcaps) ~= "table" then
+		t2.hive.giftedkeepcaps = {
+			MusicBee = 3,
+			DiamondBee = 4,
+			FrostyBee = 1,
+			BubbleBee = 6
+		}
+	end
+
+	local configurableBees = {
+		"Bomber Bee",
+		"Brave Bee",
+		"Bumble Bee",
+		"Cool Bee",
+		"Hasty Bee",
+		"Looker Bee",
+		"Rad Bee",
+		"Rascal Bee",
+		"Stubborn Bee",
+		"Bubble Bee",
+		"Bucko Bee",
+		"Commander Bee",
+		"Demo Bee",
+		"Exhausted Bee",
+		"Fire Bee",
+		"Frosty Bee",
+		"Honey Bee",
+		"Rage Bee",
+		"Riley Bee",
+		"Shocked Bee",
+		"Baby Bee",
+		"Carpenter Bee",
+		"Demon Bee",
+		"Diamond Bee",
+		"Lion Bee",
+		"Music Bee",
+		"Ninja Bee",
+		"Shy Bee",
+		"Precise Bee",
+		"Spicy Bee",
+		"Vector Bee"
+	}
+
+	local function beeDisplayToKey(label)
+		return (string.gsub(label, " ", ""))
+	end
+
+	local function beeKeyToDisplay(beeKey)
+		return (string.gsub(beeKey, "Bee$", " Bee"))
+	end
+
+	local lblActiveCaps = KeepFolder.AddLabel("Active: Music 3, Diamond 4")
+	local beeSliders = {}
+	local removeCapDropdown = nil
+
+	local function refreshActiveCapsLabel()
+		local parts = {}
+
+		for k, v in pairs(t2.hive.giftedkeepcaps) do
+			if tonumber(v) then
+				table.insert(parts, string.gsub(k, "Bee$", "") .. " " .. tostring(math.floor(tonumber(v))))
+			end
+		end
+
+		table.sort(parts)
+		lblActiveCaps.Text = "Active: " .. (#parts > 0 and table.concat(parts, ", ") or "Defaults")
+	end
+
+	local function ensureBeeSlider(beeKey)
+		local curVal = math.max(1, math.floor(tonumber(t2.hive.giftedkeepcaps[beeKey]) or 1))
+
+		if beeSliders[beeKey] then
+			beeSliders[beeKey].SetVisible(true)
+			beeSliders[beeKey].Set(curVal)
+		else
+			local slider = KeepFolder.AddSlider(beeKeyToDisplay(beeKey) .. " Keep", function(val)
+				local amt = math.max(1, math.floor(tonumber(val) or 1))
+
+				t2.hive.giftedkeepcaps[beeKey] = amt
+				v32()
+				refreshActiveCapsLabel()
+			end, 1, 25, nil, nil, {
+				Left = true
+			})
+
+			slider.Set(curVal)
+			beeSliders[beeKey] = slider
+		end
+
+		KeepFolder.Refresh()
+		refreshActiveCapsLabel()
+	end
+
+	local initialKeys = {}
+	local initialRemoveList = {}
+
+	for k, v in pairs(t2.hive.giftedkeepcaps) do
+		if tonumber(v) then
+			table.insert(initialKeys, k)
+			table.insert(initialRemoveList, beeKeyToDisplay(k))
+		end
+	end
+
+	table.sort(initialKeys)
+	table.sort(initialRemoveList)
+
+	KeepFolder.AddDropdown("Add Bee Keep Limit", configurableBees, nil, function(choice)
+		if not choice then
+			return
+		end
+
+		local beeKey = beeDisplayToKey(choice)
+		local isNew = t2.hive.giftedkeepcaps[beeKey] == nil
+
+		if isNew then
+			t2.hive.giftedkeepcaps[beeKey] = 1
+			v32()
+
+			if removeCapDropdown then
+				removeCapDropdown.Add(choice)
+			end
+		end
+
+		ensureBeeSlider(beeKey)
+	end)
+
+	removeCapDropdown = KeepFolder.AddDropdown("Remove Keep Limit", initialRemoveList, nil, function(choice)
+		if not choice then
+			return
+		end
+
+		local beeKey = beeDisplayToKey(choice)
+
+		if t2.hive.giftedkeepcaps[beeKey] ~= nil then
+			t2.hive.giftedkeepcaps[beeKey] = nil
+			v32()
+
+			if beeSliders[beeKey] then
+				beeSliders[beeKey].SetVisible(false)
+			end
+
+			removeCapDropdown.Remove(choice)
+			removeCapDropdown.SetValue("None")
+			KeepFolder.Refresh()
+			refreshActiveCapsLabel()
+			t18.Notify("Custom Bee Keep Limits", "Removed " .. choice .. " (default)")
+		end
+	end)
+
+	for _, beeKey in ipairs(initialKeys) do
+		ensureBeeSlider(beeKey)
+	end
+
+	refreshActiveCapsLabel()
+	KeepFolder.Toggle(true)
+end
 do
 	local v3842 = t20.rbc.AddFolder("Robo Bear Challenge")
 	local v3843 = t20.rbc.AddFolder("Quest Settings", true)
@@ -130709,7 +131126,6 @@ more accurate dodging]]
 	v3846.AddAmuletModal("Cog Amulet", "rbc")
 	v3846.Toggle(true, true)
 end
-
 do
 	local webhook = t20.webhook
 	local Webhook = webhook.AddFolder("Webhook")
@@ -130946,7 +131362,6 @@ do
 	end, 86)
 	v3860.Toggle(true, true)
 end
-
 do
 	local config = t20.config
 	local Movement = config.AddFolder("Movement")
@@ -131280,7 +131695,6 @@ do
 	})
 	Settings.Toggle(true, true)
 end
-
 do
 	local debug_ = t20.debug
 	local Debug = debug_.AddFolder("Debug")
