@@ -497,6 +497,23 @@ do
 					DiamondBee = 4,
 					FrostyBee = 1,
 					BubbleBee = 6
+				},
+				bluegiftedonly = false,
+				bluekeepcaps = {
+					FrostyBee = 1,
+					BumbleBee = 1,
+					CoolBee = 2,
+					BuckoBee = 1,
+					BubbleBee = 50,
+					BuoyantBee = 50,
+					TadpoleBee = 50,
+					FuzzyBee = 50,
+					DiamondBee = 50,
+					MusicBee = 3,
+					CommanderBee = 1,
+					ShockedBee = 1,
+					NinjaBee = 1,
+					LookerBee = 1
 				}
 			},
 			memorymatch = {
@@ -5663,6 +5680,7 @@ do
 					planters = t18.AddTab("Planters", "rbxassetid://10747362748", true),
 					toys = t18.AddTab("Toys", "rbxassetid://10747361919", true),
 					gifted = t18.AddTab("Gifted", "rbxassetid://10734966248", true),
+					buildblue = t18.AddTab("Build Blue", "rbxassetid://10723346959", true),
 					rbc = t18.AddTab("RBC", "http://www.roblox.com/asset/?id=113324128574355", true),
 					webhook = t18.AddTab("Webhook", "rbxassetid://10723426722", true),
 					config = t18.AddTab("Config", "rbxassetid://10734950309", true),
@@ -6156,18 +6174,43 @@ do
 
 				t17:Add("planters", workspace.Planters.ChildAdded:Connect(function(child)
 					if child.Name == "PlanterBulb" then
-						if child:FindFirstChild("Gui Attach") then
-							local TextLabel = child["Gui Attach"]["Planter Gui"].Bar.TextLabel
+						task.spawn(function()
+							local guiAttach = child:FindFirstChild("Gui Attach") or child:WaitForChild("Gui Attach", 3)
+
+							if not guiAttach or not child.Parent then
+								return
+							end
+
+							local planterGui = guiAttach:FindFirstChild("Planter Gui") or guiAttach:WaitForChild("Planter Gui", 2)
+							local bar = planterGui and planterGui:FindFirstChild("Bar")
+							local TextLabel = bar and bar:FindFirstChild("TextLabel")
+							local fieldObj = v49(child.Position)
+
+							if not TextLabel or not fieldObj then
+								return
+							end
+
+							local pName = string.match(TextLabel.Text, "(.+)%s%(")
+
+							if not pName then
+								return
+							end
+
+							for _, existing in ipairs(t22.planters) do
+								if existing.name == pName or existing.textLabel == TextLabel then
+									return
+								end
+							end
 
 							table.insert(t22.planters, {
-								field = v49(child.Position).Name,
+								field = fieldObj.Name,
 								position = child.Position,
-								name = string.match(TextLabel.Text, "(.+)%s%("),
-								puffshrooms = child.PuffshroomSpores,
-								percent = child.GrowthPercent,
+								name = pName,
+								puffshrooms = child:FindFirstChild("PuffshroomSpores"),
+								percent = child:FindFirstChild("GrowthPercent"),
 								textLabel = TextLabel
 							})
-						end
+						end)
 					end
 				end))
 				t17:Add("planters2", workspace.Planters.ChildRemoved:Connect(function(child)
@@ -110038,6 +110081,300 @@ do
 					t20["Stop Everything"].Set(false)
 				end
 			end
+
+			t14.GetBlueKeepCap = function(beeType, isGifted)
+				if EVENT_SET[beeType] then
+					return math.huge
+				end
+
+				if beeType == "BasicBee" then
+					return isGifted and 1 or 0
+				end
+
+				local caps = t2.hive and t2.hive.bluekeepcaps
+				local v = type(caps) == "table" and tonumber(caps[beeType])
+
+				if not v or v <= 0 then
+					return 0
+				end
+
+				if v >= 50 then
+					return math.huge
+				end
+
+				return math.floor(v)
+			end
+
+			t14.ScanBlueHive = function()
+				local beeTotalCount = {}
+				local giftedCount = {}
+				local occupied = {}
+				local okHc, honeycomb = pcall(function()
+					return t9:Cache("Honeycomb")
+				end)
+
+				if not okHc or type(honeycomb) ~= "table" then
+					honeycomb = {}
+				end
+
+				if not t4.hive and workspace:FindFirstChild("Honeycombs") then
+					for _, h in ipairs(workspace.Honeycombs:GetChildren()) do
+						if h:FindFirstChild("Owner") and h.Owner.Value == spilled.LocalPlayer then
+							t4.hive = h
+
+							break
+						end
+					end
+				end
+
+				if t4.hive and t4.hive:FindFirstChild("Cells") then
+					for _, cell in ipairs(t4.hive.Cells:GetChildren()) do
+						local colStr, rowStr = string.match(cell.Name, "^C(%d+),(%d+)$")
+						local col = tonumber(colStr)
+						local row = tonumber(rowStr)
+
+						if col and row then
+							local cellTypeObj = cell:FindFirstChild("CellType")
+							local beeType = cellTypeObj and cellTypeObj.Value or ""
+
+							if beeType ~= "" and beeType ~= "Empty" then
+								local isGifted = cell:FindFirstChild("GiftedCell") ~= nil
+								local colData = honeycomb["x" .. col]
+								local beeData = colData and colData["y" .. row]
+								local lvl = (type(beeData) == "table" and tonumber(beeData.Lvl)) or 99
+
+								beeTotalCount[beeType] = (beeTotalCount[beeType] or 0) + 1
+
+								if isGifted then
+									giftedCount[beeType] = (giftedCount[beeType] or 0) + 1
+								end
+
+								table.insert(occupied, {
+									col = col,
+									row = row,
+									cell = cell,
+									beeType = beeType,
+									isGifted = isGifted,
+									lvl = lvl
+								})
+							end
+						end
+					end
+				end
+
+				local giftedOnly = t2.hive and t2.hive.bluegiftedonly == true
+				local prio1 = {}
+				local prio2 = {}
+
+				for _, slot in ipairs(occupied) do
+					local bt = slot.beeType
+
+					if not EVENT_SET[bt] then
+						local cap = t14.GetBlueKeepCap(bt, slot.isGifted)
+
+						if cap == 0 then
+							table.insert(prio1, slot)
+						elseif bt == "BasicBee" and slot.isGifted then
+							if (giftedCount[bt] or 0) > 1 then
+								table.insert(prio2, slot)
+							end
+						elseif giftedOnly then
+							if cap < math.huge then
+								if not slot.isGifted or (giftedCount[bt] or 0) > cap then
+									table.insert(prio2, slot)
+								end
+							elseif not UNLIMITED_MYTHIC_SET[bt] and not slot.isGifted then
+								table.insert(prio2, slot)
+							end
+						elseif cap < math.huge and (beeTotalCount[bt] or 0) > cap then
+							table.insert(prio2, slot)
+						end
+					end
+				end
+
+				local function sortNonGiftedLowLvl(a, b)
+					if a.isGifted ~= b.isGifted then
+						return not a.isGifted
+					elseif a.lvl ~= b.lvl then
+						return a.lvl < b.lvl
+					elseif a.row ~= b.row then
+						return a.row < b.row
+					end
+
+					return a.col < b.col
+				end
+
+				table.sort(prio1, sortNonGiftedLowLvl)
+				table.sort(prio2, sortNonGiftedLowLvl)
+
+				local nextSlot = prio1[1] or prio2[1]
+				local totalSlots = #occupied
+				local unwantedCount = #prio1
+				local excessCount = #prio2
+				local readyCount = math.max(0, totalSlots - unwantedCount - excessCount)
+
+				return {
+					totalSlots = totalSlots,
+					readyCount = readyCount,
+					unwantedCount = unwantedCount,
+					excessCount = excessCount,
+					nextSlot = nextSlot,
+					beeTotalCount = beeTotalCount,
+					giftedCount = giftedCount
+				}
+			end
+
+			t14.RunAutoBuildBlueHive = function()
+				local stopReason = nil
+
+				local function updateUI(statusText, scan)
+					if type(t14.UpdateBlueUI) == "function" then
+						pcall(t14.UpdateBlueUI, statusText, scan)
+					end
+				end
+
+				RunService.Heartbeat:Wait()
+				t7.log("Auto Build Blue Hive: Starting...")
+
+				local okRun, errRun = pcall(function()
+					while t16:Get("Auto Build Blue Hive") do
+						local scan = t14.ScanBlueHive()
+
+						updateUI("Scanning...", scan)
+
+						local slot = scan.nextSlot
+
+						if not slot then
+							stopReason = "Blue Hive blueprint complete!"
+
+							break
+						end
+
+						t14.time["Royal Jelly"] = nil
+
+						if not t14:Has({
+							["Royal Jelly"] = 1
+						}) then
+							stopReason = "Out of Royal Jelly"
+
+							break
+						end
+
+						local slotLabel = "C" .. slot.col .. "," .. slot.row .. " (" .. slot.beeType .. (slot.isGifted and " G" or "") .. ")"
+
+						t7.log("Auto Build Blue Hive: Rolling", slotLabel, "| Ready:", scan.readyCount .. "/" .. scan.totalSlots)
+
+						if v34(spilled.LocalPlayer.SpawnPos.Value.Position, true) > 9 then
+							updateUI("Moving to Hive...", scan)
+							v76(spilled.LocalPlayer.SpawnPos.Value.Position, "Hive")
+							task.wait(0.4)
+						end
+
+						updateUI("Rolling " .. slotLabel, scan)
+
+						local outOfRJ = false
+
+						while t16:Get("Auto Build Blue Hive") do
+							t14.time["Royal Jelly"] = nil
+
+							if not t14:Has({
+								["Royal Jelly"] = 1
+							}) then
+								stopReason = "Out of Royal Jelly"
+								outOfRJ = true
+
+								break
+							end
+
+							if v34(spilled.LocalPlayer.SpawnPos.Value.Position, true) > 9 then
+								v76(spilled.LocalPlayer.SpawnPos.Value.Position, "Hive")
+								task.wait(0.4)
+							end
+
+							local rjLeft, okRoll, newHoneycomb, newDiscovered, newEggUses = t9:Event("ConstructHiveCellFromEgg", slot.col, slot.row, "RoyalJelly", 1, false)
+
+							if not okRoll then
+								t7.warn("Auto Build Blue Hive: Failed to roll slot", slot.col .. "," .. slot.row)
+								task.wait(0.5)
+
+								break
+							end
+
+							t9:CacheSet({
+								"Eggs",
+								"RoyalJelly"
+							}, rjLeft)
+							t9:CacheSet("Honeycomb", newHoneycomb)
+							t9:CacheSet("DiscoveredBees", newDiscovered)
+							t9:CacheSet({
+								"Totals",
+								"EggUses"
+							}, newEggUses)
+							task.wait(0.35)
+
+							local cell = slot.cell
+							local newType = cell and cell:FindFirstChild("CellType") and cell.CellType.Value or ""
+							local isNewGifted = cell and cell:FindFirstChild("GiftedCell") ~= nil
+							local cap = t14.GetBlueKeepCap(newType, isNewGifted)
+							local otherTotal = (scan.beeTotalCount[newType] or 0) - (slot.beeType == newType and 1 or 0)
+							local otherGifted = (scan.giftedCount[newType] or 0) - ((slot.beeType == newType and slot.isGifted) and 1 or 0)
+							local giftedOnly = t2.hive and t2.hive.bluegiftedonly == true
+							local keepIt = false
+
+							if UNLIMITED_MYTHIC_SET[newType] and cap == math.huge then
+								keepIt = true
+							elseif cap == math.huge and (not giftedOnly or isNewGifted) then
+								keepIt = true
+							elseif cap > 0 and cap < math.huge then
+								if giftedOnly then
+									if isNewGifted and otherGifted < cap then
+										keepIt = true
+									end
+								elseif otherTotal < cap then
+									keepIt = true
+								end
+							end
+
+							if keepIt then
+								t7.log("Auto Build Blue Hive: Kept", newType, isNewGifted and "(Gifted)" or "(Normal)", "at C" .. slot.col .. "," .. slot.row)
+
+								break
+							end
+						end
+
+						if outOfRJ then
+							break
+						end
+					end
+				end)
+
+				if not okRun and errRun ~= "return" then
+					t7.warn("Auto Build Blue Hive error:", errRun)
+					stopReason = stopReason or ("Error: " .. tostring(errRun))
+				end
+
+				local finalScan = nil
+
+				pcall(function()
+					finalScan = t14.ScanBlueHive()
+				end)
+				updateUI(stopReason or "Idle", finalScan)
+
+				if stopReason then
+					t7.log("Auto Build Blue Hive stopped:", stopReason)
+					t18.Notify("Auto Build Blue Hive", stopReason)
+				end
+
+				t16.list["Auto Build Blue Hive"] = nil
+
+				if t20["Auto Build Blue Hive"] then
+					t20["Auto Build Blue Hive"].Set(false)
+				end
+
+				if t20["Stop Everything"] then
+					t20["Stop Everything"].Set(false)
+				end
+			end
 		end		t12.Send = function(p296, p297, p298)
 			httprequest({
 				Method = "POST",
@@ -115388,6 +115725,20 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			end
 		end
 		do
+			local function countPlantedPlanters()
+				local localCount = 0
+				local ok, localPlanters = pcall(debug.getupvalue, t9.LocalPlanters, 1)
+
+				if ok and type(localPlanters) == "table" then
+					for _, v1 in pairs(localPlanters) do
+						if type(v1) == "table" and v1.IsMine == true then
+							localCount += 1
+						end
+					end
+				end
+
+				return math.max(#t22.planters, localCount)
+			end
 			local function v2091(p364)
 				v91(3)
 				t7.log("Harvesting", p364.name, "in", p364.field)
@@ -115440,6 +115791,10 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				}, p364.name == "The Planter Of Plenty" and 50 or 40, 4)
 			end
 			local function v2099(p365, p366, p367)
+				if countPlantedPlanters() >= 3 then
+					return
+				end
+
 				if not t14.time[p365] or os.clock() - t14.time[p365] > 30 then
 					v91(3)
 					t7.log("Planting", p365, "in", p366, p367 and "(" .. p367 .. ")" or "")
@@ -116080,7 +116435,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 					end
 				end
 
-				if #t22.planters < 3 and not t14.planters then
+				if countPlantedPlanters() < 3 and not t14.planters then
 					local v2201 = t14:Fetch()
 
 					if not v2201 then
@@ -116102,13 +116457,13 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 					t14.planters = planters
 				end
 
-				if #t22.planters < 3 then
+				if countPlantedPlanters() < 3 then
 					if t2.planters.rewards.enabled then
 						local rewards = t2.planters.rewards
 
 						if rewards.swirledwax and rewards.swirledwaxp then
 							for k in pairs(rewards.swirledwaxp) do
-								if #t22.planters > 2 then
+								if countPlantedPlanters() > 2 then
 									break
 								end
 
@@ -116126,7 +116481,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 
 						if rewards.causticwax and rewards.causticwaxp then
 							for k in pairs(rewards.causticwaxp) do
-								if #t22.planters > 2 then
+								if countPlantedPlanters() > 2 then
 									break
 								end
 
@@ -116142,7 +116497,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 							end
 						end
 
-						if rewards.smoothie and #t22.planters < 3 and not v106("The Planter Of Plenty") and t14.planters["The Planter Of Plenty"] then
+						if rewards.smoothie and countPlantedPlanters() < 3 and not v106("The Planter Of Plenty") and t14.planters["The Planter Of Plenty"] then
 							v2099("The Planter Of Plenty", "Bamboo Field", "super smoothie monthly")
 						end
 					end
@@ -116344,7 +116699,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 						end
 
 						for _, v1 in ipairs(t11.data) do
-							if #t22.planters > 2 then
+							if countPlantedPlanters() > 2 then
 								return
 							end
 
@@ -116513,7 +116868,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 						end
 
 						for _, v1 in ipairs(t11.data) do
-							if #t22.planters > 2 then
+							if countPlantedPlanters() > 2 then
 								return
 							end
 
@@ -116598,7 +116953,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 						local exitTo2
 
 						repeat
-							if not (n66 < 4) or not (#t22.planters < 3) then
+							if not (n66 < 4) or not (countPlantedPlanters() < 3) then
 								exitTo = 1
 
 								break
@@ -116682,7 +117037,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 							exitTo2 = nil
 
 							for _, v1 in ipairs(t175) do
-								if #t22.planters > 2 then
+								if countPlantedPlanters() > 2 then
 									exitTo2 = 1
 
 									break
@@ -116731,14 +117086,14 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 						end
 					end
 
-					if t2.planters.method == "Cycles" and (lastcycle or #t22.planters < 3) then
+					if t2.planters.method == "Cycles" and (lastcycle or countPlantedPlanters() < 3) then
 						local cycles = t2.planters.cycles
 						local v2296 = lastcycle and cycles["cycle" .. lastcycle] or cycles["cycle" .. cycles.lastcycle]
 
 						for i = 1, 3 do
 							local v2298 = v2296["planter" .. i]
 
-							if v2298.planter ~= "None" and #t22.planters < 3 and not v106(v2298.planter) and t14.planters[v2298.planter] then
+							if v2298.planter ~= "None" and countPlantedPlanters() < 3 and not v106(v2298.planter) and t14.planters[v2298.planter] then
 								local field = v2298.field
 								local v2300
 
@@ -116766,7 +117121,7 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 						for i = 1, 3 do
 							local v2304 = t2.planters.manual["planter" .. i]
 
-							if v2304.plant and #t22.planters < 3 and not v106(v2304.planter) and t14.planters[v2304.planter] then
+							if v2304.plant and countPlantedPlanters() < 3 and not v106(v2304.planter) and t14.planters[v2304.planter] then
 								local field1 = v2304.field1
 								local v2306
 
@@ -127453,7 +127808,8 @@ do
 				"Mutations",
 				"Royal Jelly",
 				"Gifted Basic",
-				"Gifted Hive"
+				"Gifted Hive",
+				"Build Blue Hive"
 			}) do
 				if not t16:Get("Auto " .. v1) then
 					continue
@@ -130299,7 +130655,8 @@ t20["Auto Moon Amulet"] = v3825.AddSwitch("Auto Moon Amulet", function(p453)
 			"Mutations",
 			"Royal Jelly",
 			"Gifted Basic",
-			"Gifted Hive"
+			"Gifted Hive",
+			"Build Blue Hive"
 		}) do
 			if not t16:Get("Auto " .. v1) then
 				continue
@@ -130335,7 +130692,8 @@ t20["Auto Star Amulet"] = v3828.AddSwitch("Auto Star Amulet", function(p454)
 			"Mutations",
 			"Royal Jelly",
 			"Gifted Basic",
-			"Gifted Hive"
+			"Gifted Hive",
+			"Build Blue Hive"
 		}) do
 			if not t16:Get("Auto " .. v1) then
 				continue
@@ -130414,7 +130772,8 @@ do
 				"Star Amulet",
 				"Mutations",
 				"Gifted Basic",
-				"Gifted Hive"
+				"Gifted Hive",
+				"Build Blue Hive"
 			}) do
 				if not t16:Get("Auto " .. v1) then
 					continue
@@ -130458,7 +130817,8 @@ do
 				"Star Amulet",
 				"Mutations",
 				"Royal Jelly",
-				"Gifted Hive"
+				"Gifted Hive",
+				"Build Blue Hive"
 			}) do
 				if not t16:Get("Auto " .. v1) then
 					continue
@@ -130489,7 +130849,8 @@ do
 				"Star Amulet",
 				"Royal Jelly",
 				"Gifted Basic",
-				"Gifted Hive"
+				"Gifted Hive",
+				"Build Blue Hive"
 			}) do
 				if not t16:Get("Auto " .. v1) then
 					continue
@@ -130716,7 +131077,8 @@ do
 				"Star Amulet",
 				"Mutations",
 				"Royal Jelly",
-				"Gifted Basic"
+				"Gifted Basic",
+				"Build Blue Hive"
 			}) do
 				if not t16:Get("Auto " .. v1) then
 					continue
@@ -131007,6 +131369,297 @@ do
 
 	refreshActiveCapsLabel()
 	KeepFolder.Toggle(true)
+end
+
+do
+	local buildblue = t20.buildblue
+	local BlueFolder = buildblue.AddFolder("Auto Build Blue Hive")
+	local lblBlueStatus = BlueFolder.AddLabel("Status: Idle")
+	local lblBlueReady = BlueFolder.AddLabel("Ready: ? / ?")
+	local lblBlueNext = BlueFolder.AddLabel("Next Roll: None")
+	local lblBlueRem = BlueFolder.AddLabel("Remaining: Click Scan")
+
+	t14.UpdateBlueUI = function(statusText, scan)
+		if statusText then
+			lblBlueStatus.Text = "Status: " .. tostring(statusText)
+		end
+
+		if scan then
+			lblBlueReady.Text = "Ready: " .. tostring(scan.readyCount) .. " / " .. tostring(scan.totalSlots)
+
+			if scan.nextSlot then
+				local s = scan.nextSlot
+				local tag = s.isGifted and "G" or "N"
+
+				lblBlueNext.Text = "Next: C" .. s.col .. "," .. s.row .. " " .. string.gsub(s.beeType, "Bee$", "") .. " (" .. tag .. ")"
+			else
+				lblBlueNext.Text = "Next Roll: None (Complete!)"
+			end
+
+			lblBlueRem.Text = "Unwanted: " .. tostring(scan.unwantedCount) .. " | Excess: " .. tostring(scan.excessCount)
+		end
+	end
+
+	t20["Auto Build Blue Hive"] = BlueFolder.AddSwitch("Auto Build Blue Hive", function(enabled)
+		if not enabled or t16:Get("Auto Build Blue Hive") then
+			if not enabled and t16:Get("Auto Build Blue Hive") then
+				t16:Cancel("Auto Build Blue Hive")
+				stopMovement()
+				t14.UpdateBlueUI("Stopped", nil)
+				t20["Stop Everything"].Set(false)
+			end
+		else
+			for _, v1 in ipairs({
+				"Moon Amulet",
+				"Star Amulet",
+				"Mutations",
+				"Royal Jelly",
+				"Gifted Basic",
+				"Gifted Hive"
+			}) do
+				if not t16:Get("Auto " .. v1) then
+					continue
+				end
+
+				t18.Notify("Warning", "Auto " .. v1 .. " is still running")
+				t20["Auto Build Blue Hive"].Set(false)
+
+				return
+			end
+
+			t16:Add("Auto Build Blue Hive", t14.RunAutoBuildBlueHive)
+			t20["Stop Everything"].Set(true)
+		end
+	end, nil, nil, {
+		Tooltip = "Standalone: pauses Autofarm and rolls Royal Jelly to build your Blue Hive blueprint"
+	})
+
+	BlueFolder.AddSwitch("Keep Only Gifted", nil, "hive", "bluegiftedonly", {
+		Tooltip = "When ON, only keeps Gifted copies of Blue Hive bees\n(Fuzzy/Buoyant/Tadpole Mythics are still always kept)"
+	})
+
+	BlueFolder.AddButton("Scan Blue Hive", function()
+		local okScan, scan = pcall(t14.ScanBlueHive)
+
+		if not okScan or not scan then
+			t18.Notify("Auto Build Blue Hive", "Scan failed (Hive not claimed?)")
+
+			return
+		end
+
+		t14.UpdateBlueUI("Scanned", scan)
+
+		local nextText = scan.nextSlot and ("C" .. scan.nextSlot.col .. "," .. scan.nextSlot.row .. " " .. scan.nextSlot.beeType) or "None"
+
+		t7.log("Auto Build Blue Hive: Ready", scan.readyCount .. "/" .. scan.totalSlots, "| Unwanted:", scan.unwantedCount, "| Excess:", scan.excessCount, "| Next:", nextText)
+		t18.Notify("Auto Build Blue Hive", "Ready: " .. scan.readyCount .. "/" .. scan.totalSlots .. " | Rem: " .. (scan.unwantedCount + scan.excessCount))
+	end, 180)
+
+	BlueFolder.AddLabel("Protected: Events, Gifted Basic")
+	BlueFolder.AddLabel("Slider 50 = Unlimited | Missing = 0")
+	BlueFolder.Toggle(true)
+
+	local BlueKeepFolder = buildblue.AddFolder("Blue Hive Keep Limits", true)
+	local DEFAULT_BLUE_CAPS = {
+		FrostyBee = 1,
+		BumbleBee = 1,
+		CoolBee = 2,
+		BuckoBee = 1,
+		BubbleBee = 50,
+		BuoyantBee = 50,
+		TadpoleBee = 50,
+		FuzzyBee = 50,
+		DiamondBee = 50,
+		MusicBee = 3,
+		CommanderBee = 1,
+		ShockedBee = 1,
+		NinjaBee = 1,
+		LookerBee = 1
+	}
+
+	if type(t2.hive.bluekeepcaps) ~= "table" then
+		t2.hive.bluekeepcaps = {}
+
+		for k, v in pairs(DEFAULT_BLUE_CAPS) do
+			t2.hive.bluekeepcaps[k] = v
+		end
+	end
+
+	local allRollableBees = {
+		"Bomber Bee",
+		"Brave Bee",
+		"Bumble Bee",
+		"Cool Bee",
+		"Hasty Bee",
+		"Looker Bee",
+		"Rad Bee",
+		"Rascal Bee",
+		"Stubborn Bee",
+		"Bubble Bee",
+		"Bucko Bee",
+		"Commander Bee",
+		"Demo Bee",
+		"Exhausted Bee",
+		"Fire Bee",
+		"Frosty Bee",
+		"Honey Bee",
+		"Rage Bee",
+		"Riley Bee",
+		"Shocked Bee",
+		"Baby Bee",
+		"Carpenter Bee",
+		"Demon Bee",
+		"Diamond Bee",
+		"Lion Bee",
+		"Music Bee",
+		"Ninja Bee",
+		"Shy Bee",
+		"Buoyant Bee",
+		"Fuzzy Bee",
+		"Precise Bee",
+		"Spicy Bee",
+		"Tadpole Bee",
+		"Vector Bee"
+	}
+
+	local function blueDisplayToKey(label)
+		return (string.gsub(label, " ", ""))
+	end
+
+	local function blueKeyToDisplay(beeKey)
+		return (string.gsub(beeKey, "Bee$", " Bee"))
+	end
+
+	local blueSliders = {}
+	local blueRemoveDropdown = nil
+
+	local function ensureBlueSlider(beeKey)
+		local curVal = math.clamp(math.floor(tonumber(t2.hive.bluekeepcaps[beeKey]) or 1), 0, 50)
+
+		if blueSliders[beeKey] then
+			blueSliders[beeKey].SetVisible(true)
+			blueSliders[beeKey].Set(curVal)
+		else
+			local slider = BlueKeepFolder.AddSlider(blueKeyToDisplay(beeKey), function(val)
+				local amt = math.clamp(math.floor(tonumber(val) or 0), 0, 50)
+
+				t2.hive.bluekeepcaps[beeKey] = amt
+				v32()
+			end, 0, 50, nil, nil, {
+				Left = true
+			})
+
+			slider.Set(curVal)
+			blueSliders[beeKey] = slider
+		end
+
+		BlueKeepFolder.Refresh()
+	end
+
+	local initBlueKeys = {}
+	local initBlueRemove = {}
+
+	for k, v in pairs(t2.hive.bluekeepcaps) do
+		if tonumber(v) then
+			table.insert(initBlueKeys, k)
+			table.insert(initBlueRemove, blueKeyToDisplay(k))
+		end
+	end
+
+	table.sort(initBlueKeys)
+	table.sort(initBlueRemove)
+
+	BlueKeepFolder.AddDropdown("Add Bee To Blue Hive", allRollableBees, nil, function(choice)
+		if not choice then
+			return
+		end
+
+		local beeKey = blueDisplayToKey(choice)
+		local isNew = t2.hive.bluekeepcaps[beeKey] == nil
+
+		if isNew then
+			t2.hive.bluekeepcaps[beeKey] = 1
+			v32()
+
+			if blueRemoveDropdown then
+				blueRemoveDropdown.Add(choice)
+			end
+		end
+
+		ensureBlueSlider(beeKey)
+	end)
+
+	blueRemoveDropdown = BlueKeepFolder.AddDropdown("Remove Bee (Set 0)", initBlueRemove, nil, function(choice)
+		if not choice then
+			return
+		end
+
+		local beeKey = blueDisplayToKey(choice)
+
+		if t2.hive.bluekeepcaps[beeKey] ~= nil then
+			t2.hive.bluekeepcaps[beeKey] = nil
+			v32()
+
+			if blueSliders[beeKey] then
+				blueSliders[beeKey].SetVisible(false)
+			end
+
+			blueRemoveDropdown.Remove(choice)
+			blueRemoveDropdown.SetValue("None")
+			BlueKeepFolder.Refresh()
+			t18.Notify("Blue Hive Keep Limits", "Removed " .. choice .. " (cap 0)")
+		end
+	end)
+
+	BlueKeepFolder.AddButton("Reset Blue Defaults", function()
+		local prevKeys = {}
+
+		for k in pairs(t2.hive.bluekeepcaps) do
+			prevKeys[k] = true
+		end
+
+		t2.hive.bluekeepcaps = {}
+
+		for k, v in pairs(DEFAULT_BLUE_CAPS) do
+			t2.hive.bluekeepcaps[k] = v
+		end
+
+		for k, slider in pairs(blueSliders) do
+			if DEFAULT_BLUE_CAPS[k] == nil then
+				slider.SetVisible(false)
+
+				if blueRemoveDropdown then
+					blueRemoveDropdown.Remove(blueKeyToDisplay(k))
+				end
+			end
+		end
+
+		local defKeys = {}
+
+		for k in pairs(DEFAULT_BLUE_CAPS) do
+			table.insert(defKeys, k)
+		end
+
+		table.sort(defKeys)
+
+		for _, k in ipairs(defKeys) do
+			if not prevKeys[k] and blueRemoveDropdown then
+				blueRemoveDropdown.Add(blueKeyToDisplay(k))
+			end
+
+			ensureBlueSlider(k)
+		end
+
+		v32()
+		BlueKeepFolder.Refresh()
+		t18.Notify("Blue Hive Keep Limits", "Reset to 14 Blue Hive defaults")
+	end, 180)
+
+	for _, beeKey in ipairs(initBlueKeys) do
+		ensureBlueSlider(beeKey)
+	end
+
+	BlueKeepFolder.Toggle(true)
 end
 do
 	local v3842 = t20.rbc.AddFolder("Robo Bear Challenge")
@@ -132793,6 +133446,7 @@ Are you sure you want to enable it?]])
 		MonsterSpawners = true,
 		NPCBees = true,
 		Particles = true,
+		Planters = true,
 		Collectibles = true,
 		TreasureCollectibles = true,
 		HiddenStickers = true,
