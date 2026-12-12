@@ -126445,7 +126445,6 @@ do
 			}
 			local meta = foodMeta[foodName] or foodMeta.Treat
 			local eggKey = meta.key
-			local bondPerItem = meta.bond
 			local cache = t9:Cache()
 
 			if not cache or not cache.Honeycomb then
@@ -126453,6 +126452,153 @@ do
 
 				return false
 			end
+
+			local function getBondFromTreatsMultiplier(c)
+				local mods = c and c.ModifierCaches and c.ModifierCaches.Value
+
+				if type(mods) ~= "table" then
+					local okMod, m = pcall(function()
+						return t9:Cache({
+							"ModifierCaches",
+							"Value"
+						})
+					end)
+
+					if okMod and type(m) == "table" then
+						mods = m
+					end
+				end
+
+				if type(mods) == "table" then
+					for _, modKey in ipairs({
+						"BondFromTreats",
+						"TreatBond",
+						"BeeBondFromTreats",
+						"BondPerTreat"
+					}) do
+						local entry = mods[modKey]
+						local val = type(entry) == "table" and entry._ or entry
+
+						if type(val) == "number" then
+							if val > 1 then
+								return val
+							elseif val > 0 and val < 1 then
+								return 1 + val
+							end
+						end
+					end
+				end
+
+				local mult = 1
+				local hasGiftedPuppy = false
+
+				if type(c.Honeycomb) == "table" then
+					for _, colData in pairs(c.Honeycomb) do
+						if type(colData) == "table" then
+							for _, bee in pairs(colData) do
+								if type(bee) == "table" then
+									local bt = bee.T or bee.Type
+
+									if bt == "PuppyBee" then
+										local isGifted = bee.G == true or bee.Gifted == true
+
+										if not isGifted and type(bee.Traits) == "table" then
+											for tk, tv in pairs(bee.Traits) do
+												if tk == "Gifted" or tv == "Gifted" then
+													isGifted = true
+
+													break
+												end
+											end
+										end
+
+										if isGifted then
+											hasGiftedPuppy = true
+
+											break
+										end
+									end
+								end
+							end
+						end
+
+						if hasGiftedPuppy then
+							break
+						end
+					end
+				end
+
+				if not hasGiftedPuppy and t4.hive and t4.hive:FindFirstChild("Cells") then
+					for _, cell in ipairs(t4.hive.Cells:GetChildren()) do
+						local ct = cell:FindFirstChild("CellType")
+
+						if ct and ct.Value == "PuppyBee" and cell:FindFirstChild("GiftedCell") then
+							hasGiftedPuppy = true
+
+							break
+						end
+					end
+				end
+
+				if hasGiftedPuppy then
+					mult += 0.2
+				end
+
+				local visited = {}
+				local amuletBonus = 0
+
+				local function scanAmulets(tbl)
+					if type(tbl) ~= "table" or visited[tbl] then
+						return
+					end
+
+					visited[tbl] = true
+
+					for k, v in pairs(tbl) do
+						if type(k) == "string" then
+							local lk = string.lower(k)
+
+							if string.find(lk, "bondfromtreats", 1, true) or string.find(lk, "bond from treats", 1, true) then
+								local num = type(v) == "table" and v._ or v
+
+								if type(num) == "number" then
+									if num > 0 and num <= 1 then
+										amuletBonus += num
+									elseif num > 1 and num <= 100 then
+										amuletBonus += num / 100
+									end
+								end
+							elseif type(v) == "table" then
+								scanAmulets(v)
+							end
+						elseif type(v) == "table" then
+							scanAmulets(v)
+						end
+					end
+				end
+
+				if type(c.Amulets) == "table" then
+					if type(c.Amulets.Moon) == "table" then
+						scanAmulets(c.Amulets.Moon)
+					elseif type(c.Amulets["Moon Amulet"]) == "table" then
+						scanAmulets(c.Amulets["Moon Amulet"])
+					else
+						scanAmulets(c.Amulets)
+					end
+				end
+
+				if amuletBonus == 0 and type(c.EquippedAmulets) == "table" then
+					scanAmulets(c.EquippedAmulets)
+				end
+
+				mult += amuletBonus
+
+				return mult
+			end
+
+			local bondMult = getBondFromTreatsMultiplier(cache)
+			local bondPerItem = meta.bond * bondMult
+			local loggedBond = false
 
 			local initialHave = cache.Eggs and cache.Eggs[eggKey] or 0
 
@@ -126580,6 +126726,11 @@ do
 							end
 						end
 
+						if not loggedBond then
+							loggedBond = true
+							t7.log(string.format("Auto Feed All: Bond +%d%% (%.1f bond/%s)", math.round((bondMult - 1) * 100), bondPerItem, foodName))
+						end
+
 						t7.log("Auto Feed All: Buying x" .. buyAmt, "Treats (full level batch)")
 						v76(treatPos, "Treat Shop")
 						task.wait(0.25)
@@ -126613,6 +126764,11 @@ do
 				if v34(spilled.LocalPlayer.SpawnPos.Value.Position, true) > 9 then
 					v76(spilled.LocalPlayer.SpawnPos.Value.Position, "Hive")
 					task.wait(0.4)
+				end
+
+				if not loggedBond then
+					loggedBond = true
+					t7.log(string.format("Auto Feed All: Bond +%d%% (%.1f bond/%s)", math.round((bondMult - 1) * 100), bondPerItem, foodName))
 				end
 
 				t7.log("Auto Feed All: Feeding x" .. neededCount, foodName, "to Lv." .. bestBee.Lvl, "bee at", bestBee.Col .. ",", bestBee.Row)
