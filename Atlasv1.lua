@@ -127023,134 +127023,185 @@ do
 			local fedAny = false
 			local plannedPurchase = false
 			local activeBatchLvl = nil
+			local failCount = 0
+			local lockedFastTween = false
+			local prevStopFast = t4.stopfasttween
 
-			while t2.hive.autofeedall and not t4.stop do
-				local Honeycomb = cache.Honeycomb
-				local bestBee = nil
+			local okFeedLoop, errFeedLoop = pcall(function()
+				while t2.hive.autofeedall and not t4.stop do
+					local Honeycomb = cache.Honeycomb
+					local bestBee = nil
 
-				for col, colData in pairs(Honeycomb) do
-					for row, bee in pairs(colData) do
-						local lvl = bee.Lvl
+					for col, colData in pairs(Honeycomb) do
+						for row, bee in pairs(colData) do
+							local lvl = bee.Lvl
 
-						if lvl and lvl < targetLevel and v17.bond[lvl] then
-							local neededBond = math.max(1, v17.bond[lvl] - (bee.Bond or 0))
+							if lvl and lvl < targetLevel and v17.bond[lvl] then
+								local neededBond = math.max(1, v17.bond[lvl] - (bee.Bond or 0))
 
-							if not bestBee or lvl < bestBee.Lvl or lvl == bestBee.Lvl and neededBond < bestBee.Needed then
-								bestBee = {
-									Col = col,
-									Row = row,
-									Lvl = lvl,
-									Needed = neededBond
-								}
-							end
-						end
-					end
-				end
-
-				if not bestBee then
-					break
-				end
-
-				local neededCount = math.max(1, math.ceil(bestBee.Needed / bondPerItem))
-				local haveCount = cache.Eggs and cache.Eggs[eggKey] or 0
-
-				if not plannedPurchase and foodName == "Treat" and t2.hive.feedallbuytreats then
-					plannedPurchase = true
-					local buyAmt, canUpgradeFullLevel = planTreatPurchase(Honeycomb, haveCount, spilled.LocalPlayer.CoreStats.Honey.Value)
-
-					if not canUpgradeFullLevel then
-						break
-					end
-
-					if buyAmt > 0 then
-						local treatPos = t15.BasicShop
-
-						for _, shop in ipairs(workspace.Shops:GetChildren()) do
-							local itemsFolder = shop:FindFirstChild("Items")
-
-							if itemsFolder and itemsFolder:FindFirstChild("Treat") then
-								local plat = shop:FindFirstChild("Platform") or itemsFolder:FindFirstChild("Treat")
-
-								if plat and plat:IsA("BasePart") then
-									treatPos = plat.Position
-								elseif plat and plat:IsA("Model") then
-									treatPos = plat:GetPivot().Position
+								if not bestBee or lvl < bestBee.Lvl or lvl == bestBee.Lvl and neededBond < bestBee.Needed then
+									bestBee = {
+										Col = col,
+										Row = row,
+										Lvl = lvl,
+										Needed = neededBond
+									}
 								end
-
-								break
 							end
 						end
-
-						if not loggedBond then
-							loggedBond = true
-							t7.log(string.format("Auto Feed All: Bond +%d%% (%.1f bond/%s)", math.round((bondMult - 1) * 100), bondPerItem, foodName))
-						end
-
-						t7.log("Auto Feed All: Buying x" .. buyAmt, "Treats (full level batch)")
-						v76(treatPos, "Treat Shop")
-						task.wait(0.25)
-
-						if t9:Event("ItemPackageEvent", "Purchase", {
-							Category = "Eggs",
-							Type = "Treat",
-							Amount = buyAmt
-						}) then
-							task.wait(0.2)
-							cache = t9:CacheUpdate()
-							haveCount = cache.Eggs and cache.Eggs[eggKey] or 0
-						end
 					end
-				end
 
-				if activeBatchLvl ~= bestBee.Lvl then
-					local _, batchCost = getMinLevelBatchCost(Honeycomb)
+					if not bestBee then
+						if activeBatchLvl then
+							t7.log("Auto Feed All: Finished upgrading full Lv." .. tostring(activeBatchLvl) .. " hive batch!")
+							activeBatchLvl = nil
+						end
 
-					if haveCount < batchCost then
 						break
 					end
 
-					activeBatchLvl = bestBee.Lvl
+					if activeBatchLvl and bestBee.Lvl > activeBatchLvl then
+						t7.log("Auto Feed All: Finished upgrading full Lv." .. tostring(activeBatchLvl) .. " hive batch!")
+						activeBatchLvl = nil
+					end
+
+					local neededCount = math.max(1, math.ceil(bestBee.Needed / bondPerItem))
+					local haveCount = cache.Eggs and cache.Eggs[eggKey] or 0
+
+					if not plannedPurchase and foodName == "Treat" and t2.hive.feedallbuytreats then
+						plannedPurchase = true
+						local buyAmt, canUpgradeFullLevel = planTreatPurchase(Honeycomb, haveCount, spilled.LocalPlayer.CoreStats.Honey.Value)
+
+						if not canUpgradeFullLevel then
+							break
+						end
+
+						if buyAmt > 0 then
+							if not lockedFastTween then
+								prevStopFast = t4.stopfasttween
+								t4.stopfasttween = true
+								lockedFastTween = true
+							end
+
+							local treatPos = t15.BasicShop
+
+							for _, shop in ipairs(workspace.Shops:GetChildren()) do
+								local itemsFolder = shop:FindFirstChild("Items")
+
+								if itemsFolder and itemsFolder:FindFirstChild("Treat") then
+									local plat = shop:FindFirstChild("Platform") or itemsFolder:FindFirstChild("Treat")
+
+									if plat and plat:IsA("BasePart") then
+										treatPos = plat.Position
+									elseif plat and plat:IsA("Model") then
+										treatPos = plat:GetPivot().Position
+									end
+
+									break
+								end
+							end
+
+							if not loggedBond then
+								loggedBond = true
+								t7.log(string.format("Auto Feed All: Bond +%d%% (%.1f bond/%s)", math.round((bondMult - 1) * 100), bondPerItem, foodName))
+							end
+
+							t7.log("Auto Feed All: Buying x" .. buyAmt, "Treats (full level batch)")
+							v76(treatPos, "Treat Shop")
+							task.wait(0.25)
+
+							if t9:Event("ItemPackageEvent", "Purchase", {
+								Category = "Eggs",
+								Type = "Treat",
+								Amount = buyAmt
+							}) then
+								task.wait(0.25)
+								cache = t9:CacheUpdate()
+								haveCount = cache.Eggs and cache.Eggs[eggKey] or 0
+							end
+						end
+					end
+
+					if activeBatchLvl ~= bestBee.Lvl then
+						local _, batchCost = getMinLevelBatchCost(Honeycomb)
+
+						if haveCount < batchCost then
+							break
+						end
+
+						activeBatchLvl = bestBee.Lvl
+					end
+
+					if haveCount < neededCount then
+						break
+					end
+
+					if not lockedFastTween then
+						prevStopFast = t4.stopfasttween
+						t4.stopfasttween = true
+						lockedFastTween = true
+					end
+
+					if v34(spilled.LocalPlayer.SpawnPos.Value.Position, true) > 9 then
+						v76(spilled.LocalPlayer.SpawnPos.Value.Position, "Hive")
+						task.wait(0.4)
+					end
+
+					if not loggedBond then
+						loggedBond = true
+						t7.log(string.format("Auto Feed All: Bond +%d%% (%.1f bond/%s)", math.round((bondMult - 1) * 100), bondPerItem, foodName))
+					end
+
+					t7.log("Auto Feed All: Feeding x" .. neededCount, foodName, "to Lv." .. bestBee.Lvl, "bee at", bestBee.Col .. ",", bestBee.Row)
+
+					local colNum = tonumber(string.sub(bestBee.Col, 2))
+					local rowNum = tonumber(string.sub(bestBee.Row, 2))
+					local remainEggs, okFeed, newHive, newDisc, newUses = t9:Event("ConstructHiveCellFromEgg", colNum, rowNum, eggKey, neededCount, false)
+
+					if okFeed then
+						failCount = 0
+						t9:CacheSet({
+							"Eggs",
+							eggKey
+						}, remainEggs)
+						t9:CacheSet("Honeycomb", newHive)
+						t9:CacheSet("DiscoveredBees", newDisc)
+						t9:CacheSet({
+							"Totals",
+							"EggUses"
+						}, newUses)
+						cache = t9:Cache()
+						fedAny = true
+						task.wait(0.30)
+					else
+						failCount += 1
+
+						if failCount <= 3 then
+							t7.warn("Auto Feed All: Feed debounce at", bestBee.Col .. ",", bestBee.Row, "- retry", failCount .. "/3")
+							task.wait(0.45)
+							cache = t9:CacheUpdate()
+
+							if v34(spilled.LocalPlayer.SpawnPos.Value.Position, true) > 9 then
+								v76(spilled.LocalPlayer.SpawnPos.Value.Position, "Hive")
+								task.wait(0.4)
+							end
+
+							continue
+						end
+
+						t7.warn("Auto Feed All: Failed to feed bee at", bestBee.Col .. ",", bestBee.Row, "after 3 retries")
+
+						break
+					end
 				end
+			end)
 
-				if haveCount < neededCount then
-					break
-				end
+			if lockedFastTween then
+				t4.stopfasttween = prevStopFast
+			end
 
-				if v34(spilled.LocalPlayer.SpawnPos.Value.Position, true) > 9 then
-					v76(spilled.LocalPlayer.SpawnPos.Value.Position, "Hive")
-					task.wait(0.4)
-				end
-
-				if not loggedBond then
-					loggedBond = true
-					t7.log(string.format("Auto Feed All: Bond +%d%% (%.1f bond/%s)", math.round((bondMult - 1) * 100), bondPerItem, foodName))
-				end
-
-				t7.log("Auto Feed All: Feeding x" .. neededCount, foodName, "to Lv." .. bestBee.Lvl, "bee at", bestBee.Col .. ",", bestBee.Row)
-
-				local colNum = tonumber(string.sub(bestBee.Col, 2))
-				local rowNum = tonumber(string.sub(bestBee.Row, 2))
-				local remainEggs, okFeed, newHive, newDisc, newUses = t9:Event("ConstructHiveCellFromEgg", colNum, rowNum, eggKey, neededCount, false)
-
-				if okFeed then
-					t9:CacheSet({
-						"Eggs",
-						eggKey
-					}, remainEggs)
-					t9:CacheSet("Honeycomb", newHive)
-					t9:CacheSet("DiscoveredBees", newDisc)
-					t9:CacheSet({
-						"Totals",
-						"EggUses"
-					}, newUses)
-					cache = t9:Cache()
-					fedAny = true
-					task.wait(0.15)
-				else
-					t7.warn("Auto Feed All: Failed to feed bee at", bestBee.Col .. ",", bestBee.Row)
-
-					break
-				end
+			if not okFeedLoop and errFeedLoop ~= "return" then
+				t7.warn("Auto Feed All error:", errFeedLoop)
 			end
 
 			p425.feedalltime = os.clock()
