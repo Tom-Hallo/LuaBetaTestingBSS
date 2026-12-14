@@ -491,6 +491,8 @@ do
 				feedalllevel = 10,
 				feedallmin = 0,
 				feedallbuytreats = false,
+				feedgiftedfood = "Blueberry",
+				feedgiftedamount = 50,
 				buyrjamount = 10000,
 				giftedkeepcaps = {
 					MusicBee = 3,
@@ -4021,6 +4023,10 @@ do
 														v469[p102] = i .. "," .. i2
 														v32()
 														Frame3:Destroy()
+
+														if p101 == "hive" and p102 == "bee" and type(t14.OnHiveBeeSelected) == "function" then
+															pcall(t14.OnHiveBeeSelected)
+														end
 													end)
 												end
 											end
@@ -110375,6 +110381,239 @@ do
 					t20["Stop Everything"].Set(false)
 				end
 			end
+
+			local FEED_GIFTED_TO_EGG = {
+				["Sunflower Seed"] = "SunflowerSeed",
+				Strawberry = "Strawberry",
+				Pineapple = "Pineapple",
+				Blueberry = "Blueberry",
+				["Gingerbread Bear"] = "GingerbreadBear",
+				["Aged Gingerbread Bear"] = "AgedGingerbreadBear",
+				["Star Treat"] = "StarTreat",
+				Treat = "Treat",
+				Bitterberry = "Bitterberry",
+				Neonberry = "Neonberry",
+				["Moon Charm"] = "MoonCharm",
+				["Atomic Treat"] = "AtomicTreat"
+			}
+			local FEED_GIFTED_FROM_EGG = {}
+
+			for dispName, eggK in pairs(FEED_GIFTED_TO_EGG) do
+				FEED_GIFTED_FROM_EGG[eggK] = dispName
+			end
+
+			local FALLBACK_FAV_FOOD = {
+				BumbleBee = "Blueberry",
+				CoolBee = "Blueberry",
+				BubbleBee = "Blueberry",
+				BuckoBee = "Blueberry",
+				FrostyBee = "Blueberry",
+				DiamondBee = "Blueberry",
+				NinjaBee = "Blueberry",
+				BuoyantBee = "Blueberry",
+				TadpoleBee = "Blueberry",
+				MusicBee = "Blueberry",
+				RadBee = "Strawberry",
+				RascalBee = "Strawberry",
+				StubbornBee = "Strawberry",
+				FireBee = "Strawberry",
+				RageBee = "Strawberry",
+				RileyBee = "Strawberry",
+				BabyBee = "Strawberry",
+				DemonBee = "Strawberry",
+				ShyBee = "Strawberry",
+				SpicyBee = "Strawberry",
+				BraveBee = "Pineapple",
+				HastyBee = "Pineapple",
+				ExhaustedBee = "Pineapple",
+				HoneyBee = "Pineapple",
+				ShockedBee = "Pineapple",
+				LionBee = "Pineapple",
+				FuzzyBee = "Pineapple",
+				BasicBee = "Sunflower Seed",
+				BomberBee = "Sunflower Seed",
+				CommanderBee = "Sunflower Seed",
+				DemoBee = "Sunflower Seed",
+				LookerBee = "Sunflower Seed",
+				CarpenterBee = "Sunflower Seed",
+				PreciseBee = "Sunflower Seed",
+				VectorBee = "Sunflower Seed"
+			}
+
+			t14.GetBeeFavoriteFood = function(beeType)
+				if type(beeType) ~= "string" or beeType == "" then
+					return "Blueberry"
+				end
+
+				local okMod, beeTypesMod = pcall(function()
+					return require(spilled.ReplicatedStorage.BeeTypes)
+				end)
+
+				if okMod and type(beeTypesMod) == "table" then
+					local info = nil
+
+					if type(beeTypesMod.GetType) == "function" then
+						local okG, res = pcall(u15, beeTypesMod.GetType, beeType)
+
+						if okG and type(res) == "table" then
+							info = res
+						end
+					end
+
+					if not info and type(beeTypesMod.GetTypes) == "function" then
+						local okAll, allTypes = pcall(u15, beeTypesMod.GetTypes)
+
+						if okAll and type(allTypes) == "table" then
+							info = allTypes[beeType]
+						end
+					end
+
+					if type(info) == "table" and type(info.FavoriteTreat) == "string" then
+						local mapped = FEED_GIFTED_FROM_EGG[info.FavoriteTreat] or (FEED_GIFTED_TO_EGG[info.FavoriteTreat] and info.FavoriteTreat)
+
+						if mapped then
+							return mapped
+						end
+					end
+				end
+
+				if FALLBACK_FAV_FOOD[beeType] then
+					return FALLBACK_FAV_FOOD[beeType]
+				end
+
+				if EVENT_SET[beeType] then
+					return "Gingerbread Bear"
+				end
+
+				return "Blueberry"
+			end
+
+			t14.RunAutoFeedGifted = function()
+				local stopReason = nil
+
+				RunService.Heartbeat:Wait()
+
+				local okRun, errRun = pcall(function()
+					if not t4.hive and workspace:FindFirstChild("Honeycombs") then
+						for _, h in ipairs(workspace.Honeycombs:GetChildren()) do
+							if h:FindFirstChild("Owner") and h.Owner.Value == spilled.LocalPlayer then
+								t4.hive = h
+
+								break
+							end
+						end
+					end
+
+					if type(t2.hive.bee) ~= "string" or not t4.hive or not t4.hive:FindFirstChild("Cells") then
+						stopReason = "No bee selected (click Select Position first)"
+
+						return
+					end
+
+					local col = tonumber(string.match(t2.hive.bee, "(%d+),"))
+					local row = tonumber(string.match(t2.hive.bee, ",(%d+)"))
+					local cell = t4.hive.Cells:FindFirstChild("C" .. t2.hive.bee)
+
+					if not cell or not col or not row then
+						stopReason = "No bee selected (click Select Position first)"
+
+						return
+					end
+
+					local beeType = cell:FindFirstChild("CellType") and cell.CellType.Value or "Bee"
+
+					if cell:FindFirstChild("GiftedCell") then
+						stopReason = beeType .. " is already Gifted!"
+
+						return
+					end
+
+					local foodName = t2.hive.feedgiftedfood or "Blueberry"
+					local eggKey = FEED_GIFTED_TO_EGG[foodName] or "Blueberry"
+					local batchAmount = math.max(1, math.floor(tonumber(t2.hive.feedgiftedamount) or 50))
+
+					t7.log("Auto Feed Until Gifted: Feeding", foodName, "x" .. tostring(batchAmount), "to", beeType, "at C" .. col .. "," .. row)
+
+					local failCount = 0
+
+					while t16:Get("Auto Feed Gifted") do
+						if cell:FindFirstChild("GiftedCell") then
+							stopReason = "Success! " .. beeType .. " turned Gifted!"
+
+							break
+						end
+
+						local eggsCache = t9:Cache("Eggs") or {}
+						local haveCount = eggsCache[eggKey] or 0
+
+						if haveCount < 1 then
+							stopReason = "Out of " .. foodName .. "!"
+
+							break
+						end
+
+						if v34(spilled.LocalPlayer.SpawnPos.Value.Position, true) > 9 then
+							v76(spilled.LocalPlayer.SpawnPos.Value.Position, "Hive")
+							task.wait(0.4)
+						end
+
+						local feedQty = math.min(batchAmount, haveCount)
+						local remainEggs, okFeed, newHive, newDisc, newUses = t9:Event("ConstructHiveCellFromEgg", col, row, eggKey, feedQty, false)
+
+						if okFeed then
+							failCount = 0
+							t9:CacheSet({
+								"Eggs",
+								eggKey
+							}, remainEggs)
+							t9:CacheSet("Honeycomb", newHive)
+							t9:CacheSet("DiscoveredBees", newDisc)
+							t9:CacheSet({
+								"Totals",
+								"EggUses"
+							}, newUses)
+							task.wait(0.3)
+
+							if cell:FindFirstChild("GiftedCell") then
+								stopReason = "Success! " .. beeType .. " turned Gifted!"
+
+								break
+							end
+						else
+							failCount += 1
+
+							if failCount >= 3 then
+								stopReason = "Failed to feed " .. foodName .. " to " .. beeType
+
+								break
+							end
+
+							task.wait(0.4)
+							t9:CacheUpdate()
+						end
+					end
+				end)
+
+				if not okRun and errRun ~= "return" then
+					t7.warn("Auto Feed Until Gifted error:", errRun)
+					stopReason = stopReason or ("Error: " .. tostring(errRun))
+				end
+
+				t16.list["Auto Feed Gifted"] = nil
+
+				if stopReason then
+					t7.log("Auto Feed Until Gifted:", stopReason)
+					t18.Notify("Auto Feed Until Gifted", stopReason)
+				end
+
+				if t20["Auto Feed Gifted"] then
+					t20["Auto Feed Gifted"].Set(false)
+				end
+
+				if t20["Stop Everything"] then
+					t20["Stop Everything"].Set(false)
+				end
+			end
 		end		t12.Send = function(p296, p297, p298)
 			httprequest({
 				Method = "POST",
@@ -127909,7 +128148,8 @@ do
 				"Royal Jelly",
 				"Gifted Basic",
 				"Gifted Hive",
-				"Build Blue Hive"
+				"Build Blue Hive",
+				"Feed Gifted"
 			}) do
 				if not t16:Get("Auto " .. v1) then
 					continue
@@ -130756,7 +130996,8 @@ t20["Auto Moon Amulet"] = v3825.AddSwitch("Auto Moon Amulet", function(p453)
 			"Royal Jelly",
 			"Gifted Basic",
 			"Gifted Hive",
-			"Build Blue Hive"
+			"Build Blue Hive",
+			"Feed Gifted"
 		}) do
 			if not t16:Get("Auto " .. v1) then
 				continue
@@ -130793,7 +131034,8 @@ t20["Auto Star Amulet"] = v3828.AddSwitch("Auto Star Amulet", function(p454)
 			"Royal Jelly",
 			"Gifted Basic",
 			"Gifted Hive",
-			"Build Blue Hive"
+			"Build Blue Hive",
+			"Feed Gifted"
 		}) do
 			if not t16:Get("Auto " .. v1) then
 				continue
@@ -130873,7 +131115,8 @@ do
 				"Mutations",
 				"Gifted Basic",
 				"Gifted Hive",
-				"Build Blue Hive"
+				"Build Blue Hive",
+				"Feed Gifted"
 			}) do
 				if not t16:Get("Auto " .. v1) then
 					continue
@@ -130918,7 +131161,8 @@ do
 				"Mutations",
 				"Royal Jelly",
 				"Gifted Hive",
-				"Build Blue Hive"
+				"Build Blue Hive",
+				"Feed Gifted"
 			}) do
 				if not t16:Get("Auto " .. v1) then
 					continue
@@ -130950,7 +131194,8 @@ do
 				"Royal Jelly",
 				"Gifted Basic",
 				"Gifted Hive",
-				"Build Blue Hive"
+				"Build Blue Hive",
+				"Feed Gifted"
 			}) do
 				if not t16:Get("Auto " .. v1) then
 					continue
@@ -131120,6 +131365,109 @@ do
 	Hive.AddSwitch("Auto Buy Treats", nil, "hive", "feedallbuytreats", {
 		Tooltip = "Buy missing Treats with Honey when\nFeed All Item is set to Treat"
 	})
+
+	local feedGiftedFoods = {
+		"Blueberry",
+		"Strawberry",
+		"Pineapple",
+		"Sunflower Seed",
+		"Gingerbread Bear",
+		"Aged Gingerbread Bear",
+		"Star Treat",
+		"Treat",
+		"Bitterberry",
+		"Neonberry",
+		"Moon Charm",
+		"Atomic Treat"
+	}
+	local foodDrop = Hive.AddDropdown("Feed Gifted Food", feedGiftedFoods, nil, nil, "hive", "feedgiftedfood")
+
+	Hive.AddTextBox("Feed Gifted Amount", function(txt)
+		local parsed = t14.ParseRJAmount and t14.ParseRJAmount(txt) or tonumber(txt)
+
+		if not parsed or parsed < 1 then
+			t18.Notify("Auto Feed Until Gifted", "Invalid amount (1 - 100000)")
+
+			return
+		end
+
+		local clamped = math.clamp(math.floor(parsed), 1, 100000)
+
+		t2.hive.feedgiftedamount = clamped
+		v32()
+		t18.Notify("Auto Feed Until Gifted", "Feed amount set to x" .. tostring(clamped))
+	end, tostring(t2.hive.feedgiftedamount or 50), true, {
+		Size = 200
+	})
+
+	t20["Auto Feed Gifted"] = Hive.AddSwitch("Start Feed Until Gifted", function(enabled)
+		if not enabled or t16:Get("Auto Feed Gifted") then
+			if not enabled and t16:Get("Auto Feed Gifted") then
+				t16:Cancel("Auto Feed Gifted")
+				stopMovement()
+				t20["Stop Everything"].Set(false)
+				t18.Notify("Auto Feed Until Gifted", "Stopped by user")
+			end
+		else
+			for _, v1 in ipairs({
+				"Moon Amulet",
+				"Star Amulet",
+				"Mutations",
+				"Royal Jelly",
+				"Gifted Basic",
+				"Gifted Hive",
+				"Build Blue Hive"
+			}) do
+				if not t16:Get("Auto " .. v1) then
+					continue
+				end
+
+				t18.Notify("Warning", "Auto " .. v1 .. " is still running")
+				t20["Auto Feed Gifted"].Set(false)
+
+				return
+			end
+
+			local foodName = t2.hive.feedgiftedfood or "Blueberry"
+
+			t16:Add("Auto Feed Gifted", t14.RunAutoFeedGifted)
+			t20["Stop Everything"].Set(true)
+			t18.Notify("Auto Feed Until Gifted", "Started feeding " .. foodName .. " until Gifted")
+		end
+	end, nil, nil, {
+		Bee = true,
+		Tooltip = "Standalone: feeds the selected bee (from Select Position) until it turns Gifted"
+	})
+
+	t14.OnHiveBeeSelected = function()
+		if type(t2.hive.bee) ~= "string" then
+			return
+		end
+
+		if not t4.hive and workspace:FindFirstChild("Honeycombs") then
+			for _, h in ipairs(workspace.Honeycombs:GetChildren()) do
+				if h:FindFirstChild("Owner") and h.Owner.Value == spilled.LocalPlayer then
+					t4.hive = h
+
+					break
+				end
+			end
+		end
+
+		local cell = t4.hive and t4.hive:FindFirstChild("Cells") and t4.hive.Cells:FindFirstChild("C" .. t2.hive.bee)
+		local beeType = cell and cell:FindFirstChild("CellType") and cell.CellType.Value
+
+		if not beeType or beeType == "" or beeType == "Empty" then
+			return
+		end
+
+		local fav = t14.GetBeeFavoriteFood and t14.GetBeeFavoriteFood(beeType) or "Blueberry"
+
+		t2.hive.feedgiftedfood = fav
+		v32()
+		foodDrop.SetValue(fav)
+		t18.Notify("Auto Feed Until Gifted", "Favorite food for " .. beeType .. ": " .. fav)
+	end
 end
 
 do
@@ -131178,7 +131526,8 @@ do
 				"Mutations",
 				"Royal Jelly",
 				"Gifted Basic",
-				"Build Blue Hive"
+				"Build Blue Hive",
+				"Feed Gifted"
 			}) do
 				if not t16:Get("Auto " .. v1) then
 					continue
@@ -131515,7 +131864,8 @@ do
 				"Mutations",
 				"Royal Jelly",
 				"Gifted Basic",
-				"Gifted Hive"
+				"Gifted Hive",
+				"Feed Gifted"
 			}) do
 				if not t16:Get("Auto " .. v1) then
 					continue
