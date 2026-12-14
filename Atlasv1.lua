@@ -126040,52 +126040,101 @@ do
 					if Amount and Amount <= spilled.LocalPlayer.CoreStats.Honey.Value and (not p425.hiveslotfail or os.clock() - p425.hiveslotfail > 60) then
 						t7.log("Purchasing hive slot")
 
-						local slotShopPos = t15.Mountaintop
-						local slotShopName = "Mountaintop"
-						local slotShopObj = nil
+						local function findHiveSlotShop()
+							if not workspace:FindFirstChild("Shops") then
+								return nil, nil, nil
+							end
 
-						for _, shop in ipairs(workspace.Shops:GetChildren()) do
-							local itemsFolder = shop:FindFirstChild("Items")
+							for _, shop in ipairs(workspace.Shops:GetChildren()) do
+								local itemsFolder = shop:FindFirstChild("Items")
+								local lname = string.lower(shop.Name)
+								local matched = (itemsFolder and (itemsFolder:FindFirstChild("HiveSlot") or itemsFolder:FindFirstChild("Hive Slot")))
+									or string.find(lname, "hive", 1, true)
+									or string.find(lname, "slot", 1, true)
 
-							if itemsFolder and (itemsFolder:FindFirstChild("HiveSlot") or itemsFolder:FindFirstChild("Hive Slot")) then
-								slotShopObj = shop
-								slotShopName = shop.Name
+								if not matched then
+									for _, desc in ipairs(shop:GetDescendants()) do
+										if desc:IsA("BasePart") or desc:IsA("Model") then
+											if string.find(desc.Name, "HiveSlot", 1, true) or string.find(desc.Name, "Hive Slot", 1, true) then
+												matched = true
 
-								local plat = shop:FindFirstChild("Platform") or itemsFolder:FindFirstChild("HiveSlot") or itemsFolder:FindFirstChild("Hive Slot")
-
-								if plat and plat:IsA("BasePart") then
-									slotShopPos = plat.Position
-								elseif plat and plat:IsA("Model") then
-									slotShopPos = plat:GetPivot().Position
+												break
+											end
+										end
+									end
 								end
 
-								break
+								if matched then
+									local plat = shop:FindFirstChild("Platform") or shop:FindFirstChild("Stand") or shop:FindFirstChildWhichIsA("BasePart", true)
+									local pos = nil
+
+									if plat and plat:IsA("BasePart") then
+										pos = plat.Position
+									elseif shop:IsA("Model") then
+										local okPivot, pivot = pcall(function()
+											return shop:GetPivot().Position
+										end)
+
+										if okPivot and pivot then
+											pos = pivot
+										end
+									end
+
+									return shop, shop.Name, pos
+								end
+							end
+
+							return nil, nil, nil
+						end
+
+						local slotShopObj, foundName, foundPos = findHiveSlotShop()
+						local slotShopPos = foundPos or t15.Mountaintop
+						local slotShopName = foundName or "Mountaintop"
+
+						v76(slotShopPos, slotShopName)
+						task.wait(0.4)
+
+						if not slotShopObj then
+							slotShopObj, foundName, foundPos = findHiveSlotShop()
+
+							if foundName then
+								slotShopName = foundName
+							end
+
+							if foundPos and v34(foundPos, true) > 6 then
+								slotShopPos = foundPos
+								v76(foundPos, slotShopName)
+								task.wait(0.35)
 							end
 						end
 
-						v76(slotShopPos, slotShopName)
-						task.wait(0.35)
-
-						if slotShopObj then
+						if slotShopObj and t9.Shops then
 							pcall(u15, t9.Shops, spilled.LocalPlayer, slotShopObj)
 							task.wait(0.2)
 						end
 
 						local oldSlots = v3312.Totals.Purchases.HiveSlots or 0
-						local okBuy = t9:Event("ItemPackageEvent", "Purchase", t232)
+						local okBuy, buyErr = nil, nil
+						local newSlots = oldSlots
 
-						if not okBuy then
-							okBuy = t9:Event("ItemPackageEvent", "Purchase", {
-								Category = "HiveSlot",
-								Type = "HiveSlot",
-								Amount = 1
-							})
+						for _, payload in ipairs({
+							{ Category = "HiveSlot", Amount = 1 },
+							{ Category = "HiveSlot", Type = "HiveSlot", Amount = 1 },
+							{ Category = "HiveSlot", Type = "Hive Slot", Amount = 1 },
+							{ Category = "HiveSlot" }
+						}) do
+							local res, err = t9:Event("ItemPackageEvent", "Purchase", payload)
+
+							okBuy = res
+							buyErr = err
+							task.wait(0.2)
+							v3312 = t9:CacheUpdate()
+							newSlots = (v3312 and v3312.Totals and v3312.Totals.Purchases and v3312.Totals.Purchases.HiveSlots) or oldSlots
+
+							if okBuy or newSlots > oldSlots then
+								break
+							end
 						end
-
-						task.wait(0.25)
-						v3312 = t9:CacheUpdate()
-
-						local newSlots = v3312.Totals.Purchases.HiveSlots or 0
 
 						if okBuy or newSlots > oldSlots then
 							p425.hiveslotfail = nil
@@ -126093,7 +126142,7 @@ do
 							error("return", 0)
 						else
 							p425.hiveslotfail = os.clock()
-							t7.warn("Failed to purchase Hive Slot at", slotShopName, "- retrying in 60s")
+							t7.warn("Failed to purchase Hive Slot at", slotShopName, "| Reason:", tostring(buyErr), "- retrying in 60s")
 						end
 					end
 				elseif t4.bees >= 25 and t20["Hive Slot"] then
