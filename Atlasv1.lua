@@ -500,24 +500,7 @@ do
 					FrostyBee = 1,
 					BubbleBee = 6
 				},
-				bluekeepver = 2,
-				bluekeepmythic3 = true,
-				bluekeepcaps = {
-					TadpoleBee = 9,
-					BuoyantBee = 16,
-					FuzzyBee = 50,
-					BubbleBee = 1,
-					MusicBee = 3,
-					DiamondBee = 2,
-					NinjaBee = 1,
-					ShockedBee = 1,
-					CommanderBee = 1,
-					BuckoBee = 1,
-					StubbornBee = 1,
-					CoolBee = 1,
-					BumbleBee = 1,
-					LookerBee = 1
-				}
+				bluekeepmythic3 = true
 			},
 			memorymatch = {
 				blacklist = false,
@@ -1885,7 +1868,7 @@ do
 					u199 = nil
 				end
 			end))
-			title = _G.title and string.find(string.lower(_G.title), "atlas") and not string.find(string.lower(_G.title), "pre") and not string.find(string.lower(_G.title), "paid") and _G.title or "Tom-Update-Kaitun-17/12/2026"
+			title = _G.title and string.find(string.lower(_G.title), "atlas") and not string.find(string.lower(_G.title), "pre") and not string.find(string.lower(_G.title), "paid") and _G.title or "Tom - UpdateAntiBypassClaude-SuperProMax"
 			uicolor = _G.uicolor and _G.uicolor or Color3.fromRGB(41, 74, 122)
 			v202 = ScreenGui.AbsoluteSize.X >= 850 and ScreenGui.AbsoluteSize.Y >= 500
 
@@ -110113,6 +110096,22 @@ do
 				return "all"
 			end
 
+			local BLUE_BASE_CAPS = {
+				TadpoleBee = 9,
+				BuoyantBee = 16,
+				FuzzyBee = math.huge,
+				MusicBee = 3,
+				DiamondBee = 2,
+				NinjaBee = 1,
+				ShockedBee = 1,
+				CommanderBee = 1,
+				BuckoBee = 1,
+				StubbornBee = 1,
+				CoolBee = 1,
+				BumbleBee = 1,
+				LookerBee = 1
+			}
+
 			t14.GetBlueKeepCap = function(beeType, isGifted, tadCount)
 				if EVENT_SET[beeType] then
 					return math.huge
@@ -110122,54 +110121,15 @@ do
 					return isGifted and 1 or 0
 				end
 
-				local caps = t2.hive and t2.hive.bluekeepcaps
-
 				if LIMITED_MYTHIC_CAPS[beeType] then
-					if t2.hive and t2.hive.bluekeepmythic3 == false then
-						return 0
-					end
-
-					local override = type(caps) == "table" and tonumber(caps[beeType])
-
-					if override then
-						if override <= 0 then
-							return 0
-						elseif override >= 50 then
-							return math.huge
-						end
-
-						return math.floor(override)
-					end
-
-					return 1
+					return (not t2.hive or t2.hive.bluekeepmythic3 ~= false) and 1 or 0
 				end
 
 				if beeType == "BubbleBee" then
-					local baseBubble = (type(caps) == "table" and tonumber(caps.BubbleBee)) or 1
-
-					if baseBubble <= 0 then
-						return 0
-					elseif baseBubble >= 50 then
-						return math.huge
-					end
-
-					local tadTarget = (type(caps) == "table" and tonumber(caps.TadpoleBee)) or 9
-					local missingTads = math.max(0, math.floor(tadTarget) - (tadCount or 0))
-
-					return math.floor(baseBubble) + missingTads
+					return 1 + math.max(0, 9 - (tadCount or 0))
 				end
 
-				local v = type(caps) == "table" and tonumber(caps[beeType])
-
-				if not v or v <= 0 then
-					return 0
-				end
-
-				if v >= 50 then
-					return math.huge
-				end
-
-				return math.floor(v)
+				return BLUE_BASE_CAPS[beeType] or 0
 			end
 
 			t14.ScanBlueHive = function()
@@ -131893,9 +131853,9 @@ do
 	local BlueFolder = buildblue.AddFolder("Auto Build Blue Hive")
 	local lblBlueStatus = BlueFolder.AddLabel("Status: Idle")
 	local lblBlueReady = BlueFolder.AddLabel("Ready: ? / ?")
+	local lblBlueBubble = BlueFolder.AddLabel("Bubble Target: ? (Tads: ?/9)")
 	local lblBlueNext = BlueFolder.AddLabel("Next Roll: None")
 	local lblBlueRem = BlueFolder.AddLabel("Remaining: Click Scan")
-	local lblBlueBubble = BlueFolder.AddLabel("Bubble Target: ? (Tads: ?/9)")
 
 	t14.UpdateBlueUI = function(statusText, scan)
 		if statusText then
@@ -131904,6 +131864,7 @@ do
 
 		if scan then
 			lblBlueReady.Text = "Ready: " .. tostring(scan.readyCount) .. " / " .. tostring(scan.totalSlots)
+			lblBlueBubble.Text = "Bubble Target: " .. tostring(scan.bubbleTarget or 1) .. " (Tads: " .. tostring(scan.tadCount or 0) .. "/9)"
 
 			if scan.nextSlot then
 				local s = scan.nextSlot
@@ -131915,11 +131876,6 @@ do
 			end
 
 			lblBlueRem.Text = "Unwanted: " .. tostring(scan.unwantedCount) .. " | Excess: " .. tostring(scan.excessCount)
-
-			local tadTarget = (type(t2.hive.bluekeepcaps) == "table" and tonumber(t2.hive.bluekeepcaps.TadpoleBee)) or 9
-			local bubTxt = scan.bubbleTarget == math.huge and "Unlim" or tostring(scan.bubbleTarget or 1)
-
-			lblBlueBubble.Text = "Bubble Target: " .. bubTxt .. " (Tads: " .. tostring(scan.tadCount or 0) .. "/" .. tostring(math.floor(tadTarget)) .. ")"
 		end
 	end
 
@@ -131958,7 +131914,7 @@ do
 		Tooltip = "Standalone: pauses Autofarm and rolls Royal Jelly to build your Blue Hive blueprint"
 	})
 
-	local keepMythic3Switch = BlueFolder.AddSwitch("Keep 1 Precise/Spicy/Vector", nil, "hive", "bluekeepmythic3", {
+	BlueFolder.AddSwitch("Keep 1 Precise/Spicy/Vector", nil, "hive", "bluekeepmythic3", {
 		Tooltip = "ON: keep 1 Precise, 1 Spicy, 1 Vector\nOFF: roll them away (cap = 0)"
 	})
 
@@ -131974,232 +131930,25 @@ do
 		t14.UpdateBlueUI("Scanned", scan)
 
 		local nextText = scan.nextSlot and ("C" .. scan.nextSlot.col .. "," .. scan.nextSlot.row .. " " .. scan.nextSlot.beeType) or "None"
-		local bubTxt = scan.bubbleTarget == math.huge and "Unlim" or tostring(scan.bubbleTarget or 1)
 
-		t7.log("Auto Build Blue Hive: Ready", scan.readyCount .. "/" .. scan.totalSlots, "| Bubble Target:", bubTxt, "(Tads:", tostring(scan.tadCount or 0) .. ") | Next:", nextText)
-		t18.Notify("Auto Build Blue Hive", "Ready: " .. scan.readyCount .. "/" .. scan.totalSlots .. " | Bubble: " .. bubTxt)
+		t7.log("Auto Build Blue Hive: Ready", scan.readyCount .. "/" .. scan.totalSlots, "| Bubble Target:", tostring(scan.bubbleTarget or 1), "(Tads:", tostring(scan.tadCount or 0) .. "/9) | Next:", nextText)
+		t18.Notify("Auto Build Blue Hive", "Ready: " .. scan.readyCount .. "/" .. scan.totalSlots .. " | Bubble: " .. tostring(scan.bubbleTarget or 1))
 	end, 180)
-
-	BlueFolder.AddLabel("Keep: 1 Gifted Basic, Events, Fuzzy")
-	BlueFolder.AddLabel("Gifted: Epic/Rare+Ninja, 1+ Mus/Dia")
 	BlueFolder.Toggle(true)
 
-	local BlueKeepFolder = buildblue.AddFolder("Blue Hive Keep Limits", true)
-	local DEFAULT_BLUE_CAPS = {
-		TadpoleBee = 9,
-		BuoyantBee = 16,
-		FuzzyBee = 50,
-		BubbleBee = 1,
-		MusicBee = 3,
-		DiamondBee = 2,
-		NinjaBee = 1,
-		ShockedBee = 1,
-		CommanderBee = 1,
-		BuckoBee = 1,
-		StubbornBee = 1,
-		CoolBee = 1,
-		BumbleBee = 1,
-		LookerBee = 1
-	}
+	local BlueInfoFolder = buildblue.AddFolder("Blue Hive Base Blueprint", true)
 
-	if t2.hive.bluekeepver ~= 2 or type(t2.hive.bluekeepcaps) ~= "table" then
-		t2.hive.bluekeepcaps = {}
-
-		for k, v in pairs(DEFAULT_BLUE_CAPS) do
-			t2.hive.bluekeepcaps[k] = v
-		end
-
-		t2.hive.bluekeepmythic3 = true
-		t2.hive.bluekeepver = 2
-		v32()
-
-		if keepMythic3Switch then
-			keepMythic3Switch.Set(true)
-		end
-	end
-
-	local allRollableBees = {
-		"Bomber Bee",
-		"Brave Bee",
-		"Bumble Bee",
-		"Cool Bee",
-		"Hasty Bee",
-		"Looker Bee",
-		"Rad Bee",
-		"Rascal Bee",
-		"Stubborn Bee",
-		"Bubble Bee",
-		"Bucko Bee",
-		"Commander Bee",
-		"Demo Bee",
-		"Exhausted Bee",
-		"Fire Bee",
-		"Frosty Bee",
-		"Honey Bee",
-		"Rage Bee",
-		"Riley Bee",
-		"Shocked Bee",
-		"Baby Bee",
-		"Carpenter Bee",
-		"Demon Bee",
-		"Diamond Bee",
-		"Lion Bee",
-		"Music Bee",
-		"Ninja Bee",
-		"Shy Bee",
-		"Buoyant Bee",
-		"Fuzzy Bee",
-		"Precise Bee",
-		"Spicy Bee",
-		"Tadpole Bee",
-		"Vector Bee"
-	}
-
-	local function blueDisplayToKey(label)
-		return (string.gsub(label, " ", ""))
-	end
-
-	local function blueKeyToDisplay(beeKey)
-		return (string.gsub(beeKey, "Bee$", " Bee"))
-	end
-
-	local blueSliders = {}
-	local blueRemoveDropdown = nil
-
-	local function ensureBlueSlider(beeKey)
-		local curVal = math.clamp(math.floor(tonumber(t2.hive.bluekeepcaps[beeKey]) or 1), 0, 50)
-
-		if blueSliders[beeKey] then
-			blueSliders[beeKey].SetVisible(true)
-			blueSliders[beeKey].Set(curVal)
-		else
-			local slider = BlueKeepFolder.AddSlider(blueKeyToDisplay(beeKey), function(val)
-				local amt = math.clamp(math.floor(tonumber(val) or 0), 0, 50)
-
-				t2.hive.bluekeepcaps[beeKey] = amt
-				v32()
-			end, 0, 50, nil, nil, {
-				Left = true
-			})
-
-			slider.Set(curVal)
-			blueSliders[beeKey] = slider
-		end
-
-		BlueKeepFolder.Refresh()
-	end
-
-	local initBlueKeys = {}
-	local initBlueRemove = {}
-
-	for k, v in pairs(t2.hive.bluekeepcaps) do
-		if tonumber(v) then
-			table.insert(initBlueKeys, k)
-			table.insert(initBlueRemove, blueKeyToDisplay(k))
-		end
-	end
-
-	table.sort(initBlueKeys)
-	table.sort(initBlueRemove)
-
-	BlueKeepFolder.AddDropdown("Add Bee To Blue Hive", allRollableBees, nil, function(choice)
-		if not choice then
-			return
-		end
-
-		local beeKey = blueDisplayToKey(choice)
-		local isNew = t2.hive.bluekeepcaps[beeKey] == nil
-
-		if isNew then
-			t2.hive.bluekeepcaps[beeKey] = 1
-			v32()
-
-			if blueRemoveDropdown then
-				blueRemoveDropdown.Add(choice)
-			end
-		end
-
-		ensureBlueSlider(beeKey)
-	end)
-
-	blueRemoveDropdown = BlueKeepFolder.AddDropdown("Remove Bee (Set 0)", initBlueRemove, nil, function(choice)
-		if not choice then
-			return
-		end
-
-		local beeKey = blueDisplayToKey(choice)
-
-		if t2.hive.bluekeepcaps[beeKey] ~= nil then
-			t2.hive.bluekeepcaps[beeKey] = nil
-			v32()
-
-			if blueSliders[beeKey] then
-				blueSliders[beeKey].SetVisible(false)
-			end
-
-			blueRemoveDropdown.Remove(choice)
-			blueRemoveDropdown.SetValue("None")
-			BlueKeepFolder.Refresh()
-			t18.Notify("Blue Hive Keep Limits", "Removed " .. choice .. " (cap 0)")
-		end
-	end)
-
-	BlueKeepFolder.AddButton("Reset Blue Defaults", function()
-		local prevKeys = {}
-
-		for k in pairs(t2.hive.bluekeepcaps) do
-			prevKeys[k] = true
-		end
-
-		t2.hive.bluekeepcaps = {}
-
-		for k, v in pairs(DEFAULT_BLUE_CAPS) do
-			t2.hive.bluekeepcaps[k] = v
-		end
-
-		t2.hive.bluekeepmythic3 = true
-		t2.hive.bluekeepver = 2
-
-		if keepMythic3Switch then
-			keepMythic3Switch.Set(true)
-		end
-
-		for k, slider in pairs(blueSliders) do
-			if DEFAULT_BLUE_CAPS[k] == nil then
-				slider.SetVisible(false)
-
-				if blueRemoveDropdown then
-					blueRemoveDropdown.Remove(blueKeyToDisplay(k))
-				end
-			end
-		end
-
-		local defKeys = {}
-
-		for k in pairs(DEFAULT_BLUE_CAPS) do
-			table.insert(defKeys, k)
-		end
-
-		table.sort(defKeys)
-
-		for _, k in ipairs(defKeys) do
-			if not prevKeys[k] and blueRemoveDropdown then
-				blueRemoveDropdown.Add(blueKeyToDisplay(k))
-			end
-
-			ensureBlueSlider(k)
-		end
-
-		v32()
-		BlueKeepFolder.Refresh()
-		t18.Notify("Blue Hive Keep Limits", "Reset to 14 Blue Hive defaults")
-	end, 180)
-
-	for _, beeKey in ipairs(initBlueKeys) do
-		ensureBlueSlider(beeKey)
-	end
-
-	BlueKeepFolder.Toggle(true)
+	BlueInfoFolder.AddLabel("Protected: 1 Gifted Basic, All Events")
+	BlueInfoFolder.AddLabel("Fuzzy: Unlimited (Any)")
+	BlueInfoFolder.AddLabel("Tadpole: 9 (Any) | Buoyant: 16 (Any)")
+	BlueInfoFolder.AddLabel("Bubble: 1 + missing Tads (Any)")
+	BlueInfoFolder.AddLabel("Precise/Spicy/Vector: 1 (ON/OFF)")
+	BlueInfoFolder.AddLabel("Music: 3 (>=1G) | Diamond: 2 (>=1G)")
+	BlueInfoFolder.AddLabel("Must Be Gifted (1 each):")
+	BlueInfoFolder.AddLabel("Ninja, Shocked, Commander, Bucko")
+	BlueInfoFolder.AddLabel("Stubborn, Cool, Bumble, Looker")
+	BlueInfoFolder.AddLabel("All other bees: 0 (Roll away)")
+	BlueInfoFolder.Toggle(true)
 end
 do
 	local v3842 = t20.rbc.AddFolder("Robo Bear Challenge")
