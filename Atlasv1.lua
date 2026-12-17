@@ -500,21 +500,22 @@ do
 					FrostyBee = 1,
 					BubbleBee = 6
 				},
-				bluegiftedonly = false,
+				bluekeepver = 2,
+				bluekeepmythic3 = true,
 				bluekeepcaps = {
-					FrostyBee = 1,
-					BumbleBee = 1,
-					CoolBee = 2,
-					BuckoBee = 1,
-					BubbleBee = 50,
-					BuoyantBee = 50,
-					TadpoleBee = 50,
+					TadpoleBee = 9,
+					BuoyantBee = 16,
 					FuzzyBee = 50,
-					DiamondBee = 50,
+					BubbleBee = 1,
 					MusicBee = 3,
-					CommanderBee = 1,
-					ShockedBee = 1,
+					DiamondBee = 2,
 					NinjaBee = 1,
+					ShockedBee = 1,
+					CommanderBee = 1,
+					BuckoBee = 1,
+					StubbornBee = 1,
+					CoolBee = 1,
+					BumbleBee = 1,
 					LookerBee = 1
 				}
 			},
@@ -1884,7 +1885,7 @@ do
 					u199 = nil
 				end
 			end))
-			title = _G.title and string.find(string.lower(_G.title), "atlas") and not string.find(string.lower(_G.title), "pre") and not string.find(string.lower(_G.title), "paid") and _G.title or "Tom - UpdateAntiBypassClaude-SuperProMax"
+			title = _G.title and string.find(string.lower(_G.title), "atlas") and not string.find(string.lower(_G.title), "pre") and not string.find(string.lower(_G.title), "paid") and _G.title or "Tom-Update-Kaitun-17/12/2026"
 			uicolor = _G.uicolor and _G.uicolor or Color3.fromRGB(41, 74, 122)
 			v202 = ScreenGui.AbsoluteSize.X >= 850 and ScreenGui.AbsoluteSize.Y >= 500
 
@@ -110088,7 +110089,31 @@ do
 				end
 			end
 
-			t14.GetBlueKeepCap = function(beeType, isGifted)
+			local BLUE_RULE_NONE = {
+				TadpoleBee = true,
+				BuoyantBee = true,
+				FuzzyBee = true,
+				BubbleBee = true,
+				PreciseBee = true,
+				SpicyBee = true,
+				VectorBee = true
+			}
+			local BLUE_RULE_AT_LEAST_1 = {
+				MusicBee = true,
+				DiamondBee = true
+			}
+
+			local function getBlueGiftedRule(beeType)
+				if BLUE_RULE_NONE[beeType] then
+					return "none"
+				elseif BLUE_RULE_AT_LEAST_1[beeType] then
+					return "at_least_1"
+				end
+
+				return "all"
+			end
+
+			t14.GetBlueKeepCap = function(beeType, isGifted, tadCount)
 				if EVENT_SET[beeType] then
 					return math.huge
 				end
@@ -110098,6 +110123,42 @@ do
 				end
 
 				local caps = t2.hive and t2.hive.bluekeepcaps
+
+				if LIMITED_MYTHIC_CAPS[beeType] then
+					if t2.hive and t2.hive.bluekeepmythic3 == false then
+						return 0
+					end
+
+					local override = type(caps) == "table" and tonumber(caps[beeType])
+
+					if override then
+						if override <= 0 then
+							return 0
+						elseif override >= 50 then
+							return math.huge
+						end
+
+						return math.floor(override)
+					end
+
+					return 1
+				end
+
+				if beeType == "BubbleBee" then
+					local baseBubble = (type(caps) == "table" and tonumber(caps.BubbleBee)) or 1
+
+					if baseBubble <= 0 then
+						return 0
+					elseif baseBubble >= 50 then
+						return math.huge
+					end
+
+					local tadTarget = (type(caps) == "table" and tonumber(caps.TadpoleBee)) or 9
+					local missingTads = math.max(0, math.floor(tadTarget) - (tadCount or 0))
+
+					return math.floor(baseBubble) + missingTads
+				end
+
 				local v = type(caps) == "table" and tonumber(caps[beeType])
 
 				if not v or v <= 0 then
@@ -110168,7 +110229,8 @@ do
 					end
 				end
 
-				local giftedOnly = t2.hive and t2.hive.bluegiftedonly == true
+				local tadCount = beeTotalCount.TadpoleBee or 0
+				local bubbleTarget = t14.GetBlueKeepCap("BubbleBee", false, tadCount)
 				local prio1 = {}
 				local prio2 = {}
 
@@ -110176,24 +110238,29 @@ do
 					local bt = slot.beeType
 
 					if not EVENT_SET[bt] then
-						local cap = t14.GetBlueKeepCap(bt, slot.isGifted)
+						local cap = t14.GetBlueKeepCap(bt, slot.isGifted, tadCount)
+						local rule = getBlueGiftedRule(bt)
 
 						if cap == 0 then
 							table.insert(prio1, slot)
-						elseif bt == "BasicBee" and slot.isGifted then
-							if (giftedCount[bt] or 0) > 1 then
+						elseif rule == "none" then
+							if cap < math.huge and (beeTotalCount[bt] or 0) > cap then
 								table.insert(prio2, slot)
 							end
-						elseif giftedOnly then
-							if cap < math.huge then
+						elseif rule == "all" then
+							if not slot.isGifted then
+								table.insert(prio2, slot)
+							elseif cap < math.huge and (giftedCount[bt] or 0) > cap then
+								table.insert(prio2, slot)
+							end
+						elseif rule == "at_least_1" then
+							if cap < math.huge and (beeTotalCount[bt] or 0) > cap then
 								if not slot.isGifted or (giftedCount[bt] or 0) > cap then
 									table.insert(prio2, slot)
 								end
-							elseif not UNLIMITED_MYTHIC_SET[bt] and not slot.isGifted then
+							elseif cap < math.huge and (giftedCount[bt] or 0) == 0 and (beeTotalCount[bt] or 0) >= cap and not slot.isGifted then
 								table.insert(prio2, slot)
 							end
-						elseif cap < math.huge and (beeTotalCount[bt] or 0) > cap then
-							table.insert(prio2, slot)
 						end
 					end
 				end
@@ -110226,7 +110293,9 @@ do
 					excessCount = excessCount,
 					nextSlot = nextSlot,
 					beeTotalCount = beeTotalCount,
-					giftedCount = giftedCount
+					giftedCount = giftedCount,
+					tadCount = tadCount,
+					bubbleTarget = bubbleTarget
 				}
 			end
 
@@ -110321,22 +110390,21 @@ do
 							local cell = slot.cell
 							local newType = cell and cell:FindFirstChild("CellType") and cell.CellType.Value or ""
 							local isNewGifted = cell and cell:FindFirstChild("GiftedCell") ~= nil
-							local cap = t14.GetBlueKeepCap(newType, isNewGifted)
+							local otherTads = (scan.beeTotalCount.TadpoleBee or 0) - (slot.beeType == "TadpoleBee" and 1 or 0)
+							local cap = t14.GetBlueKeepCap(newType, isNewGifted, otherTads)
+							local rule = getBlueGiftedRule(newType)
 							local otherTotal = (scan.beeTotalCount[newType] or 0) - (slot.beeType == newType and 1 or 0)
 							local otherGifted = (scan.giftedCount[newType] or 0) - ((slot.beeType == newType and slot.isGifted) and 1 or 0)
-							local giftedOnly = t2.hive and t2.hive.bluegiftedonly == true
 							local keepIt = false
 
-							if UNLIMITED_MYTHIC_SET[newType] and cap == math.huge then
+							if cap == math.huge then
 								keepIt = true
-							elseif cap == math.huge and (not giftedOnly or isNewGifted) then
-								keepIt = true
-							elseif cap > 0 and cap < math.huge then
-								if giftedOnly then
-									if isNewGifted and otherGifted < cap then
-										keepIt = true
-									end
-								elseif otherTotal < cap then
+							elseif cap > 0 then
+								if rule == "none" and otherTotal < cap then
+									keepIt = true
+								elseif rule == "all" and isNewGifted and otherGifted < cap then
+									keepIt = true
+								elseif rule == "at_least_1" and otherTotal < cap and (isNewGifted or otherGifted >= 1 or (otherTotal + 1) < cap) then
 									keepIt = true
 								end
 							end
@@ -131827,6 +131895,7 @@ do
 	local lblBlueReady = BlueFolder.AddLabel("Ready: ? / ?")
 	local lblBlueNext = BlueFolder.AddLabel("Next Roll: None")
 	local lblBlueRem = BlueFolder.AddLabel("Remaining: Click Scan")
+	local lblBlueBubble = BlueFolder.AddLabel("Bubble Target: ? (Tads: ?/9)")
 
 	t14.UpdateBlueUI = function(statusText, scan)
 		if statusText then
@@ -131846,6 +131915,11 @@ do
 			end
 
 			lblBlueRem.Text = "Unwanted: " .. tostring(scan.unwantedCount) .. " | Excess: " .. tostring(scan.excessCount)
+
+			local tadTarget = (type(t2.hive.bluekeepcaps) == "table" and tonumber(t2.hive.bluekeepcaps.TadpoleBee)) or 9
+			local bubTxt = scan.bubbleTarget == math.huge and "Unlim" or tostring(scan.bubbleTarget or 1)
+
+			lblBlueBubble.Text = "Bubble Target: " .. bubTxt .. " (Tads: " .. tostring(scan.tadCount or 0) .. "/" .. tostring(math.floor(tadTarget)) .. ")"
 		end
 	end
 
@@ -131884,8 +131958,8 @@ do
 		Tooltip = "Standalone: pauses Autofarm and rolls Royal Jelly to build your Blue Hive blueprint"
 	})
 
-	BlueFolder.AddSwitch("Keep Only Gifted", nil, "hive", "bluegiftedonly", {
-		Tooltip = "When ON, only keeps Gifted copies of Blue Hive bees\n(Fuzzy/Buoyant/Tadpole Mythics are still always kept)"
+	local keepMythic3Switch = BlueFolder.AddSwitch("Keep 1 Precise/Spicy/Vector", nil, "hive", "bluekeepmythic3", {
+		Tooltip = "ON: keep 1 Precise, 1 Spicy, 1 Vector\nOFF: roll them away (cap = 0)"
 	})
 
 	BlueFolder.AddButton("Scan Blue Hive", function()
@@ -131900,38 +131974,47 @@ do
 		t14.UpdateBlueUI("Scanned", scan)
 
 		local nextText = scan.nextSlot and ("C" .. scan.nextSlot.col .. "," .. scan.nextSlot.row .. " " .. scan.nextSlot.beeType) or "None"
+		local bubTxt = scan.bubbleTarget == math.huge and "Unlim" or tostring(scan.bubbleTarget or 1)
 
-		t7.log("Auto Build Blue Hive: Ready", scan.readyCount .. "/" .. scan.totalSlots, "| Unwanted:", scan.unwantedCount, "| Excess:", scan.excessCount, "| Next:", nextText)
-		t18.Notify("Auto Build Blue Hive", "Ready: " .. scan.readyCount .. "/" .. scan.totalSlots .. " | Rem: " .. (scan.unwantedCount + scan.excessCount))
+		t7.log("Auto Build Blue Hive: Ready", scan.readyCount .. "/" .. scan.totalSlots, "| Bubble Target:", bubTxt, "(Tads:", tostring(scan.tadCount or 0) .. ") | Next:", nextText)
+		t18.Notify("Auto Build Blue Hive", "Ready: " .. scan.readyCount .. "/" .. scan.totalSlots .. " | Bubble: " .. bubTxt)
 	end, 180)
 
-	BlueFolder.AddLabel("Protected: Events, Gifted Basic")
-	BlueFolder.AddLabel("Slider 50 = Unlimited | Missing = 0")
+	BlueFolder.AddLabel("Keep: 1 Gifted Basic, Events, Fuzzy")
+	BlueFolder.AddLabel("Gifted: Epic/Rare+Ninja, 1+ Mus/Dia")
 	BlueFolder.Toggle(true)
 
 	local BlueKeepFolder = buildblue.AddFolder("Blue Hive Keep Limits", true)
 	local DEFAULT_BLUE_CAPS = {
-		FrostyBee = 1,
-		BumbleBee = 1,
-		CoolBee = 2,
-		BuckoBee = 1,
-		BubbleBee = 50,
-		BuoyantBee = 50,
-		TadpoleBee = 50,
+		TadpoleBee = 9,
+		BuoyantBee = 16,
 		FuzzyBee = 50,
-		DiamondBee = 50,
+		BubbleBee = 1,
 		MusicBee = 3,
-		CommanderBee = 1,
-		ShockedBee = 1,
+		DiamondBee = 2,
 		NinjaBee = 1,
+		ShockedBee = 1,
+		CommanderBee = 1,
+		BuckoBee = 1,
+		StubbornBee = 1,
+		CoolBee = 1,
+		BumbleBee = 1,
 		LookerBee = 1
 	}
 
-	if type(t2.hive.bluekeepcaps) ~= "table" then
+	if t2.hive.bluekeepver ~= 2 or type(t2.hive.bluekeepcaps) ~= "table" then
 		t2.hive.bluekeepcaps = {}
 
 		for k, v in pairs(DEFAULT_BLUE_CAPS) do
 			t2.hive.bluekeepcaps[k] = v
+		end
+
+		t2.hive.bluekeepmythic3 = true
+		t2.hive.bluekeepver = 2
+		v32()
+
+		if keepMythic3Switch then
+			keepMythic3Switch.Set(true)
 		end
 	end
 
@@ -132072,6 +132155,13 @@ do
 
 		for k, v in pairs(DEFAULT_BLUE_CAPS) do
 			t2.hive.bluekeepcaps[k] = v
+		end
+
+		t2.hive.bluekeepmythic3 = true
+		t2.hive.bluekeepver = 2
+
+		if keepMythic3Switch then
+			keepMythic3Switch.Set(true)
 		end
 
 		for k, slider in pairs(blueSliders) do
