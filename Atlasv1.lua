@@ -177,7 +177,7 @@ do
 			return _G.weburl and _G.weburl .. "/" .. p2 or "https://chris12089.github.io/atlas/" .. p2
 		end
 
-		if game.PlaceId == 15579077077 then
+		if game.PlaceId == 15579077077 or game.PlaceId == 3719762683 then
 			return loadstring(game:HttpGet(v8("hivehub.lua")))()
 		end
 
