@@ -1868,7 +1868,7 @@ do
 					u199 = nil
 				end
 			end))
-			title = _G.title and string.find(string.lower(_G.title), "atlas") and not string.find(string.lower(_G.title), "pre") and not string.find(string.lower(_G.title), "paid") and _G.title or "CuuVanLong or Poseidon ? Dm: TienHung"
+			title = _G.title and string.find(string.lower(_G.title), "atlas") and not string.find(string.lower(_G.title), "pre") and not string.find(string.lower(_G.title), "paid") and _G.title or "Tom - UpdateAntiBypassClaude-SuperProMax"
 			uicolor = _G.uicolor and _G.uicolor or Color3.fromRGB(41, 74, 122)
 			v202 = ScreenGui.AbsoluteSize.X >= 850 and ScreenGui.AbsoluteSize.Y >= 500
 
@@ -107308,6 +107308,11 @@ do
 								t23["Sticker Stacker"] = true
 							elseif v1005 == "1838129169" then
 								t23.UnlimitedGumdrops = true
+								t4.unlimitedGumUntil = t4.unlimitedGumUntil or (os.clock() + 180)
+
+								if type(t14.StartUnlimitedGumdrops) == "function" then
+									t14.StartUnlimitedGumdrops()
+								end
 							elseif v1005 == "2652424740" then
 								t23.FestiveBlessing = true
 							elseif v1005 == "2060626811" then
@@ -107389,6 +107394,8 @@ do
 								t23["Sticker Stacker"] = nil
 							elseif v1014 == "1838129169" then
 								t23.UnlimitedGumdrops = nil
+								t4.unlimitedGumUntil = nil
+								t16:Cancel("UnlimitedGumdrops")
 							elseif v1014 == "2652424740" then
 								t23.FestiveBlessing = nil
 							elseif v1014 == "2060626811" then
@@ -107478,6 +107485,12 @@ do
 								t23["Sticker Stacker"] = true
 							elseif v1021 == "1838129169" then
 								t23.UnlimitedGumdrops = true
+								t4.unlimitedGumUntil = t4.unlimitedGumUntil or (os.clock() + 180)
+								task.defer(function()
+									if t23.UnlimitedGumdrops and type(t14.StartUnlimitedGumdrops) == "function" then
+										t14.StartUnlimitedGumdrops()
+									end
+								end)
 							elseif v1021 == "2652424740" then
 								t23.FestiveBlessing = true
 							elseif v1021 == "2060626811" then
@@ -118678,7 +118691,57 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			v13().Health = 0
 			spilled.LocalPlayer.CharacterAdded:Wait()
 			task.wait(1)
+			t4.unlimitedGumUntil = os.clock() + 180
+
+			if type(t14.StartUnlimitedGumdrops) == "function" then
+				t14.StartUnlimitedGumdrops()
+			end
 		end
+	end
+
+	t14.StartUnlimitedGumdrops = function()
+		if t16:Get("UnlimitedGumdrops") then
+			return
+		end
+
+		t16:Add("UnlimitedGumdrops", function()
+			RunService.Heartbeat:Wait()
+
+			local startTime = os.clock()
+			local endTime = t4.unlimitedGumUntil or (startTime + 180)
+
+			t7.log("Unlimited Gumdrops active (3 min) - auto-dropping Gumdrops in fields")
+
+			while os.clock() < endTime do
+				if os.clock() - startTime > 5 and not t23.UnlimitedGumdrops then
+					break
+				end
+
+				if not t4.stop and t23.UnlimitedGumdrops then
+					local hrp = v12()
+
+					if hrp and v49(hrp.Position) then
+						pcall(function()
+							t14:Use("Gumdrops")
+						end)
+						task.wait(2.55)
+					else
+						task.wait(0.5)
+					end
+				else
+					task.wait(0.5)
+				end
+			end
+
+			t4.unlimitedGumUntil = nil
+			t16.list["UnlimitedGumdrops"] = nil
+			t7.log("Unlimited Gumdrops ended - stopped auto-dropping Gumdrops")
+		end)
+	end
+
+	if t23.UnlimitedGumdrops then
+		t4.unlimitedGumUntil = t4.unlimitedGumUntil or (os.clock() + 180)
+		t14.StartUnlimitedGumdrops()
 	end
 	v112 = function(p384)
 		local Value = spilled.LocalPlayer.CoreStats.Honey.Value
