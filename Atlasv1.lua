@@ -121150,15 +121150,74 @@ do
 				end
 			end
 		end
-	end	local function v2711()
+	end
+	local bossReadyTime, bossReadyAvgLvl, bossReadyVicious = nil, 0, false
+
+	local function getHiveBossReadiness()
+		if bossReadyTime and os.clock() - bossReadyTime < 10 then
+			return bossReadyAvgLvl, bossReadyVicious
+		end
+
+		local totalLvl, beeCount = 0, 0
+		local hasVicious = false
+		local okHc, honeycomb = pcall(function()
+			return t9:Cache("Honeycomb")
+		end)
+
+		if okHc and type(honeycomb) == "table" then
+			for _, colData in pairs(honeycomb) do
+				if type(colData) == "table" then
+					for _, bee in pairs(colData) do
+						if type(bee) == "table" then
+							local lvl = tonumber(bee.Lvl)
+
+							if lvl then
+								totalLvl += lvl
+								beeCount += 1
+							end
+
+							if bee.Type == "ViciousBee" or bee.T == "ViciousBee" then
+								hasVicious = true
+							end
+						end
+					end
+				end
+			end
+		end
+
+		if not hasVicious and t4.hive and t4.hive:FindFirstChild("Cells") then
+			for _, cell in ipairs(t4.hive.Cells:GetChildren()) do
+				local ct = cell:FindFirstChild("CellType")
+
+				if ct and ct.Value == "ViciousBee" then
+					hasVicious = true
+
+					break
+				end
+			end
+		end
+
+		bossReadyAvgLvl = beeCount > 0 and (totalLvl / beeCount) or 0
+		bossReadyVicious = hasVicious
+		bossReadyTime = os.clock()
+
+		return bossReadyAvgLvl, bossReadyVicious
+	end
+
+	local function v2711()
 		local combat = t2.combat
 		local bees = t4.bees
+		local avgLvl, hasVicious = 0, false
+
+		if combat.killkingbeetle or combat.killtunnelbear or combat.killcrab then
+			avgLvl, hasVicious = getHiveBossReadiness()
+		end
 
 		if t2.stickbug.enabled and t2.vars.movement == "Tween" then
 			v119()
 		end
 
-		if combat.killkingbeetle and (not combat.babylove or t23.BabyLove) and (not t13.time.kingbeetle or os.clock() - t13.time.kingbeetle > 600) and not v66(t8["King Beetle Cave"]) then
+		if combat.killkingbeetle and avgLvl >= 7 and (not combat.babylove or t23.BabyLove) and (not t13.time.kingbeetle or os.clock() - t13.time.kingbeetle > 600) and not v66(t8["King Beetle Cave"]) then
 			if t2.combat.demonmask and t2.combat.dmwhitelist and t2.combat.dmwhitelist["King Beetle"] then
 				if not spilled.LocalPlayer.Character:FindFirstChild("Demon Mask") then
 					v103("Demon Mask")
@@ -121277,7 +121336,7 @@ do
 			t4.stopfasttween = nil
 		end
 
-		if combat.killtunnelbear and bees >= 15 and (not combat.babylove or t23.BabyLove) and (not t13.time.tunnelbear or os.clock() - t13.time.tunnelbear > 600) and not v66(t8.TunnelBear) then
+		if combat.killtunnelbear and avgLvl >= 9 and bees >= 15 and (not combat.babylove or t23.BabyLove) and (not t13.time.tunnelbear or os.clock() - t13.time.tunnelbear > 600) and not v66(t8.TunnelBear) then
 			if t2.combat.demonmask and t2.combat.dmwhitelist and t2.combat.dmwhitelist["Tunnel Bear"] then
 				if not spilled.LocalPlayer.Character:FindFirstChild("Demon Mask") then
 					v103("Demon Mask")
@@ -121443,7 +121502,7 @@ do
 			end
 		end
 
-		if combat.killcrab and bees == 35 and (not t13.time.crab or os.clock() - t13.time.crab > 600) and not v66(t8.CoconutCrab) then
+		if combat.killcrab and avgLvl >= 10 and hasVicious and bees == 35 and (not t13.time.crab or os.clock() - t13.time.crab > 600) and not v66(t8.CoconutCrab) then
 			if t2.combat.demonmask and t2.combat.dmwhitelist and t2.combat.dmwhitelist["Coconut Crab"] then
 				if not spilled.LocalPlayer.Character:FindFirstChild("Demon Mask") then
 					v103("Demon Mask")
