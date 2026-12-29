@@ -124515,6 +124515,32 @@ do
 		},
 		frame = spilled.LocalPlayer.PlayerGui.ScreenGui.RoboBearPrompt,
 		challenge = spilled.LocalPlayer.PlayerGui.ScreenGui.ChallengeInfo.RBChallengeInfo,
+		IsChallengeActive = function(p407)
+			local ch = p407.challenge
+
+			if not ch or not ch.Visible then
+				return false
+			end
+
+			if ch.Parent and ch.Parent:IsA("GuiObject") and not ch.Parent.Visible then
+				return false
+			end
+
+			local pos = ch.Position
+
+			if pos.X.Scale < 0.9 then
+				return true
+			end
+
+			local cam = workspace.CurrentCamera
+			local vpX = cam and cam.ViewportSize.X or 0
+
+			if vpX > 0 and ch.AbsoluteSize.X > 0 and ch.AbsolutePosition.X < vpX - 10 then
+				return true
+			end
+
+			return false
+		end,
 		HandleCogmowers = function(p407, p408)
 			local goldcogs
 			local v3052
@@ -125189,15 +125215,16 @@ do
 					end
 				end
 			else
-				while (not t208.challenge.Visible or t208.challenge.Position.X.Scale > 0.9) and os.clock() - now < 2 do
+				while not t208:IsChallengeActive() and os.clock() - now < 5 do
 					RunService.Heartbeat:Wait()
 				end
 			end
 
-			if t2.rbc.enabled or not Visible and t208.challenge.Visible and t208.challenge.Position.X.Scale < 0.9 then
+			if t2.rbc.enabled or not Visible and t208:IsChallengeActive() then
 				v3079()
 			end
-		elseif t208.challenge.Visible and t208.challenge.Position.X.Scale < 0.9 then
+		elseif t208:IsChallengeActive() then
+			t208.lastRoboDialogFail = nil
 			if not t208.disableusedrives and (t2.rbc.usedrives.Blue or t2.rbc.usedrives.Red or t2.rbc.usedrives.White or t2.rbc.usedrives.Glitched) then
 				local exitTo
 
@@ -125212,7 +125239,7 @@ do
 				if exitTo == 1 then
 					local now = os.clock()
 
-					while t208.challenge.Visible and t208.challenge.Position.X.Scale < 0.9 and os.clock() - now < 300 do
+					while t208:IsChallengeActive() and os.clock() - now < 300 do
 						if RunService.Heartbeat:Wait() then
 							local v3165
 
@@ -125267,7 +125294,7 @@ do
 
 				t9:Event("RoboBearRoundEnd", true)
 
-				while t208.challenge.Visible and t208.challenge.Position.X.Scale < 0.9 and os.clock() - now < 2 do
+				while t208:IsChallengeActive() and os.clock() - now < 2 do
 					RunService.Heartbeat:Wait()
 				end
 
@@ -125341,7 +125368,7 @@ do
 			local exitTo2
 
 			while true do
-				if not t208.challenge.Visible or not (t208.challenge.Position.X.Scale < 0.9) or not (os.clock() - now < 300) then
+				if not t208:IsChallengeActive() or not (os.clock() - now < 300) then
 					exitTo2 = 1
 
 					break
@@ -125634,13 +125661,13 @@ do
 								RBC = true,
 								Mobs = t223,
 								Field = v3189,
-								Round = "Round " .. tonumber(string.match(MainFrame.RoundLabel.Text, "%d+"))
+								Round = "Round " .. (tonumber(string.match(MainFrame.RoundLabel.Text, "%d+")) or 1)
 							})
 						elseif t2.rbc.materialsenabled then
 							v108({
 								RBC = true,
 								Field = v3189,
-								Round = "Round " .. tonumber(string.match(MainFrame.RoundLabel.Text, "%d+"))
+								Round = "Round " .. (tonumber(string.match(MainFrame.RoundLabel.Text, "%d+")) or 1)
 							})
 						end
 
@@ -125908,6 +125935,17 @@ do
 				break
 			end
 
+			if t208:IsChallengeActive() then
+				t208.lastRoboDialogFail = nil
+				v3079()
+
+				return
+			end
+
+			if t208.lastRoboDialogFail and os.clock() - t208.lastRoboDialogFail < 5 then
+				return
+			end
+
 			local Dialog = t10.Dialog
 			local roboBear = workspace.NPCs["Robo Bear"]
 
@@ -125998,7 +126036,16 @@ do
 			end
 
 			if t208.frame.Visible then
+				t208.lastRoboDialogFail = nil
 				t208.disableusedrives = nil
+				v3079()
+			elseif t208:IsChallengeActive() then
+				t208.lastRoboDialogFail = nil
+
+				if Dialog.Visible then
+					v85(Dialog, true)
+				end
+
 				v3079()
 			elseif needsPassOrRepair then
 				t7.warn("Auto RBC: Robo Bear needs repair or a Robo Pass - stopping Auto RBC")
@@ -126006,6 +126053,8 @@ do
 				v85(Dialog, true)
 				t208.DefaultMask()
 			else
+				t208.lastRoboDialogFail = os.clock()
+
 				if Dialog.Visible then
 					v85(Dialog, true)
 				end
