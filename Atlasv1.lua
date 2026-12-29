@@ -7016,16 +7016,24 @@ do
 				for i = 1, 2 do
 					if not p181.Visible then
 						p180:pressActivateButton()
-						u15(t9[p183], spilled.LocalPlayer, p184)
+						pcall(u15, t9[p183], spilled.LocalPlayer, p184)
 
 						local now2 = os.clock()
 
-						while not p181.Visible do
-							if not (os.clock() - now2 < 2) then
-								break
-							end
-
+						while not p181.Visible and os.clock() - now2 < 1.2 do
 							RunService.Heartbeat:Wait()
+						end
+
+						if not p181.Visible then
+							pcall(function()
+								p180:pressActivateButton(true)
+							end)
+
+							local now3 = os.clock()
+
+							while not p181.Visible and os.clock() - now3 < 1.2 do
+								RunService.Heartbeat:Wait()
+							end
 						end
 					end
 				end
@@ -108696,9 +108704,62 @@ do
 			local OptionFrame = p290.OptionFrame
 			local now = os.clock()
 
+			local function pickDialogOption()
+				if p292 then
+					return OptionFrame.Option1
+				end
+
+				local opts = {}
+
+				for _, optName in ipairs({ "Option1", "Option2", "Option3" }) do
+					local opt = OptionFrame:FindFirstChild(optName)
+
+					if opt and opt.Visible then
+						table.insert(opts, opt)
+					end
+				end
+
+				local function isSkipped(txt)
+					return txt == "no"
+						or string.find(txt, "nevermind", 1, true)
+						or string.find(txt, "give present", 1, true)
+						or string.find(txt, "cancel", 1, true)
+						or string.find(txt, "no thanks", 1, true)
+						or string.find(txt, "goodbye", 1, true)
+						or string.find(txt, "bye", 1, true)
+				end
+
+				local firstNonSkipped = nil
+
+				for _, opt in ipairs(opts) do
+					local txt = string.lower((string.gsub(opt.Text or "", "^%s*(.-)%s*$", "%1")))
+
+					if not isSkipped(txt) then
+						if not firstNonSkipped then
+							firstNonSkipped = opt
+						end
+
+						if string.find(txt, "quest", 1, true)
+							or string.find(txt, "yes", 1, true)
+							or string.find(txt, "sure", 1, true)
+							or string.find(txt, "accept", 1, true)
+							or string.find(txt, "collect", 1, true)
+							or string.find(txt, "claim", 1, true)
+							or string.find(txt, "talk", 1, true)
+							or string.find(txt, "help", 1, true)
+							or string.find(txt, "ok", 1, true) then
+							return opt
+						end
+					end
+				end
+
+				return firstNonSkipped or OptionFrame.Option1
+			end
+
 			while p290.Visible and os.clock() - now < 20 do
 				if OptionFrame.Visible then
-					t6:pressButton(p292 and OptionFrame.Option1 or OptionFrame.Option3.Visible and OptionFrame.Option3 or OptionFrame.Option2.Visible and OptionFrame.Option2 or OptionFrame.Option1, true, true)
+					t6:pressButton(pickDialogOption(), true, true)
+					task.wait(0.15)
 				else
 					local IncrementDialogue = spilled.LocalPlayer.PlayerGui.Camera.Controllers.NPC.IncrementDialogue
 
@@ -108706,7 +108767,8 @@ do
 					RunService.Heartbeat:Wait()
 				end
 			end
-		end		v86 = function()
+		end
+		v86 = function()
 			local Dialog = t10.Dialog
 			local BeeStats = spilled.LocalPlayer.PlayerGui.ScreenGui.BeeStats
 			local BeePopUp = spilled.LocalPlayer.PlayerGui.ScreenGui.BeePopUp
@@ -122695,12 +122757,43 @@ do
 
 				n83 += 1
 				v76(OnettWithStickers.Platform.Position, p401)
-				u15(t9.NPCs, spilled.LocalPlayer, OnettWithStickers)
+				task.wait(0.25)
+				pcall(u15, t9.NPCs, spilled.LocalPlayer, OnettWithStickers)
 
 				local now = os.clock()
 
-				while not Dialog.Visible and os.clock() - now < 2 do
+				while not Dialog.Visible and os.clock() - now < 1.2 do
 					RunService.Heartbeat:Wait()
+				end
+
+				if not Dialog.Visible then
+					pcall(function()
+						t6:pressActivateButton(true)
+					end)
+
+					local now2 = os.clock()
+
+					while not Dialog.Visible and os.clock() - now2 < 0.8 do
+						RunService.Heartbeat:Wait()
+					end
+				end
+
+				if not Dialog.Visible and t10.ActivateButton and t10.ActivateButton.AbsoluteSize.X > 0 then
+					local okPos, bx, by = pcall(t6.getButtonPosition, t10.ActivateButton)
+
+					if okPos and bx and by then
+						pcall(function()
+							VirtualInputManager:SendMouseButtonEvent(bx, by, 0, true, game, 1)
+							task.wait(0.06)
+							VirtualInputManager:SendMouseButtonEvent(bx, by, 0, false, game, 1)
+						end)
+
+						local now3 = os.clock()
+
+						while not Dialog.Visible and os.clock() - now3 < 0.8 do
+							RunService.Heartbeat:Wait()
+						end
+					end
 				end
 
 				if Dialog.Visible then
@@ -125767,47 +125860,96 @@ do
 
 			t6:open(Dialog, "Robo Bear", "NPCs", roboBear)
 
+			local function pickRoboOption(optFrame)
+				local opts = {}
+
+				for _, optName in ipairs({ "Option1", "Option2", "Option3" }) do
+					local opt = optFrame:FindFirstChild(optName)
+
+					if opt and opt.Visible then
+						table.insert(opts, opt)
+					end
+				end
+
+				local function isBlocked(txt)
+					return txt == "no"
+						or string.find(txt, "present", 1, true)
+						or string.find(txt, "party", 1, true)
+						or string.find(txt, "nevermind", 1, true)
+						or string.find(txt, "cancel", 1, true)
+						or string.find(txt, "bye", 1, true)
+						or string.find(txt, "quest", 1, true)
+				end
+
+				local fallbackNonBlocked = nil
+
+				for _, opt in ipairs(opts) do
+					local txt = string.lower((string.gsub(opt.Text or "", "^%s*(.-)%s*$", "%1")))
+
+					if not isBlocked(txt) then
+						if not fallbackNonBlocked then
+							fallbackNonBlocked = opt
+						end
+
+						if string.find(txt, "challenge", 1, true)
+							or string.find(txt, "start", 1, true)
+							or string.find(txt, "yes", 1, true)
+							or string.find(txt, "pass", 1, true)
+							or string.find(txt, "begin", 1, true)
+							or string.find(txt, "play", 1, true)
+							or string.find(txt, "accept", 1, true) then
+							return opt
+						end
+					end
+				end
+
+				return fallbackNonBlocked or optFrame.Option1
+			end
+
 			local OptionFrame = Dialog.OptionFrame
+			local now = os.clock()
+			local needsPassOrRepair = false
 
-			if OptionFrame.Visible and OptionFrame.Option2.Visible then
-				t6:pressButton(OptionFrame.Option2, true, true)
+			while Dialog.Visible and not t208.frame.Visible and os.clock() - now < 12 do
+				local boxTxt = string.lower((Dialog:FindFirstChild("TextBox") and Dialog.TextBox.Text) or "")
 
-				local now = os.clock()
+				if string.find(boxTxt, "repair", 1, true)
+					or string.find(boxTxt, "broken", 1, true)
+					or string.find(boxTxt, "need a robo pass", 1, true)
+					or string.find(boxTxt, "don't have a robo pass", 1, true)
+					or string.find(boxTxt, "no robo pass", 1, true) then
+					needsPassOrRepair = true
+				end
 
-				while not (string.find(Dialog.TextBox.Text, "BEEP") or string.find(Dialog.TextBox.Text, "Welcome User") or not (os.clock() - now < 2)) do
+				if OptionFrame.Visible then
+					t6:pressButton(pickRoboOption(OptionFrame), true, true)
+					task.wait(0.2)
+				else
+					local IncrementDialogue = spilled.LocalPlayer.PlayerGui.Camera.Controllers.NPC.IncrementDialogue
+
+					u15(IncrementDialogue.Invoke, IncrementDialogue)
 					RunService.Heartbeat:Wait()
 				end
 			end
 
-			if string.find(Dialog.TextBox.Text, "BEEP") or string.find(Dialog.TextBox.Text, "Welcome User") then
-				local OptionFrame2 = Dialog.OptionFrame
-				local now = os.clock()
+			local now2 = os.clock()
 
-				while Dialog.Visible and os.clock() - now < 10 do
-					if OptionFrame2.Visible then
-						t6:pressButton(string.find(OptionFrame2.Option1.Text, "Give Present") and OptionFrame2.Option2 or OptionFrame2.Option1, true, true)
-					else
-						local IncrementDialogue = spilled.LocalPlayer.PlayerGui.Camera.Controllers.NPC.IncrementDialogue
+			while not t208.frame.Visible and os.clock() - now2 < 2 do
+				RunService.Heartbeat:Wait()
+			end
 
-						u15(IncrementDialogue.Invoke, IncrementDialogue)
-						RunService.Heartbeat:Wait()
-					end
-				end
-
-				local now2 = os.clock()
-
-				while not t208.frame.Visible and os.clock() - now2 < 2 do
-					RunService.Heartbeat:Wait()
-				end
-
-				if t208.frame.Visible then
-					t208.disableusedrives = nil
-					v3079()
-				end
-			else
+			if t208.frame.Visible then
+				t208.disableusedrives = nil
+				v3079()
+			elseif needsPassOrRepair then
+				t7.warn("Auto RBC: Robo Bear needs repair or a Robo Pass - stopping Auto RBC")
 				t20["Auto RBC"].Set(false)
 				v85(Dialog, true)
 				t208.DefaultMask()
+			else
+				if Dialog.Visible then
+					v85(Dialog, true)
+				end
 			end
 		elseif t2.rbc.buypass and t4.bees >= 30 and (t2.rbc.passcooldown == 0 or not t208.pass or t2.rbc.passcooldown * 60 < os.clock() - t208.pass) and t14:Has({
 					Ticket = 50,
