@@ -108623,9 +108623,64 @@ do
 		v84 = function()
 			local u1197
 
+			local function parseMoonAmulet(txt)
+				local clean = string.gsub(txt or "", ",", "")
+				local cap = tonumber(string.match(clean, "%+(%d+)%s+Capacity")) or 0
+				local score = 0
+
+				for line in string.gmatch(txt or "", "[^\r\n]+") do
+					local val = tonumber(string.match(string.gsub(line, ",", ""), "([+%-]?%d+%.?%d*)%%")) or 0
+
+					if string.find(line, "Bond From Treats", 1, true) then
+						score += val * 6
+					elseif string.find(line, "Honey Per Pollen", 1, true) then
+						score += val * 5
+					elseif string.find(line, "Instant Conversion", 1, true) then
+						score += val * 4
+					elseif string.find(line, "White Pollen", 1, true) then
+						score += val * 2.5
+					elseif string.find(line, "Pineapple Patch Pollen", 1, true) or string.find(line, "Movement Collection", 1, true) then
+						score += val * 1.5
+					elseif string.find(line, "Ticket Chance", 1, true) or string.find(line, "Honey From Tokens", 1, true) then
+						score += val * 1
+					elseif string.find(line, "Pollen", 1, true)
+						and not string.find(line, "White", 1, true)
+						and not string.find(line, "Red", 1, true)
+						and not string.find(line, "Blue", 1, true)
+						and not string.find(line, "Patch", 1, true)
+						and not string.find(line, "Field", 1, true)
+						and not string.find(line, "Forest", 1, true)
+						and not string.find(line, "Per", 1, true)
+					then
+						score += val * 3
+					end
+				end
+
+				return cap, score
+			end
+
+			local function keepNewAmulet(RewardsPopUp)
+				local QuestionBox = spilled.LocalPlayer.PlayerGui.ScreenGui.QuestionBox
+				local YesButton = RewardsPopUp.YesButton
+				local t0 = os.clock()
+
+				while RewardsPopUp.Visible and not QuestionBox.Visible and os.clock() - t0 < 2 do
+					t6:pressButton(YesButton, true, true)
+				end
+
+				if QuestionBox.Visible then
+					local YesButton2 = QuestionBox.Box.YesButton
+					local t1 = os.clock()
+
+					while QuestionBox.Visible and os.clock() - t1 < 2 do
+						t6:pressButton(YesButton2, true, true)
+					end
+				end
+			end
+
 			while RunService.Heartbeat:Wait() and not u1197 do
 				local ok, result = pcall(function()
-					if not t2.amulet.moon4 then
+					if not t4.moonAmuletAutoBatch and not t2.amulet.moon4 then
 						t18.Notify("Auto Moon Amulet", "No amulet config set")
 						t20["Auto Moon Amulet"].Set(false)
 						u1197 = true
@@ -108644,6 +108699,16 @@ do
 
 					while true do
 						if string.find(t6:pressActivateButton(), "You need") then
+							if t4.moonAmuletAutoBatch then
+								t3.moonAmulet1d12hDone = true
+								v32(true)
+								t4.moonAmuletAutoBatch = nil
+								t7.log("Auto Moon Amulet (1d12h): Out of Moon Charms, batch complete")
+							end
+
+							u1197 = true
+							t20["Auto Moon Amulet"].Set(false)
+
 							return
 						end
 
@@ -108673,11 +108738,43 @@ do
 							break
 						end
 
-						if string.find(RewardsPopUp.AmuletFrame.Title.Text, "Moon Amulet") and v1143(t2.amulet.moon4, "Moon Amulet") then
-							t7.log("Found Moon Amulet")
+						if string.find(RewardsPopUp.AmuletFrame.Title.Text, "Moon Amulet") then
+							if t4.moonAmuletAutoBatch then
+								local newText = RewardsPopUp.AmuletFrame.InfoNew.Text or ""
+								local oldLbl = RewardsPopUp.AmuletFrame:FindFirstChild("InfoOld")
+								local oldText = (oldLbl and oldLbl.Visible and oldLbl.Text) or ""
+								local configuredMatch = (t2.amulet.moon4 ~= nil) and v1143(t2.amulet.moon4, "Moon Amulet") == true
+								local newCap, newScore = parseMoonAmulet(newText)
+								local oldCap, oldScore = parseMoonAmulet(oldText)
 
-							while RewardsPopUp.Visible do
-								task.wait(1)
+								if oldText == "" or newCap > oldCap then
+									keepNewAmulet(RewardsPopUp)
+								elseif newCap == oldCap and (newScore > oldScore or (configuredMatch and newScore >= oldScore)) then
+									keepNewAmulet(RewardsPopUp)
+								else
+									local NoButton = RewardsPopUp.NoButton
+
+									while RewardsPopUp.Visible do
+										t6:pressButton(NoButton, true, true)
+									end
+								end
+
+								if (t14:Get("Moon Charm", true) or 0) < 100 then
+									t3.moonAmulet1d12hDone = true
+									v32(true)
+									t4.moonAmuletAutoBatch = nil
+									u1197 = true
+									t7.log("Auto Moon Amulet (1d12h): Batch finished, resuming farm")
+									t20["Auto Moon Amulet"].Set(false)
+
+									return
+								end
+							elseif v1143(t2.amulet.moon4, "Moon Amulet") then
+								t7.log("Found Moon Amulet")
+
+								while RewardsPopUp.Visible do
+									task.wait(1)
+								end
 							end
 						end
 
@@ -116266,9 +116363,92 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 				return v2103, v2104
 			end
 
+			local function isFestivePlanterSelected()
+				if not t2.planters or not t2.planters.enabled then
+					return false
+				end
+
+				local method = t2.planters.method
+
+				if method == "Nectar" then
+					return t2.planters.nectar and t2.planters.nectar.allowedplanters and t2.planters.nectar.allowedplanters["Festive Planter"] == true
+				elseif method == "Manual" then
+					for i = 1, 3 do
+						local p = t2.planters.manual and t2.planters.manual["planter" .. i]
+
+						if p and p.planter == "Festive Planter" then
+							return true
+						end
+					end
+				elseif method == "Cycles" then
+					local cycles = t2.planters.cycles
+
+					if type(cycles) == "table" then
+						for k, c in pairs(cycles) do
+							if type(c) == "table" and string.find(tostring(k), "^cycle%d+") then
+								for i = 1, 3 do
+									local p = c["planter" .. i]
+
+									if p and p.planter == "Festive Planter" then
+										return true
+									end
+								end
+							end
+						end
+					end
+				end
+
+				return false
+			end
+
+			t4.isFestivePlanterSelected = isFestivePlanterSelected
+
 			v107 = function()
 				local t172 = {}
 				local lastcycle
+
+				if isFestivePlanterSelected() and t21["Pine Tree Forest"] then
+					local fp = v106("Festive Planter")
+
+					if fp then
+						if fp.percent and fp.percent.Value >= 1 then
+							v2091(fp)
+							t14.time["Festive Planter"] = nil
+						else
+							t172["Festive Planter"] = true
+						end
+					end
+
+					if not v106("Festive Planter") and (t14:Get("Festive Planter", true) or 0) > 0 then
+						for i = #t22.planters, 1, -1 do
+							local pl = t22.planters[i]
+
+							if pl and pl.field == "Pine Tree Forest" and pl.name ~= "Festive Planter" then
+								v2091(pl)
+							end
+						end
+
+						if countPlantedPlanters() >= 3 then
+							local bestPl = nil
+
+							for _, pl in ipairs(t22.planters) do
+								if pl and pl.name ~= "Festive Planter" and (not bestPl or (pl.percent and pl.percent.Value or 0) > (bestPl.percent and bestPl.percent.Value or 0)) then
+									bestPl = pl
+								end
+							end
+
+							if bestPl then
+								v2091(bestPl)
+							end
+						end
+
+						if countPlantedPlanters() < 3 then
+							t14.time["Festive Planter"] = nil
+							v2099("Festive Planter", "Pine Tree Forest", "Festive")
+							t172["Festive Planter"] = true
+						end
+					end
+				end
 
 				if t2.planters.rewards.enabled and not t2.planters.rewards.smoothie then
 					local rewards = t2.planters.rewards
@@ -128204,6 +128384,24 @@ do
 						v79()
 					end
 				end
+
+				if t4.isFestivePlanterSelected and t4.isFestivePlanterSelected() and t21["Pine Tree Forest"] then
+					local fp = v106("Festive Planter")
+
+					if fp then
+						if fp.percent and fp.percent.Value >= 1 then
+							v107()
+						elseif fp.field == "Pine Tree Forest" then
+							v48("Pine Tree Forest")
+						end
+					elseif not t4.lastFestiveCheck or os.clock() - t4.lastFestiveCheck > 30 then
+						t4.lastFestiveCheck = os.clock()
+
+						if (t14:Get("Festive Planter", true) or 0) > 0 then
+							v107()
+						end
+					end
+				end
 			else
 				local v3464 = workspace:FindFirstChild(t2.misc.follow)
 
@@ -131343,6 +131541,10 @@ local v3825 = toys.AddFolder("Auto Moon Amulet", true)
 
 t20["Auto Moon Amulet"] = v3825.AddSwitch("Auto Moon Amulet", function(p453)
 	if not p453 or t16:Get("Auto Moon Amulet") then
+		if not p453 then
+			t4.moonAmuletAutoBatch = nil
+		end
+
 		if not p453 and t16:Get("Auto Moon Amulet") then
 			t16:Cancel("Auto Moon Amulet")
 			stopMovement()
@@ -131375,6 +131577,57 @@ end, nil, nil, {
 	Tween = true,
 	Tooltip = "This will stop after finding an amulet\nto replace"
 })
+t16:Add("MoonAmulet1d12hWatcher", function()
+	RunService.Heartbeat:Wait()
+
+	while not t3.moonAmulet1d12hDone do
+		task.wait(30)
+
+		if t3.moonAmulet1d12hDone then
+			break
+		end
+
+		local cache = t9:Cache()
+		local playtime = (cache and cache.PlaytimeAtLoad or 0) + (workspace:GetServerTimeNow() - (cache and cache.LoadTime or workspace:GetServerTimeNow()))
+
+		if playtime >= 129600 then
+			local charms = (cache and cache.Eggs and cache.Eggs.MoonCharm) or 0
+
+			if charms >= 100 and not t16:Get("Auto Moon Amulet") then
+				local busy = false
+
+				for _, v1 in ipairs({
+					"Star Amulet",
+					"Mutations",
+					"Royal Jelly",
+					"Gifted Basic",
+					"Gifted Hive",
+					"Build Blue Hive",
+					"Feed Gifted"
+				}) do
+					if t16:Get("Auto " .. v1) then
+						busy = true
+						break
+					end
+				end
+
+				if not busy then
+					t7.log("Auto Moon Amulet (1d12h): Playtime reached 1d 12h with", charms, "Moon Charms - starting batch roll")
+					t3.moonAmulet1d12hDone = true
+					v32(true)
+					t4.moonAmuletAutoBatch = true
+					t20["Auto Moon Amulet"].Set(true)
+
+					while t4.moonAmuletAutoBatch or t16:Get("Auto Moon Amulet") do
+						task.wait(2)
+					end
+
+					break
+				end
+			end
+		end
+	end
+end)
 v3825.AddAmuletModal("Moon Amulet", "moon", true)
 
 local v3828 = toys.AddFolder("Auto Star Amulet", true)
