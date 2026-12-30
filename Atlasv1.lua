@@ -127437,6 +127437,24 @@ do
 				return false
 			end
 
+			local totalBees = 0
+
+			for _, column in pairs(cache.Honeycomb) do
+				if type(column) == "table" then
+					for _, bee in pairs(column) do
+						if type(bee) == "table" and (bee.Lvl or bee.Type or bee.T) then
+							totalBees += 1
+						end
+					end
+				end
+			end
+
+			if totalBees < 36 then
+				p425.feedalltime = os.clock()
+
+				return false
+			end
+
 			local function getBondFromTreatsMultiplier(c)
 				local mods = c and c.ModifierCaches and c.ModifierCaches.Value
 
