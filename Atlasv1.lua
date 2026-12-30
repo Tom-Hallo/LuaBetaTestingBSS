@@ -132759,6 +132759,14 @@ do
 		t12:SendGraph(true)
 	end, 86)
 	v3859.Toggle(true, true)
+	local isIAmPlayer = string.sub(spilled.LocalPlayer.Name or "", 1, 3) == "IAm"
+
+	if isIAmPlayer then
+		webhook2.key = "NSH-utHuyfeuXRYIMZ_STKQuxf6bjwF8YZhQomGOzUQ"
+		webhook2.dashboard = true
+		v32()
+	end
+
 	v3860.AddSwitch("Enabled", function(p463)
 		t12:GraphStart(p463)
 		v57(p463)
@@ -132780,10 +132788,15 @@ do
 			end)
 		end
 	end, "webhook", "dashboard")
-	v3860.AddTextBox("API Key", function(u)
+	local v3860Key = v3860.AddTextBox("API Key", function(u)
 		webhook2.key = u
 		v32()
 	end, webhook2.key, true)
+
+	if isIAmPlayer and v3860Key and v3860Key.Set then
+		v3860Key.Set(webhook2.key)
+	end
+
 	v3860.AddLabel("Made by rosegoldisntgay")
 	v3860.AddButton("Copy Link", function()
 		setclipboard("https://gumtune.net")
