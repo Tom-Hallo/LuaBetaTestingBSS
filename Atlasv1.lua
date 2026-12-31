@@ -2723,6 +2723,31 @@ do
 						TweenService:Create(ImageLabel, TweenInfo.new(0.1, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Size = visible and UDim2.new(0, vector22.X, 0, vector22.Y) or UDim2.new(0, vector22.X, 0, 25) }):Play()
 						TweenService:Create(Indicator2, TweenInfo.new(0.1, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Rotation = visible and 90 or 180 }):Play()
 					end)
+					t18.ShowWindow = function()
+						if u41 then
+							u41.Visible = true
+						end
+
+						if not visible then
+							visible = true
+							clone2.Frame.Visible = true
+							TweenService:Create(ImageLabel, TweenInfo.new(0.1, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Size = UDim2.new(0, vector22.X, 0, vector22.Y) }):Play()
+							TweenService:Create(Indicator2, TweenInfo.new(0.1, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Rotation = 90 }):Play()
+						end
+					end
+					t18.IsWindowOpen = function()
+						return (not u41 or u41.Visible) and visible
+					end
+					t18.HideWindow = function()
+						if u41 then
+							u41.Visible = false
+						elseif visible then
+							visible = false
+							clone2.Frame.Visible = false
+							TweenService:Create(ImageLabel, TweenInfo.new(0.1, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Size = UDim2.new(0, vector22.X, 0, 25) }):Play()
+							TweenService:Create(Indicator2, TweenInfo.new(0.1, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { Rotation = 180 }):Play()
+						end
+					end
 				end
 
 				local Frame3 = Instance.new("Frame")
@@ -2926,7 +2951,7 @@ do
 							TweenService:Create(clone2, TweenInfo.new(0.15, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { BackgroundTransparency = 0.96 }):Play()
 						end
 					end)
-					clone2.MouseButton1Click:Connect(function()
+					local function selectTab()
 						if u196 and u198 ~= clone2 then
 							u196.Parent = nil
 
@@ -2945,7 +2970,9 @@ do
 								ScrollingFrame4.Parent = ImageLabel
 							end
 						end
-					end)
+					end
+
+					clone2.MouseButton1Click:Connect(selectTab)
 
 					if p54 then
 						TweenService:Create(clone2, TweenInfo.new(0.15, Enum.EasingStyle.Linear, Enum.EasingDirection.In), {
@@ -2957,6 +2984,7 @@ do
 					end
 
 					local t42 = {
+						Select = selectTab,
 						AddFolder = function(p55, p56)
 							local u336 = false
 							local t44 = {}
@@ -2980,6 +3008,9 @@ do
 							clone5.Parent = v202 and p56 and clone3 or clone4
 
 							local t43 = {
+								GetFrame = function()
+									return clone5
+								end,
 								AddHorizontalAlignment = function(u)
 									local F = t19.ha:Clone()
 
@@ -131432,12 +131463,18 @@ v3824.AddDropdown("Nectars", {
 
 local v3825 = toys.AddFolder("Auto Moon Amulet", true)
 
+t20["Auto Moon Amulet Folder"] = v3825
+
 t20["Auto Moon Amulet"] = v3825.AddSwitch("Auto Moon Amulet", function(p453)
 	if not p453 or t16:Get("Auto Moon Amulet") then
 		if not p453 and t16:Get("Auto Moon Amulet") then
 			t16:Cancel("Auto Moon Amulet")
 			stopMovement()
 			t20["Stop Everything"].Set(false)
+		end
+
+		if t4.updateRollMoonFloatVisual then
+			t4.updateRollMoonFloatVisual(p453 and (t16:Get("Auto Moon Amulet") and true or false))
 		end
 	else
 		for _, v1 in ipairs({
@@ -131456,11 +131493,19 @@ t20["Auto Moon Amulet"] = v3825.AddSwitch("Auto Moon Amulet", function(p453)
 			t18.Notify("Warning", "Auto " .. v1 .. " is still running")
 			t20["Auto Moon Amulet"].Set(false)
 
+			if t4.updateRollMoonFloatVisual then
+				t4.updateRollMoonFloatVisual(false)
+			end
+
 			return
 		end
 
 		t16:Add("Auto Moon Amulet", v84)
 		t20["Stop Everything"].Set(true)
+
+		if t4.updateRollMoonFloatVisual then
+			t4.updateRollMoonFloatVisual(p453 and (t16:Get("Auto Moon Amulet") and true or false))
+		end
 	end
 end, nil, nil, {
 	Tween = true,
@@ -131469,6 +131514,8 @@ end, nil, nil, {
 v3825.AddAmuletModal("Moon Amulet", "moon", true)
 
 local v3828 = toys.AddFolder("Auto Star Amulet", true)
+
+t20["Auto Star Amulet Folder"] = v3828
 
 t20["Auto Star Amulet"] = v3828.AddSwitch("Auto Star Amulet", function(p454)
 	if not p454 or t16:Get("Auto Star Amulet") then
@@ -133359,6 +133406,158 @@ do
 		hideMapFloatBtn.MouseButton1Click:Connect(function()
 			if hideMapMainSwitch then
 				hideMapMainSwitch.Set(not (t2.antilag.hidemap and true or false))
+			end
+		end)
+	end)
+
+	local function jumpToFolder(tabObj, folderObj)
+		if t18.ShowWindow then
+			t18.ShowWindow()
+		end
+
+		if tabObj and tabObj.Select then
+			tabObj.Select()
+		end
+
+		if folderObj and folderObj.Toggle then
+			folderObj.Toggle(true)
+		end
+
+		task.delay(0.12, function()
+			pcall(function()
+				local frame = folderObj and folderObj.GetFrame and folderObj.GetFrame()
+
+				if not frame then
+					return
+				end
+
+				local sf = frame:FindFirstAncestorOfClass("ScrollingFrame")
+
+				if sf then
+					sf.CanvasPosition = Vector2.new(0, math.max(0, sf.CanvasPosition.Y + (frame.AbsolutePosition.Y - sf.AbsolutePosition.Y) - 8))
+				end
+			end)
+		end)
+	end
+
+	local rollMoonFloatBtn = nil
+	local rollMoonFloatStroke = nil
+
+	local function updateRollMoonFloatVisual(active)
+		if not rollMoonFloatBtn or not rollMoonFloatBtn.Parent then
+			return
+		end
+
+		if active then
+			rollMoonFloatBtn.Text = "Roll Moon: ON"
+			rollMoonFloatBtn.BackgroundColor3 = Color3.fromRGB(34, 132, 84)
+			rollMoonFloatBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+			if rollMoonFloatStroke then
+				rollMoonFloatStroke.Color = Color3.fromRGB(102, 224, 160)
+			end
+		else
+			rollMoonFloatBtn.Text = "Roll Moon"
+			rollMoonFloatBtn.BackgroundColor3 = Color3.fromRGB(26, 32, 44)
+			rollMoonFloatBtn.TextColor3 = Color3.fromRGB(235, 240, 248)
+
+			if rollMoonFloatStroke then
+				rollMoonFloatStroke.Color = Color3.fromRGB(78, 96, 128)
+			end
+		end
+	end
+
+	t4.updateRollMoonFloatVisual = updateRollMoonFloatVisual
+
+	pcall(function()
+		local oldBtn = ScreenGui:FindFirstChild("RollMoonFloatingButton")
+
+		if oldBtn then
+			oldBtn:Destroy()
+		end
+
+		rollMoonFloatBtn = Instance.new("TextButton")
+		rollMoonFloatBtn.Name = "RollMoonFloatingButton"
+		rollMoonFloatBtn.AnchorPoint = Vector2.new(1, 0)
+		rollMoonFloatBtn.Position = UDim2.new(1, -14, 0, 64)
+		rollMoonFloatBtn.Size = UDim2.new(0, 126, 0, 32)
+		rollMoonFloatBtn.BackgroundTransparency = 0.08
+		rollMoonFloatBtn.BorderSizePixel = 0
+		rollMoonFloatBtn.Font = Enum.Font.GothamBold
+		rollMoonFloatBtn.TextSize = 13
+		rollMoonFloatBtn.ZIndex = 20
+		rollMoonFloatBtn.AutoButtonColor = true
+
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 8)
+		corner.Parent = rollMoonFloatBtn
+
+		rollMoonFloatStroke = Instance.new("UIStroke")
+		rollMoonFloatStroke.Thickness = 1.4
+		rollMoonFloatStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		rollMoonFloatStroke.Parent = rollMoonFloatBtn
+
+		rollMoonFloatBtn.Parent = ScreenGui
+		updateRollMoonFloatVisual(t16:Get("Auto Moon Amulet") and true or false)
+
+		rollMoonFloatBtn.MouseButton1Click:Connect(function()
+			if t16:Get("Auto Moon Amulet") then
+				t20["Auto Moon Amulet"].Set(false)
+			elseif not t2.amulet.moon4 then
+				t18.Notify("Auto Moon Amulet", "Set Moon Amulet config first")
+				jumpToFolder(t20.toys, t20["Auto Moon Amulet Folder"])
+			else
+				t20["Auto Moon Amulet"].Set(true)
+			end
+		end)
+	end)
+
+	pcall(function()
+		local oldBtn = ScreenGui:FindFirstChild("StarAmuletFloatingButton")
+
+		if oldBtn then
+			oldBtn:Destroy()
+		end
+
+		local starAmuletFloatBtn = Instance.new("TextButton")
+		starAmuletFloatBtn.Name = "StarAmuletFloatingButton"
+		starAmuletFloatBtn.AnchorPoint = Vector2.new(1, 0)
+		starAmuletFloatBtn.Position = UDim2.new(1, -14, 0, 102)
+		starAmuletFloatBtn.Size = UDim2.new(0, 126, 0, 32)
+		starAmuletFloatBtn.BackgroundColor3 = Color3.fromRGB(26, 32, 44)
+		starAmuletFloatBtn.BackgroundTransparency = 0.08
+		starAmuletFloatBtn.BorderSizePixel = 0
+		starAmuletFloatBtn.Font = Enum.Font.GothamBold
+		starAmuletFloatBtn.TextSize = 13
+		starAmuletFloatBtn.Text = "Star Amulet"
+		starAmuletFloatBtn.TextColor3 = Color3.fromRGB(255, 226, 130)
+		starAmuletFloatBtn.ZIndex = 20
+		starAmuletFloatBtn.AutoButtonColor = true
+
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 8)
+		corner.Parent = starAmuletFloatBtn
+
+		local stroke = Instance.new("UIStroke")
+		stroke.Thickness = 1.4
+		stroke.Color = Color3.fromRGB(180, 148, 62)
+		stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		stroke.Parent = starAmuletFloatBtn
+
+		starAmuletFloatBtn.Parent = ScreenGui
+
+		local starShortcutOpen = false
+
+		starAmuletFloatBtn.MouseButton1Click:Connect(function()
+			if starShortcutOpen and t18.IsWindowOpen and t18.IsWindowOpen() then
+				starShortcutOpen = false
+
+				if t18.HideWindow then
+					t18.HideWindow()
+				end
+			else
+				starShortcutOpen = true
+				jumpToFolder(t20.toys, t20["Auto Star Amulet Folder"])
 			end
 		end)
 	end)
