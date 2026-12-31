@@ -108622,66 +108622,10 @@ do
 		end
 		v84 = function()
 			local u1197
-			local batchRolls = 0
-
-			local function parseMoonAmulet(txt)
-				local clean = string.gsub(txt or "", ",", "")
-				local cap = tonumber(string.match(clean, "%+(%d+)%s+Capacity")) or 0
-				local score = 0
-
-				for line in string.gmatch(txt or "", "[^\r\n]+") do
-					local val = tonumber(string.match(string.gsub(line, ",", ""), "([+%-]?%d+%.?%d*)%%")) or 0
-
-					if string.find(line, "Bond From Treats", 1, true) then
-						score += val * 6
-					elseif string.find(line, "Honey Per Pollen", 1, true) then
-						score += val * 5
-					elseif string.find(line, "Instant Conversion", 1, true) then
-						score += val * 4
-					elseif string.find(line, "White Pollen", 1, true) then
-						score += val * 2.5
-					elseif string.find(line, "Pineapple Patch Pollen", 1, true) or string.find(line, "Movement Collection", 1, true) then
-						score += val * 1.5
-					elseif string.find(line, "Ticket Chance", 1, true) or string.find(line, "Honey From Tokens", 1, true) then
-						score += val * 1
-					elseif string.find(line, "Pollen", 1, true)
-						and not string.find(line, "White", 1, true)
-						and not string.find(line, "Red", 1, true)
-						and not string.find(line, "Blue", 1, true)
-						and not string.find(line, "Patch", 1, true)
-						and not string.find(line, "Field", 1, true)
-						and not string.find(line, "Forest", 1, true)
-						and not string.find(line, "Per", 1, true)
-					then
-						score += val * 3
-					end
-				end
-
-				return cap, score
-			end
-
-			local function keepNewAmulet(RewardsPopUp)
-				local QuestionBox = spilled.LocalPlayer.PlayerGui.ScreenGui.QuestionBox
-				local YesButton = RewardsPopUp.YesButton
-				local t0 = os.clock()
-
-				while RewardsPopUp.Visible and not QuestionBox.Visible and os.clock() - t0 < 2 do
-					t6:pressButton(YesButton, true, true)
-				end
-
-				if QuestionBox.Visible then
-					local YesButton2 = QuestionBox.Box.YesButton
-					local t1 = os.clock()
-
-					while QuestionBox.Visible and os.clock() - t1 < 2 do
-						t6:pressButton(YesButton2, true, true)
-					end
-				end
-			end
 
 			while RunService.Heartbeat:Wait() and not u1197 do
 				local ok, result = pcall(function()
-					if not t4.moonAmuletAutoBatch and not t2.amulet.moon4 then
+					if not t2.amulet.moon4 then
 						t18.Notify("Auto Moon Amulet", "No amulet config set")
 						t20["Auto Moon Amulet"].Set(false)
 						u1197 = true
@@ -108699,28 +108643,7 @@ do
 					local ActivateButton = t10.ActivateButton
 
 					while true do
-						if t4.moonAmuletAutoBatch and batchRolls >= 10 then
-							t3.moonAmulet1d12hDone = true
-							v32(true)
-							t4.moonAmuletAutoBatch = nil
-							u1197 = true
-							t7.log("Auto Moon Amulet (1d12h): Reached max 10 rolls (1,000 Moon Charms), resuming farm")
-							t20["Auto Moon Amulet"].Set(false)
-
-							return
-						end
-
 						if string.find(t6:pressActivateButton(), "You need") then
-							if t4.moonAmuletAutoBatch then
-								t3.moonAmulet1d12hDone = true
-								v32(true)
-								t4.moonAmuletAutoBatch = nil
-								t7.log("Auto Moon Amulet (1d12h): Out of Moon Charms, batch complete")
-							end
-
-							u1197 = true
-							t20["Auto Moon Amulet"].Set(false)
-
 							return
 						end
 
@@ -108750,44 +108673,11 @@ do
 							break
 						end
 
-						if string.find(RewardsPopUp.AmuletFrame.Title.Text, "Moon Amulet") then
-							if t4.moonAmuletAutoBatch then
-								batchRolls += 1
-								local newText = RewardsPopUp.AmuletFrame.InfoNew.Text or ""
-								local oldLbl = RewardsPopUp.AmuletFrame:FindFirstChild("InfoOld")
-								local oldText = (oldLbl and oldLbl.Visible and oldLbl.Text) or ""
-								local configuredMatch = (t2.amulet.moon4 ~= nil) and v1143(t2.amulet.moon4, "Moon Amulet") == true
-								local newCap, newScore = parseMoonAmulet(newText)
-								local oldCap, oldScore = parseMoonAmulet(oldText)
+						if string.find(RewardsPopUp.AmuletFrame.Title.Text, "Moon Amulet") and v1143(t2.amulet.moon4, "Moon Amulet") then
+							t7.log("Found Moon Amulet")
 
-								if oldText == "" or newCap > oldCap then
-									keepNewAmulet(RewardsPopUp)
-								elseif newCap == oldCap and (newScore > oldScore or (configuredMatch and newScore >= oldScore)) then
-									keepNewAmulet(RewardsPopUp)
-								else
-									local NoButton = RewardsPopUp.NoButton
-
-									while RewardsPopUp.Visible do
-										t6:pressButton(NoButton, true, true)
-									end
-								end
-
-								if batchRolls >= 10 or (t14:Get("Moon Charm", true) or 0) < 100 then
-									t3.moonAmulet1d12hDone = true
-									v32(true)
-									t4.moonAmuletAutoBatch = nil
-									u1197 = true
-									t7.log("Auto Moon Amulet (1d12h): Batch finished (" .. batchRolls .. "/10 rolls), resuming farm")
-									t20["Auto Moon Amulet"].Set(false)
-
-									return
-								end
-							elseif v1143(t2.amulet.moon4, "Moon Amulet") then
-								t7.log("Found Moon Amulet")
-
-								while RewardsPopUp.Visible do
-									task.wait(1)
-								end
+							while RewardsPopUp.Visible do
+								task.wait(1)
 							end
 						end
 
@@ -121344,15 +121234,15 @@ do
 			end
 		end
 	end
-	local bossReadyTime, bossReadyAvgLvl, bossReadyVicious = nil, 0, false
+	local bossReadyTime, bossReadyAvgLvl, bossReadyViciousLvl = nil, 0, 0
 
 	local function getHiveBossReadiness()
 		if bossReadyTime and os.clock() - bossReadyTime < 10 then
-			return bossReadyAvgLvl, bossReadyVicious
+			return bossReadyAvgLvl, bossReadyViciousLvl
 		end
 
 		local totalLvl, beeCount = 0, 0
-		local hasVicious = false
+		local viciousLvl = 0
 		local okHc, honeycomb = pcall(function()
 			return t9:Cache("Honeycomb")
 		end)
@@ -121370,7 +121260,9 @@ do
 							end
 
 							if bee.Type == "ViciousBee" or bee.T == "ViciousBee" then
-								hasVicious = true
+								if lvl and lvl > viciousLvl then
+									viciousLvl = lvl
+								end
 							end
 						end
 					end
@@ -121378,32 +121270,20 @@ do
 			end
 		end
 
-		if not hasVicious and t4.hive and t4.hive:FindFirstChild("Cells") then
-			for _, cell in ipairs(t4.hive.Cells:GetChildren()) do
-				local ct = cell:FindFirstChild("CellType")
-
-				if ct and ct.Value == "ViciousBee" then
-					hasVicious = true
-
-					break
-				end
-			end
-		end
-
 		bossReadyAvgLvl = beeCount > 0 and (totalLvl / beeCount) or 0
-		bossReadyVicious = hasVicious
+		bossReadyViciousLvl = viciousLvl
 		bossReadyTime = os.clock()
 
-		return bossReadyAvgLvl, bossReadyVicious
+		return bossReadyAvgLvl, bossReadyViciousLvl
 	end
 
 	local function v2711()
 		local combat = t2.combat
 		local bees = t4.bees
-		local avgLvl, hasVicious = 0, false
+		local avgLvl, viciousLvl = 0, 0
 
 		if combat.killkingbeetle or combat.killtunnelbear or combat.killcrab then
-			avgLvl, hasVicious = getHiveBossReadiness()
+			avgLvl, viciousLvl = getHiveBossReadiness()
 		end
 
 		if t2.stickbug.enabled and t2.vars.movement == "Tween" then
@@ -121695,7 +121575,7 @@ do
 			end
 		end
 
-		if combat.killcrab and avgLvl >= 10 and hasVicious and bees == 35 and (not t13.time.crab or os.clock() - t13.time.crab > 600) and not v66(t8.CoconutCrab) then
+		if combat.killcrab and (viciousLvl >= 10 or avgLvl >= 10) and bees == 35 and (not t13.time.crab or os.clock() - t13.time.crab > 600) and not v66(t8.CoconutCrab) then
 			if t2.combat.demonmask and t2.combat.dmwhitelist and t2.combat.dmwhitelist["Coconut Crab"] then
 				if not spilled.LocalPlayer.Character:FindFirstChild("Demon Mask") then
 					v103("Demon Mask")
@@ -131554,10 +131434,6 @@ local v3825 = toys.AddFolder("Auto Moon Amulet", true)
 
 t20["Auto Moon Amulet"] = v3825.AddSwitch("Auto Moon Amulet", function(p453)
 	if not p453 or t16:Get("Auto Moon Amulet") then
-		if not p453 then
-			t4.moonAmuletAutoBatch = nil
-		end
-
 		if not p453 and t16:Get("Auto Moon Amulet") then
 			t16:Cancel("Auto Moon Amulet")
 			stopMovement()
@@ -131590,57 +131466,6 @@ end, nil, nil, {
 	Tween = true,
 	Tooltip = "This will stop after finding an amulet\nto replace"
 })
-t16:Add("MoonAmulet1d12hWatcher", function()
-	RunService.Heartbeat:Wait()
-
-	while not t3.moonAmulet1d12hDone do
-		task.wait(30)
-
-		if t3.moonAmulet1d12hDone then
-			break
-		end
-
-		local cache = t9:Cache()
-		local playtime = (cache and cache.PlaytimeAtLoad or 0) + (workspace:GetServerTimeNow() - (cache and cache.LoadTime or workspace:GetServerTimeNow()))
-
-		if playtime >= 129600 then
-			local charms = (cache and cache.Eggs and cache.Eggs.MoonCharm) or 0
-
-			if charms >= 100 and not t16:Get("Auto Moon Amulet") then
-				local busy = false
-
-				for _, v1 in ipairs({
-					"Star Amulet",
-					"Mutations",
-					"Royal Jelly",
-					"Gifted Basic",
-					"Gifted Hive",
-					"Build Blue Hive",
-					"Feed Gifted"
-				}) do
-					if t16:Get("Auto " .. v1) then
-						busy = true
-						break
-					end
-				end
-
-				if not busy then
-					t7.log("Auto Moon Amulet (1d12h): Playtime reached 1d 12h with", charms, "Moon Charms - starting batch roll")
-					t3.moonAmulet1d12hDone = true
-					v32(true)
-					t4.moonAmuletAutoBatch = true
-					t20["Auto Moon Amulet"].Set(true)
-
-					while t4.moonAmuletAutoBatch or t16:Get("Auto Moon Amulet") do
-						task.wait(2)
-					end
-
-					break
-				end
-			end
-		end
-	end
-end)
 v3825.AddAmuletModal("Moon Amulet", "moon", true)
 
 local v3828 = toys.AddFolder("Auto Star Amulet", true)
