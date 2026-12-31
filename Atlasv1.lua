@@ -121290,12 +121290,31 @@ do
 								beeCount += 1
 							end
 
-							if bee.Type == "ViciousBee" or bee.T == "ViciousBee" then
+							local bType = bee.Type or bee.T
+
+							if bType == "Vicious" or bType == "ViciousBee" or bType == "Vicious Bee" then
 								if lvl and lvl > viciousLvl then
 									viciousLvl = lvl
 								end
 							end
 						end
+					end
+				end
+			end
+		end
+
+		if viciousLvl == 0 and okHc and type(honeycomb) == "table" and t4.hive and t4.hive:FindFirstChild("Cells") then
+			for _, cell in ipairs(t4.hive.Cells:GetChildren()) do
+				local ct = cell:FindFirstChild("CellType")
+
+				if ct and (ct.Value == "ViciousBee" or ct.Value == "Vicious") then
+					local col, row = string.match(cell.Name, "C(%d+),(%d+)")
+					local colTbl = col and honeycomb["x" .. col]
+					local beeData = type(colTbl) == "table" and row and colTbl["y" .. row]
+					local cellLvl = type(beeData) == "table" and tonumber(beeData.Lvl)
+
+					if cellLvl and cellLvl > viciousLvl then
+						viciousLvl = cellLvl
 					end
 				end
 			end
