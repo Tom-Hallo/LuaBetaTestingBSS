@@ -108622,6 +108622,7 @@ do
 		end
 		v84 = function()
 			local u1197
+			local batchRolls = 0
 
 			local function parseMoonAmulet(txt)
 				local clean = string.gsub(txt or "", ",", "")
@@ -108698,6 +108699,17 @@ do
 					local ActivateButton = t10.ActivateButton
 
 					while true do
+						if t4.moonAmuletAutoBatch and batchRolls >= 10 then
+							t3.moonAmulet1d12hDone = true
+							v32(true)
+							t4.moonAmuletAutoBatch = nil
+							u1197 = true
+							t7.log("Auto Moon Amulet (1d12h): Reached max 10 rolls (1,000 Moon Charms), resuming farm")
+							t20["Auto Moon Amulet"].Set(false)
+
+							return
+						end
+
 						if string.find(t6:pressActivateButton(), "You need") then
 							if t4.moonAmuletAutoBatch then
 								t3.moonAmulet1d12hDone = true
@@ -108740,6 +108752,7 @@ do
 
 						if string.find(RewardsPopUp.AmuletFrame.Title.Text, "Moon Amulet") then
 							if t4.moonAmuletAutoBatch then
+								batchRolls += 1
 								local newText = RewardsPopUp.AmuletFrame.InfoNew.Text or ""
 								local oldLbl = RewardsPopUp.AmuletFrame:FindFirstChild("InfoOld")
 								local oldText = (oldLbl and oldLbl.Visible and oldLbl.Text) or ""
@@ -108759,12 +108772,12 @@ do
 									end
 								end
 
-								if (t14:Get("Moon Charm", true) or 0) < 100 then
+								if batchRolls >= 10 or (t14:Get("Moon Charm", true) or 0) < 100 then
 									t3.moonAmulet1d12hDone = true
 									v32(true)
 									t4.moonAmuletAutoBatch = nil
 									u1197 = true
-									t7.log("Auto Moon Amulet (1d12h): Batch finished, resuming farm")
+									t7.log("Auto Moon Amulet (1d12h): Batch finished (" .. batchRolls .. "/10 rolls), resuming farm")
 									t20["Auto Moon Amulet"].Set(false)
 
 									return
