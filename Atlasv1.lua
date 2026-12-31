@@ -121625,7 +121625,7 @@ do
 			end
 		end
 
-		if combat.killcrab and (viciousLvl >= 10 or avgLvl >= 10) and bees == 35 and (not t13.time.crab or os.clock() - t13.time.crab > 600) and not v66(t8.CoconutCrab) then
+		if combat.killcrab and (viciousLvl >= 9 or avgLvl >= 10) and bees == 35 and (not t13.time.crab or os.clock() - t13.time.crab > 600) and not v66(t8.CoconutCrab) then
 			if t2.combat.demonmask and t2.combat.dmwhitelist and t2.combat.dmwhitelist["Coconut Crab"] then
 				if not spilled.LocalPlayer.Character:FindFirstChild("Demon Mask") then
 					v103("Demon Mask")
