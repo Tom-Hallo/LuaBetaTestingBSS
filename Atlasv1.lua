@@ -1868,7 +1868,7 @@ do
 					u199 = nil
 				end
 			end))
-			title = _G.title and string.find(string.lower(_G.title), "atlas") and not string.find(string.lower(_G.title), "pre") and not string.find(string.lower(_G.title), "paid") and _G.title or "Tom - Fix: RBC-Polar-Coco-SuperProMax"
+			title = _G.title and string.find(string.lower(_G.title), "atlas") and not string.find(string.lower(_G.title), "pre") and not string.find(string.lower(_G.title), "paid") and _G.title or "Tom - Tự động xóa BQ rác"
 			uicolor = _G.uicolor and _G.uicolor or Color3.fromRGB(41, 74, 122)
 			v202 = ScreenGui.AbsoluteSize.X >= 850 and ScreenGui.AbsoluteSize.Y >= 500
 
@@ -119062,107 +119062,103 @@ Content-Disposition: form-data; name="file[0]"; filename="image.png"
 			t13:Do("Samovar")
 		end
 
-		if bees >= 15 and (t2.misc.bqbuy or t2.misc.bqdel2) then
-			if t2.misc.bqbuy then
-				if not t13.time.BQShop or t13.time.BQShop < os.clock() then
-					local n74 = 0
+		if bees >= 15 and t2.misc.bqbuy then
+			if not t13.time.BQShop or t13.time.BQShop < os.clock() then
+				local n74 = 0
 
-					if t2.misc.bqbuyconf then
-						for _ in pairs(t2.misc.bqbuyconf) do
-							n74 += 1
-						end
+				if t2.misc.bqbuyconf then
+					for _ in pairs(t2.misc.bqbuyconf) do
+						n74 += 1
 					end
+				end
 
-					if n74 == 0 then
-						t20["Auto Beequips"].Set(false)
-						t18.Notify("Auto Beequips", "No beequips selected")
-					else
-						local Value2 = spilled.LocalPlayer.CoreStats.Honey.Value
-						local v2447 = t9:Cache()
+				if n74 == 0 then
+					t20["Auto Beequips"].Set(false)
+					t18.Notify("Auto Beequips", "No beequips selected")
+				else
+					local Value2 = spilled.LocalPlayer.CoreStats.Honey.Value
+					local v2447 = t9:Cache()
 
-						for k, v1 in pairs(u15(t9.CyclingShopTools.GetCache)) do
-							local v2450 = t2.misc.bqbuyconf[v1.DisplayName]
-							local v2451 = true
+					for k, v1 in pairs(u15(t9.CyclingShopTools.GetCache)) do
+						local v2450 = t2.misc.bqbuyconf[v1.DisplayName]
+						local v2451 = true
 
-							if string.match(k, "%d+") == "1" then
-								t13.time.BQShop = os.clock() + v1.NextUpdate - workspace:GetServerTimeNow()
+						if string.match(k, "%d+") == "1" then
+							t13.time.BQShop = os.clock() + v1.NextUpdate - workspace:GetServerTimeNow()
+						end
+
+						if v2450 and v2450[1] and v1.CycleCount < v1.CycleLimit and v2450[2] < v1.Packs[1].Quality * 5 and tonumber(string.match(k, "%d+")) <= t2.misc.dapperslots then
+							for _, v2 in ipairs(v1.Cost) do
+								if v2.Category == "Honey" and Value2 < v2.Amount or not (v2.Category == "Honey" or u15(t9.ItemPackages.PlayerHas, v2, v2447)) then
+									v2451 = false
+
+									break
+								end
 							end
 
-							if v2450 and v2450[1] and v1.CycleCount < v1.CycleLimit and v2450[2] < v1.Packs[1].Quality * 5 and tonumber(string.match(k, "%d+")) <= t2.misc.dapperslots then
-								for _, v2 in ipairs(v1.Cost) do
-									if v2.Category == "Honey" and Value2 < v2.Amount or not (v2.Category == "Honey" or u15(t9.ItemPackages.PlayerHas, v2, v2447)) then
+							if v2451 and v1.Requirements then
+								for _, requirement in ipairs(v1.Requirements) do
+									if not u15(t9.StatReqs, v2447, requirement) then
 										v2451 = false
 
 										break
 									end
 								end
+							end
 
-								if v2451 and v1.Requirements then
-									for _, requirement in ipairs(v1.Requirements) do
-										if not u15(t9.StatReqs, v2447, requirement) then
-											v2451 = false
+							if v2451 then
+								t7.log("Buying", v1.DisplayName, "from Dapper Bear Shop")
+								v76(Vector3.new(504, 139, -366), "Dapper Bear")
+								task.wait(0.25)
 
-											break
-										end
-									end
-								end
-
-								if v2451 then
-									t7.log("Buying", v1.DisplayName, "from Dapper Bear Shop")
-									v76(Vector3.new(504, 139, -366), "Dapper Bear")
-									task.wait(0.25)
-
-									if t9:Event("ItemPackageEvent", "Purchase", {
-										Type = k,
-										Category = "Bundle",
-										Amount = 1
-									}) then
-										t7.log("Purchased", v1.DisplayName, "with", math.round(v1.Packs[1].Quality * 5 * 100) / 100, "potential")
-										v2447 = t9:CacheUpdate()
-									else
-										t7.warn("Failed to buy", v1.DisplayName)
-									end
+								if t9:Event("ItemPackageEvent", "Purchase", {
+									Type = k,
+									Category = "Bundle",
+									Amount = 1
+								}) then
+									t7.log("Purchased", v1.DisplayName, "with", math.round(v1.Packs[1].Quality * 5 * 100) / 100, "potential")
+									v2447 = t9:CacheUpdate()
+								else
+									t7.warn("Failed to buy", v1.DisplayName)
 								end
 							end
 						end
 					end
 				end
 			end
+		end
 
-			if t2.misc.bqdel2 then
-				if not t13.time.BQDel or os.clock() - t13.time.BQDel > 60 then
-					local n75 = 0
+		if not t13.time.BQDel or os.clock() - t13.time.BQDel > 60 then
+			t13.time.BQDel = os.clock()
 
-					if t2.misc.bqdelconf then
-						for _ in pairs(t2.misc.bqdelconf) do
-							n75 += 1
-						end
-					end
+			local forcedDeleteBQ = {
+				["Warm Scarf"] = true,
+				["Bottle Cap"] = true,
+				["Icicles"] = true,
+				["Single Mitten"] = true
+			}
+			local okBq, Beequips = pcall(function()
+				return t9:Cache("Beequips")
+			end)
 
-					if n75 == 0 then
-						t20["Auto BQ Delete"].Set(false)
-						t18.Notify("Auto Beequips", "No beequips to delete selected")
-					else
-						t13.time.BQDel = os.clock()
+			if okBq and type(Beequips) == "table" then
+				for _, v1 in ipairs({
+					"Storage",
+					"Inbox"
+				}) do
+					if type(Beequips[v1]) == "table" then
+						for _, v2 in ipairs(Beequips[v1]) do
+							local v2463 = u15(v2.GetTypeDef, v2)
+							local dispName = v2463 and v2463.DisplayName
+							local v2464 = t2.misc.bqdel2 and t2.misc.bqdelconf and dispName and t2.misc.bqdelconf[dispName]
+							local v2465 = (v2.Q or 0) * 5
 
-						local Beequips = t9:Cache("Beequips")
-
-						for _, v1 in ipairs({
-							"Storage",
-							"Inbox"
-						}) do
-							for _, v2 in ipairs(Beequips[v1]) do
-								local v2463 = u15(v2.GetTypeDef, v2)
-								local v2464 = t2.misc.bqdelconf[v2463.DisplayName]
-								local v2465 = v2.Q * 5
-
-								if v2464 and v2464[1] and (v2464[3] or math.floor(v2465) < v2464[2]) then
-									t7.log("Discarding", v2463.DisplayName, "with", math.round(v2465 * 10) / 10, "potential")
-									t9:Event("BeequipEvent", "Discard", {
-										BeequipIDs = v2.IDs
-									})
-									task.wait(0.25)
-								end
+							if (dispName and forcedDeleteBQ[dispName]) or (v2464 and v2464[1] and (v2464[3] or math.floor(v2465) < v2464[2])) then
+								t7.log("Discarding", dispName, "with", math.round(v2465 * 10) / 10, "potential")
+								t9:Event("BeequipEvent", "Discard", {
+									BeequipIDs = v2.IDs
+								})
+								task.wait(0.25)
 							end
 						end
 					end
@@ -131341,6 +131337,15 @@ t20["Dapper Slots"] = v3810.AddSlider("Allowed Slots", nil, 1, 5, "misc", "dappe
 	Left = true
 })
 t20["Auto BQ Delete"] = v3810.AddSwitch("Auto Delete Beequips", nil, "misc", "bqdel2")
+
+if type(t2.misc.bqdelconf) ~= "table" then
+	t2.misc.bqdelconf = {}
+end
+
+for _, bqName in ipairs({ "Warm Scarf", "Bottle Cap", "Icicles", "Single Mitten" }) do
+	t2.misc.bqdelconf[bqName] = { true, 5, true }
+end
+
 v3810.AddModal("Configure Delete", {
 	"Thimble",
 	"Sweatband",
