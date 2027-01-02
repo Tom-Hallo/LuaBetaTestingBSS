@@ -128403,14 +128403,35 @@ do
 						local pineBoost = t23.Fields and t23.Fields["Pine Tree Forest"]
 						local needsBoost = not pineBoost or (pineBoost.Percent and pineBoost.Percent.Size.Y.Scale < 0.15)
 
-						if needsBoost and (not t3.Materials.usedice or os.time() - t3.Materials.usedice >= 3) and t14:Has({
-							["Field Dice"] = 1
-						}, true, true) then
-							t7.log("Pine Tree Wind: Using Field Dice")
+						if needsBoost and (not t3.Materials.usedice or os.time() - t3.Materials.usedice >= 3) then
+							local diceToUse = nil
 
-							if t14:Use("Field Dice") then
-								t3.Materials.usedice = os.time()
-								v32(true)
+							for _, diceName in ipairs({ "Loaded Dice", "Smooth Dice", "Field Dice" }) do
+								if t14:Has({
+									[diceName] = 1
+								}, true, true) then
+									diceToUse = diceName
+
+									break
+								end
+							end
+
+							if diceToUse then
+								if diceToUse == "Loaded Dice" and (not u43 or u43.Name ~= "Pine Tree Forest") then
+									v48("Pine Tree Forest")
+								end
+
+								t7.log("Pine Tree Wind: Using", diceToUse)
+
+								if t14:Use(diceToUse) then
+									t3.Materials.usedice = os.time()
+
+									if diceToUse == "Loaded Dice" then
+										t3.Materials.loaded = os.time()
+									end
+
+									v32(true)
+								end
 							end
 						end
 
@@ -131152,7 +131173,7 @@ do
 		Tooltip = "Requires a field booster before using\nany other boosters"
 	})
 	Boosters.AddSwitch("Field Dice On Pine Wind", nil, "boosters", "pinetreewinddice", {
-		Tooltip = "Auto Field Dice, Honeysuckle, Cloud Vial\n(26/23/15/10/5m) & Jelly Beans (4m) on Pine Wind"
+		Tooltip = "Auto Loaded->Smooth->Field Dice, Honeysuckle,\nCloud Vial (26/23/15/10/5m) & Jelly Beans (4m)"
 	})
 	Boosters.AddDropdown("Allowed Fields", t21, true, nil, "boosters", "fieldsblacklist", {
 		Field = true,
