@@ -380,7 +380,8 @@ do
 				fieldsblacklist = false,
 				required = false,
 				wanted = 1,
-				min = 1
+				min = 1,
+				pinetreewinddice = false
 			},
 			convert = {
 				convertHoney = true,
@@ -107232,6 +107233,7 @@ do
 			t23.Nectar = {}
 			t23.Graph = {}
 			t23.Winds = {}
+			t23.WindsBar = {}
 
 			do
 				local t81 = {
@@ -107376,6 +107378,7 @@ do
 								local v1012 = string.gsub(child.BG.Text.Text, "x", "")
 
 								Winds[v1010] = tonumber_(v1012) or 1
+								t23.WindsBar[v1010] = child.BG.Bar
 							end
 						end
 					end
@@ -107451,6 +107454,7 @@ do
 								t23.Fields[t79[Image]] = nil
 							elseif child.BG.Bar.BackgroundColor3 == Color3.fromRGB(231, 248, 255) then
 								t23.Winds[t79[Image]] = nil
+								t23.WindsBar[t79[Image]] = nil
 							end
 						end
 					end
@@ -107559,6 +107563,7 @@ do
 									local v1028 = string.gsub(child.BG.Text.Text, "x", "")
 
 									Winds[v1026] = tonumber(v1028) or 1
+									t23.WindsBar[v1026] = child.BG.Bar
 								end
 							end
 						end
@@ -128322,6 +128327,115 @@ do
 					if toys.enabled and t2.boosters.enabled2 and t2.boosters.allowed or toys.farmwinds then
 						v79()
 					end
+
+					if t2.boosters.pinetreewinddice and t23.Winds and t23.Winds["Pine Tree Forest"] then
+						if not t3.Materials then
+							t3.Materials = {}
+						end
+
+						local pineBoost = t23.Fields and t23.Fields["Pine Tree Forest"]
+						local needsBoost = not pineBoost or (pineBoost.Percent and pineBoost.Percent.Size.Y.Scale < 0.15)
+
+						if needsBoost and (not t3.Materials.usedice or os.time() - t3.Materials.usedice >= 3) and t14:Has({
+							["Field Dice"] = 1
+						}, true, true) then
+							t7.log("Pine Tree Wind: Using Field Dice")
+
+							if t14:Use("Field Dice") then
+								t3.Materials.usedice = os.time()
+								v32(true)
+							end
+						end
+
+						if not t4.pineWindHoneyActive then
+							local hasHoney = t14:Has({
+								Honeysuckle = 1
+							}, true, true)
+							local okC, cData = pcall(function()
+								return t9:Cache()
+							end)
+							local alreadyOn = okC and cData and ((type(cData.Settings) == "table" and (cData.Settings.AutoHoneysuckle or cData.Settings.HoneysuckleAuto)) or cData.AutoHoneysuckle or cData.HoneysuckleAuto)
+
+							if alreadyOn then
+								t4.pineWindHoneyActive = true
+								t4.pineWindHoneyWasAlreadyOn = true
+							elseif hasHoney then
+								if t14:Use("Honeysuckle") then
+									t4.pineWindHoneyActive = true
+									t4.pineWindHoneyWasAlreadyOn = false
+									t7.log("Pine Tree Wind: Enabled Honeysuckle")
+								end
+							end
+						end
+
+						local windBar = t23.WindsBar and t23.WindsBar["Pine Tree Forest"]
+						local remainMin = windBar and (windBar.Size.Y.Scale * 30) or nil
+
+						if remainMin then
+							if not t4.pineWindCloudDone or (t4.pineWindLastRemain and remainMin > t4.pineWindLastRemain + 2) then
+								t4.pineWindCloudDone = {}
+
+								for _, m in ipairs({ 26, 23, 15, 10, 5 }) do
+									if m > remainMin + 0.75 then
+										t4.pineWindCloudDone[m] = true
+									end
+								end
+							end
+
+							t4.pineWindLastRemain = remainMin
+
+							for _, m in ipairs({ 26, 23, 15, 10, 5 }) do
+								if remainMin <= m and not t4.pineWindCloudDone[m] then
+									t4.pineWindCloudDone[m] = true
+
+									if t14:Has({
+										["Cloud Vial"] = 1
+									}, true, true) then
+										if not u43 or u43.Name ~= "Pine Tree Forest" then
+											v48("Pine Tree Forest")
+										end
+
+										if t14:Use("Cloud Vial") then
+											t7.log("Pine Tree Wind (" .. m .. "m left): Used Cloud Vial in Pine Tree Forest")
+										end
+									end
+
+									break
+								end
+							end
+						end
+
+						if (not t4.pineWindJellyBeanTime or os.clock() - t4.pineWindJellyBeanTime >= 240) and t14:Has({
+							["Jelly Beans"] = 1
+						}, true, true) then
+							if not u43 or u43.Name ~= "Pine Tree Forest" then
+								v48("Pine Tree Forest")
+							end
+
+							if t14:Use("Jelly Beans") then
+								t4.pineWindJellyBeanTime = os.clock()
+								t3.Materials["Jelly Beans"] = os.time()
+								v32(true)
+								t7.log("Pine Tree Wind: Used Jelly Beans in Pine Tree Forest")
+							end
+						end
+					else
+						if t4.pineWindHoneyActive then
+							if not t4.pineWindHoneyWasAlreadyOn and t14:Has({
+								Honeysuckle = 1
+							}, true, true) then
+								t14:Use("Honeysuckle")
+								t7.log("Pine Tree Wind: Disabled Honeysuckle")
+							end
+
+							t4.pineWindHoneyActive = nil
+							t4.pineWindHoneyWasAlreadyOn = nil
+						end
+
+						t4.pineWindCloudDone = nil
+						t4.pineWindLastRemain = nil
+						t4.pineWindJellyBeanTime = nil
+					end
 				end
 
 				if t4.isFestivePlanterSelected and t4.isFestivePlanterSelected() and t21["Pine Tree Forest"] then
@@ -130969,6 +131083,9 @@ do
 	end, "boosters", "enabled2")
 	Boosters.AddSwitch("Require Field Booster", nil, "boosters", "required", {
 		Tooltip = "Requires a field booster before using\nany other boosters"
+	})
+	Boosters.AddSwitch("Field Dice On Pine Wind", nil, "boosters", "pinetreewinddice", {
+		Tooltip = "Auto Field Dice, Honeysuckle, Cloud Vial\n(26/23/15/10/5m) & Jelly Beans (4m) on Pine Wind"
 	})
 	Boosters.AddDropdown("Allowed Fields", t21, true, nil, "boosters", "fieldsblacklist", {
 		Field = true,
