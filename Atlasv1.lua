@@ -126971,71 +126971,138 @@ do
 			local route2 = t2.toys.route or p425.default
 
 			for _, v1 in ipairs_2(route2) do
-				if v1.Type == "Present" and ((v3312.Eggs and v3312.Eggs.Present) or 0) > 0 then
-					local ipairs_3 = ipairs
-					local Data2 = type(v1.Data) == "table" and v1.Data or { v1.Data }
+				if v1.Type == "Present" then
+					t14.time.Present = nil
 
-					for _, v2 in ipairs_3(Data2) do
-						if not (((v3312.Eggs and v3312.Eggs.Present) or 0) > 0) or not (v2 == "Brown Bear" or v2 == "Black Bear" or v2 == "Mother Bear" or v2 == "Spirit Bear" and t4.bees == 35 or v2 == "Onett" and t4.bees >= 30 or (v2 == "Polar Bear" or v2 == "Honey Bee") and t4.bees >= 15 or v2 == "Dapper Bear" and not not (t4.bees >= 10) and v3352 or v2 == "Riley Bee" and not not (t4.bees >= 15) and t4.redhq or v2 == "Bucko Bee" and t4.bluehq or v2 == "Science Bear" and t4.bees >= 10 or v2 == "Panda Bear" and not not (t4.bees >= 5)) then
-							continue
-						end
+					local livePresents = t14:Get("Present", true) or 0
 
-						local v3361 = true
+					if livePresents > 0 then
+						p425.presentDone = p425.presentDone or {}
 
-						if v2 == "Robo Bear" or v2 == "Bucko Bee" or v2 == "Riley Bee" then
-							for _, v3 in ipairs(v3312.Quests.Completed) do
-								if string.gsub(v2, " ", "") .. "Xmas25" == v3 then
-									v3361 = nil
+						local ipairs_3 = ipairs
+						local Data2 = type(v1.Data) == "table" and v1.Data or { v1.Data }
 
-									break
+						for _, v2 in ipairs_3(Data2) do
+							t14.time.Present = nil
+							livePresents = t14:Get("Present", true) or 0
+
+							if livePresents <= 0 then
+								break
+							end
+
+							if p425.presentDone[v2] then
+								continue
+							end
+
+							if not (v2 == "Brown Bear" or v2 == "Black Bear" or v2 == "Mother Bear" or v2 == "Spirit Bear" and t4.bees == 35 or v2 == "Onett" and t4.bees >= 30 or (v2 == "Polar Bear" or v2 == "Honey Bee") and t4.bees >= 15 or v2 == "Dapper Bear" and not not (t4.bees >= 10) and v3352 or v2 == "Riley Bee" and not not (t4.bees >= 15) and t4.redhq or v2 == "Bucko Bee" and t4.bluehq or v2 == "Science Bear" and t4.bees >= 10 or v2 == "Panda Bear" and not not (t4.bees >= 5)) then
+								continue
+							end
+
+							local v3361 = true
+
+							if v2 == "Robo Bear" or v2 == "Bucko Bee" or v2 == "Riley Bee" then
+								if v3312.Quests and type(v3312.Quests.Completed) == "table" then
+									for _, v3 in ipairs(v3312.Quests.Completed) do
+										if string.gsub(v2, " ", "") .. "Xmas25" == v3 then
+											v3361 = nil
+
+											break
+										end
+									end
+								end
+							else
+								v3361 = nil
+							end
+
+							if not v3361 and type(v3312.Flags) == "table" then
+								local escapedNpc = string.gsub(v2, "([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1")
+
+								for _, v3365 in ipairs(v3312.Flags) do
+									if string.match(tostring(v3365), "^" .. escapedNpc .. "Xmas20%d%d$") then
+										v3361 = true
+										p425.presentDone[v2] = true
+
+										break
+									end
 								end
 							end
-						else
-							v3361 = nil
-						end
 
-						if not v3361 then
-							for _, v3365 in ipairs(v3312.Flags) do
-								if v2 .. "Xmas2025" == v3365 then
-									v3361 = true
+							if v3361 then
+								continue
+							end
 
-									break
+							local Dialog = t10.Dialog
+							local OnettWithStickers
+
+							if v2 == "Onett" then
+								OnettWithStickers = workspace.NPCs:FindFirstChild("Onett With Stickers") or workspace.NPCs.Onett
+							else
+								OnettWithStickers = workspace.NPCs[v2]
+							end
+
+							t7.log("Auto Progression: Delivering Present to", v2)
+							v76(OnettWithStickers.Platform.Position, v2)
+							t6:pressActivateButton(nil, true)
+							u15(t9.NPCs, spilled.LocalPlayer, OnettWithStickers)
+
+							local now = os.clock()
+
+							while not Dialog.Visible and os.clock() - now < 2 do
+								RunService.Heartbeat:Wait()
+							end
+
+							if not Dialog.Visible then
+								t7.warn("Failed to open", v2, "dialog")
+
+								return
+							end
+
+							local OptionFrame = Dialog.OptionFrame
+							local optWait = os.clock()
+
+							while Dialog.Visible and not OptionFrame.Visible and os.clock() - optWait < 6 do
+								local IncrementDialogue = spilled.LocalPlayer.PlayerGui.Camera.Controllers.NPC.IncrementDialogue
+
+								u15(IncrementDialogue.Invoke, IncrementDialogue)
+								RunService.Heartbeat:Wait()
+							end
+
+							local giveOpt = nil
+
+							if Dialog.Visible and OptionFrame.Visible then
+								for _, optName in ipairs({ "Option1", "Option2", "Option3" }) do
+									local opt = OptionFrame:FindFirstChild(optName)
+
+									if opt and opt.Visible and string.find(string.lower(opt.Text or ""), "give present", 1, true) then
+										giveOpt = opt
+
+										break
+									end
 								end
 							end
+
+							if giveOpt then
+								t6:pressButton(giveOpt, true, true)
+								task.wait(0.25)
+								v85(Dialog, true)
+								task.wait(2)
+								v3312 = t9:CacheUpdate()
+								t14.time.Present = nil
+
+								local afterPresents = t14:Get("Present", true) or 0
+
+								p425.presentDone[v2] = true
+
+								if afterPresents <= 0 then
+									break
+								end
+							else
+								p425.presentDone[v2] = true
+								v85(Dialog, true)
+
+								continue
+							end
 						end
-
-						if v3361 then
-							continue
-						end
-
-						local Dialog = t10.Dialog
-						local OnettWithStickers
-
-						if v2 == "Onett" then
-							OnettWithStickers = workspace.NPCs:FindFirstChild("Onett With Stickers") or workspace.NPCs.Onett
-						else
-							OnettWithStickers = workspace.NPCs[v2]
-						end
-
-						t7.log("Auto Progression: Delivering Present to", v2)
-						v76(OnettWithStickers.Platform.Position, v2)
-						t6:pressActivateButton(nil, true)
-						u15(t9.NPCs, spilled.LocalPlayer, OnettWithStickers)
-
-						local now = os.clock()
-
-						while not Dialog.Visible and os.clock() - now < 2 do
-							RunService.Heartbeat:Wait()
-						end
-
-						if not Dialog.Visible then
-							t7.warn("Failed to open", v2, "dialog")
-
-							return
-						end
-
-						v85(Dialog, true, true)
-						task.wait(7)
 					end
 
 					continue
